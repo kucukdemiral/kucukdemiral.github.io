@@ -1,846 +1,1126 @@
-<h1 id="chap:state_feedback">State Feedback Control</h1>
-<blockquote>
-<p><em>“With PID, you tune three knobs and hope for the best. With state feedback, you choose exactly where the closed-loop poles go.”</em></p>
-</blockquote>
-<p>Instead of feeding back only the output error, state feedback feeds back the <em>entire state vector</em> <span class="math inline">\(x(t)\)</span>. This gives <span class="math inline">\(n\)</span> gains to choose (one per state variable), which is exactly enough to place all <span class="math inline">\(n\)</span> closed-loop poles at any desired locations — provided the system is <strong>controllable</strong> (Chapter 8).</p>
-
+<h1 id="chap:ctrl_obs">Chapter 11: Controllability and Observability</h1>
+<p>State feedback control (Chapter <a class="xref" href="#ch12" onclick="loadChapter('ch12'); return false;">12</a>) places closed-loop poles by feeding back the full state vector. But two fundamental questions must be answered first: <em>is it even possible to steer every state of the system using the available input?</em> And <em>can we determine all the internal states from the output measurements?</em></p>
+<p>These questions lead to <em>controllability</em> and <em>observability</em>, structural properties that determine whether a control or estimation design is feasible at all.</p>
 <div class="summarybox">
-<p><span>Learning Objectives</span> After completing this chapter, you should be able to:</p>
+<div class="box-badge box-badge-summary">Learning Objectives</div>
+<p>After completing this chapter, you should be able to:</p>
 <ul>
-<li><p>Explain the state feedback control law <span class="math inline">\(u = -Kx + r\)</span> and derive the closed-loop system matrix <span class="math inline">\(A - BK\)</span>.</p></li>
-<li><p>Translate time-domain specifications (settling time, overshoot) into desired pole locations.</p></li>
-<li><p>Compute the feedback gain <span class="math inline">\(K\)</span> by direct comparison of characteristic polynomials.</p></li>
-<li><p>Apply Ackermann’s formula to find <span class="math inline">\(K\)</span> for single-input systems.</p></li>
-<li><p>Use MATLAB’s <code>place()</code> and <code>acker()</code> commands for pole placement.</p></li>
-<li><p>Design state feedback with integral action to achieve zero steady-state tracking error.</p></li>
+<li><p>Explain what controllability and observability mean physically.</p></li>
+<li><p>Construct the controllability matrix and apply the rank test.</p></li>
+<li><p>Construct the observability matrix and apply the rank test.</p></li>
+<li><p>Recognise uncontrollable and unobservable modes from block diagrams.</p></li>
+<li><p>Convert a transfer function to controllable and observable canonical forms.</p></li>
+<li><p>Use MATLAB to check controllability and observability.</p></li>
+<li><p>(Optional) Use the PBH test, stabilisability and detectability, and the controllability Gramian to locate problem modes and judge how serious they are.</p></li>
 </ul>
 </div>
-<h2 id="sec:sf_law">The State Feedback Control Law</h2>
-<p>Consider a controllable system in state-space form: <span class="math display">\[\dot{x}(t) = Ax(t) + Bu(t), \qquad y(t) = Cx(t).\]</span></p>
-<p>The <strong>state feedback</strong> control law is:</p>
-<div class="definition"><div class="env-label env-label-definition">Definition: State Feedback Control Law</div>
-<p><span class="math display">\[\begin{equation}
-        u(t) = -Kx(t) + r(t)
-        \label{eq:sf_law}
-\end{equation}\]</span> where <span class="math inline">\(K \in \mathbb{R}^{1\times n}\)</span> is the <em>feedback gain vector</em> and <span class="math inline">\(r(t)\)</span> is the reference input.</p>
+<h2 id="sec:controllability">Controllability</h2>
+<h3 id="what-does-controllability-mean">What does controllability mean?</h3>
+<p>Consider a state-space system <span class="math display">\[\dot{x}(t) = Ax(t) + Bu(t), \qquad y(t) = Cx(t).\]</span> We say this system is <em>controllable</em> if, starting from <em>any</em> initial state <span class="math inline">\(x(0)\)</span>, there exists an input <span class="math inline">\(u(t)\)</span> that can drive the state to <em>any</em> desired final state in finite time.</p>
+<div class="definition" id="def:controllability">
+<div class="env-label env-label-definition">Definition 11.1: Controllability</div>
+<p>The pair <span class="math inline">\((A,B)\)</span> is <em>controllable</em> if for any initial state <span class="math inline">\(x_0\)</span> and any target state <span class="math inline">\(x_f\)</span>, there exists an input <span class="math inline">\(u(t)\)</span> defined over a finite interval <span class="math inline">\([0, t_f]\)</span> that drives <span class="math inline">\(x(0)=x_0\)</span> to <span class="math inline">\(x(t_f)=x_f\)</span>.</p>
 </div>
-<p>Substituting into the state equation: <span class="math display">\[\dot{x} = Ax + B(-Kx + r) = (A - BK)x + Br.\]</span> The closed-loop system matrix is <span class="math inline">\(A_{cl} = A - BK\)</span>. The closed-loop poles are the eigenvalues of <span class="math inline">\(A - BK\)</span>.</p>
-<figure id="fig:state_feedback_block" data-latex-placement="H">
-
-<img src="figures/ch11_tikz_01.png" style="max-width:85%;" />
-<figcaption>State feedback control: the full state vector <span class="math inline">\(x(t)\)</span> is fed back through gain <span class="math inline">\(K\)</span>.</figcaption>
+<p>Controllability describes whether the input has a “path” to every part of the system’s internal state. If some state variable is completely disconnected from the input, you cannot change it, no matter what you do with <span class="math inline">\(u(t)\)</span>. That state is <em>uncontrollable</em>.</p>
+<div class="example" id="ex:two_tank">
+<div class="env-label env-label-example">Example 11.1: Two-tank system</div>
+<p>Consider two water tanks connected by a pipe (Figure <a class="xref" href="#fig:two_tank_ctrl">11.1</a>). Water flows in through <span class="math inline">\(u(t)\)</span> to Tank 1, which feeds Tank 2 through the pipe. By adjusting <span class="math inline">\(u(t)\)</span>, you can control the level in Tank 1 directly, and the level in Tank 2 indirectly (through Tank 1). The input can influence both states, so the system is <em>controllable</em>.</p>
+<p>Now suppose the pipe between the tanks is removed. Tank 2 then drains on its own. No matter how you adjust <span class="math inline">\(u(t)\)</span>, you cannot change the level in Tank 2. The state <span class="math inline">\(x_2\)</span> is <em>uncontrollable</em>.</p>
+<figure class="book-figure" id="fig:two_tank_ctrl">
+<img src="figures/ch11_tikz_01.png" style="max-width:92%;" alt="Two-tank system: the input $u(t)$ flows into Tank 1, which feeds Tank 2 through a pipe." loading="lazy" />
+<figcaption><strong>Figure 11.1:</strong> Two-tank system: the input <span class="math inline">\(u(t)\)</span>
+flows into Tank 1, which feeds Tank 2 through a pipe.</figcaption>
 </figure>
-<div class="remark"><div class="env-label env-label-remark">Remark</div>
-<p>The key result: the closed-loop characteristic polynomial is <span class="math display">\[\det(sI - A + BK) = 0.\]</span> By choosing <span class="math inline">\(K\)</span>, we can place the roots of this polynomial (the closed-loop poles) at any desired locations, <strong>if and only if</strong> <span class="math inline">\((A,B)\)</span> is controllable.</p>
 </div>
-<h3 id="why-does-controllability-matter">Why does controllability matter?</h3>
-<p>If the system is not controllable, some modes cannot be influenced by the input. No choice of <span class="math inline">\(K\)</span> can move those poles. Controllability (Chapter 8) is therefore a prerequisite for pole placement.</p>
-<h2 id="sec:direct_comparison">Pole Placement by Direct Comparison</h2>
-<p>The simplest method to find <span class="math inline">\(K\)</span> is to compare the closed-loop characteristic polynomial with the desired one.</p>
-<h3 id="design-procedure">Design procedure</h3>
-<ol>
-<li><p><strong>Choose desired poles</strong> <span class="math inline">\(p_1, p_2, \ldots, p_n\)</span> based on performance specifications (settling time, damping, etc.).</p></li>
-<li><p><strong>Form the desired characteristic polynomial:</strong> <span class="math display">\[\alpha_d(s) = (s - p_1)(s - p_2)\cdots(s - p_n) = s^n + \alpha_1 s^{n-1} + \cdots + \alpha_n.\]</span></p></li>
-<li><p><strong>Compute the closed-loop characteristic polynomial</strong> <span class="math inline">\(\det(sI - A + BK)\)</span> symbolically in terms of <span class="math inline">\(K = [k_1 \; k_2 \; \cdots \; k_n]\)</span>.</p></li>
-<li><p><strong>Match coefficients:</strong> equate the coefficients of each power of <span class="math inline">\(s\)</span> to get <span class="math inline">\(n\)</span> equations in <span class="math inline">\(n\)</span> unknowns <span class="math inline">\(k_1, \ldots, k_n\)</span>.</p></li>
-</ol>
-<div class="example"><div class="env-label env-label-example">Example: Second-order pole placement</div>
-<p>Consider the mass–spring–damper from Chapter 3: <span class="math display">\[A = \begin{bmatrix} 0 &amp; 1 \\ -2 &amp; -3 \end{bmatrix}, \quad B = \begin{bmatrix} 0 \\ 1 \end{bmatrix}, \quad C = \begin{bmatrix} 1 &amp; 0 \end{bmatrix}.\]</span> The open-loop poles are the eigenvalues of <span class="math inline">\(A\)</span>: <span class="math display">\[\det(sI - A) = s^2 + 3s + 2 = (s+1)(s+2).\]</span> So the open-loop poles are at <span class="math inline">\(s = -1\)</span> and <span class="math inline">\(s = -2\)</span> (stable, but slow).</p>
-<p><strong>Specification:</strong> We want the closed-loop system to have <span class="math inline">\(\zeta = 0.7\)</span> and <span class="math inline">\(\omega_n = 5\)</span> rad/s. The desired poles are: <span class="math display">\[p_{1,2} = -\zeta\omega_n \pm j\omega_n\sqrt{1-\zeta^2} = -3.5 \pm j3.57.\]</span> The desired characteristic polynomial is: <span class="math display">\[\alpha_d(s) = s^2 + 2\zeta\omega_n\, s + \omega_n^2 = s^2 + 7s + 25.\]</span></p>
-<p><strong>Find <span class="math inline">\(K\)</span>:</strong> Let <span class="math inline">\(K = [k_1 \; k_2]\)</span>. Then <span class="math display">\[A - BK = \begin{bmatrix} 0 &amp; 1 \\ -2 &amp; -3 \end{bmatrix} - \begin{bmatrix} 0 \\ 1 \end{bmatrix}\begin{bmatrix} k_1 &amp; k_2 \end{bmatrix} = \begin{bmatrix} 0 &amp; 1 \\ -2-k_1 &amp; -3-k_2 \end{bmatrix}.\]</span> The closed-loop characteristic polynomial is: <span class="math display">\[\det(sI - A + BK) = s^2 + (3+k_2)s + (2+k_1).\]</span> Matching with <span class="math inline">\(s^2 + 7s + 25\)</span>: <span class="math display">\[\begin{align*}
-        3 + k_2 &amp;= 7 \quad \Rightarrow \quad k_2 = 4, \\
-        2 + k_1 &amp;= 25 \quad \Rightarrow \quad k_1 = 23.
-\end{align*}\]</span> Therefore <span class="math inline">\(K = \begin{bmatrix} 23 &amp; 4 \end{bmatrix}\)</span>.</p>
-<p><strong>Verification:</strong> <span class="math display">\[A_{cl} = A - BK = \begin{bmatrix} 0 &amp; 1 \\ -25 &amp; -7 \end{bmatrix}.\]</span> Eigenvalues: <span class="math inline">\(s^2 + 7s + 25 = 0\)</span> gives <span class="math inline">\(s = -3.5 \pm j3.57\)</span>. <span class="math inline">\(\checkmark\)</span></p>
+<div class="example" id="ex:toothpaste">
+<div class="env-label env-label-example">Example 11.2: The toothpaste analogy</div>
+<p>Consider squeezing toothpaste from a tube onto a toothbrush (Figure <a class="xref" href="#fig:toothpaste">11.2</a>). By squeezing the tube (your input <span class="math inline">\(u\)</span>), you can move paste from the tube to the brush, so you can drive the “paste on brush” state to any desired amount. But can you reverse the process? Can you put the toothpaste <em>back</em> into the tube?</p>
+<p>No. Once the paste is out, you cannot return it. The “paste inside the tube” state is <em>not controllable</em> in the reverse direction: your input (squeezing) can only move paste one way. This is a system where the state space is only partially reachable from a given initial condition.</p>
+<figure class="book-figure" id="fig:toothpaste">
+<img src="figures/ch11_tikz_02.png" style="max-width:92%;" alt="The toothpaste analogy: squeezing moves paste from tube to brush (controllable), but you cannot push it back (uncontrollable)." loading="lazy" />
+<figcaption><strong>Figure 11.2:</strong> The toothpaste analogy: squeezing moves paste from tube to brush
+(controllable), but you cannot push it back (uncontrollable).</figcaption>
+</figure>
 </div>
-<h3 id="choosing-desired-poles-from-specifications">Choosing desired poles from specifications</h3>
-<p>How do we translate time-domain specifications into pole locations? For a dominant second-order system:</p>
-<div class="summarybox">
-<p><span>Pole Location from Specifications</span></p>
-<ul>
-<li><p><strong>Settling time</strong> (<span class="math inline">\(2\%\)</span> criterion): <span class="math inline">\(t_s \approx \dfrac{4}{\zeta\omega_n}\)</span> <span class="math inline">\(\Rightarrow\)</span> <span class="math inline">\(\sigma = \zeta\omega_n \approx \dfrac{4}{t_s}\)</span></p></li>
-<li><p><strong>Overshoot:</strong> <span class="math inline">\(M_p = e^{-\pi\zeta/\sqrt{1-\zeta^2}} \times 100\%\)</span> <span class="math inline">\(\Rightarrow\)</span> <span class="math inline">\(\zeta = \dfrac{-\ln(M_p/100)}{\sqrt{\pi^2 + \ln^2(M_p/100)}}\)</span></p></li>
-<li><p><strong>Desired poles:</strong> <span class="math inline">\(p_{1,2} = -\sigma \pm j\omega_d\)</span> where <span class="math inline">\(\omega_d = \sigma\dfrac{\sqrt{1-\zeta^2}}{\zeta}\)</span></p></li>
-</ul>
+<div class="alertbox">
+<div class="box-badge box-badge-alert">Analogy vs.\ formal definition</div>
+<p>The toothpaste analogy is a loose illustration of irreversibility and reachability in <em>nonlinear</em>, <em>constrained</em> systems. It is <em>not</em> the formal definition of controllability for linear systems. In a controllable linear system <span class="math inline">\(\dot{x}=Ax+Bu\)</span>, the input <span class="math inline">\(u(t)\)</span> can drive the state in <em>both</em> directions along every state dimension (positive and negative). There is no “one-way” restriction. The analogy is useful for building initial intuition, but do not carry its limitations into the mathematics.</p>
 </div>
-<div class="example"><div class="env-label env-label-example">Example: Design from specifications</div>
-<p>A system has <span class="math display">\[A = \begin{bmatrix} 0 &amp; 1 \\ -1 &amp; -1 \end{bmatrix}, \quad B = \begin{bmatrix} 0 \\ 1 \end{bmatrix}.\]</span> <strong>Specification:</strong> settling time <span class="math inline">\(t_s \leq 1\)</span> s, overshoot <span class="math inline">\(M_p \leq 10\%\)</span>.</p>
-<p>From <span class="math inline">\(M_p = 10\%\)</span>: <span class="math inline">\(\zeta = \dfrac{-\ln(0.1)}{\sqrt{\pi^2 + \ln^2(0.1)}} \approx 0.59\)</span>.</p>
-<p>From <span class="math inline">\(t_s = 1\)</span> s: <span class="math inline">\(\sigma = 4/1 = 4\)</span>, so <span class="math inline">\(\omega_n = \sigma/\zeta = 4/0.59 \approx 6.78\)</span> rad/s.</p>
-<p>Desired poles: <span class="math inline">\(p_{1,2} = -4 \pm j5.47\)</span>.</p>
-<p>Desired characteristic polynomial: <span class="math inline">\(s^2 + 8s + 46\)</span>.</p>
-<p>With <span class="math inline">\(K = [k_1\; k_2]\)</span>: <span class="math display">\[\det(sI - A + BK) = s^2 + (1+k_2)s + (1+k_1).\]</span> Matching: <span class="math inline">\(k_2 = 7\)</span>, <span class="math inline">\(k_1 = 45\)</span>. So <span class="math inline">\(K = [45\; 7]\)</span>.</p>
+<h3 id="the-controllability-matrix">The controllability matrix</h3>
+<p>How do we test controllability mathematically? For an <span class="math inline">\(n\)</span>-th order system with state matrix <span class="math inline">\(A \in \mathbb{R}^{n\times n}\)</span> and input matrix <span class="math inline">\(B \in \mathbb{R}^{n\times 1}\)</span>, we form the <em>controllability matrix</em>:</p>
+<div class="definition" id="def:ctrl_matrix">
+<div class="env-label env-label-definition">Definition 11.2: Controllability Matrix</div>
+<p><span class="math display">\[\begin{equation*}
+
+        \mathcal{C} = \begin{bmatrix} B &amp; AB &amp; A^2B &amp; \cdots &amp; A^{n-1}B \end{bmatrix}
+        
+     \tag{11.1.2}
+\end{equation*}\]</span> This is an <span class="math inline">\(n \times n\)</span> matrix (for a single-input system). The system is controllable if and only if <span class="math display">\[\mathrm{rank}(\mathcal{C}) = n.\]</span></p>
 </div>
-<h2 id="sec:pp_ccf">Pole Placement Using Controllable Canonical Form</h2>
-<p>When the system is already in controllable canonical form (CCF), the gain computation becomes trivial. Recall from Chapter 8 that the CCF has <span class="math display">\[A_c = \begin{bmatrix} 0 &amp; 1 &amp; \cdots &amp; 0 \\ \vdots &amp; &amp; \ddots &amp; \vdots \\ 0 &amp; 0 &amp; \cdots &amp; 1 \\ -a_n &amp; -a_{n-1} &amp; \cdots &amp; -a_1 \end{bmatrix}, \quad B_c = \begin{bmatrix} 0 \\ \vdots \\ 0 \\ 1 \end{bmatrix}.\]</span></p>
-<p>With <span class="math inline">\(K_c = [k_1 \; k_2 \; \cdots \; k_n]\)</span>, only the last row of <span class="math inline">\(A_c\)</span> changes: <span class="math display">\[A_c - B_c K_c = \begin{bmatrix} 0 &amp; 1 &amp; \cdots &amp; 0 \\ \vdots &amp; &amp; \ddots &amp; \vdots \\ -a_n - k_1 &amp; -a_{n-1} - k_2 &amp; \cdots &amp; -a_1 - k_n \end{bmatrix}.\]</span></p>
-<p>The closed-loop characteristic polynomial is <span class="math display">\[s^n + (a_1 + k_n)s^{n-1} + \cdots + (a_n + k_1).\]</span></p>
-<p>Comparing with the desired polynomial <span class="math inline">\(s^n + \alpha_1 s^{n-1} + \cdots + \alpha_n\)</span>, each gain is simply:</p>
-<div class="remark"><div class="env-label env-label-remark">Remark</div>
-<p>In controllable canonical form, the feedback gains are <span class="math display">\[k_i = \alpha_{n+1-i} - a_{n+1-i}, \qquad i = 1, \ldots, n.\]</span> In other words, subtract the original coefficients from the desired ones.</p>
+<div class="remark">
+<div class="env-label env-label-remark">Remark 11.1</div>
+<p>For a single-input system, <span class="math inline">\(\mathcal{C}\)</span> is an <span class="math inline">\(n\times n\)</span> square matrix. The rank test simplifies to: the system is controllable if and only if <span class="math inline">\(\det(\mathcal{C}) \neq 0\)</span>.</p>
 </div>
-<div class="example"><div class="env-label env-label-example">Example: Third-order system in CCF</div>
-<p>A system in CCF has <span class="math display">\[A_c = \begin{bmatrix} 0 &amp; 1 &amp; 0 \\ 0 &amp; 0 &amp; 1 \\ -6 &amp; -11 &amp; -6 \end{bmatrix}, \quad B_c = \begin{bmatrix} 0 \\ 0 \\ 1 \end{bmatrix}.\]</span> The open-loop characteristic polynomial is <span class="math inline">\(s^3 + 6s^2 + 11s + 6 = (s+1)(s+2)(s+3)\)</span>.</p>
-<p><strong>Desired poles:</strong> <span class="math inline">\(s = -5, -5, -5\)</span> (all poles at <span class="math inline">\(-5\)</span> for fast decay).</p>
-<p>Desired polynomial: <span class="math inline">\((s+5)^3 = s^3 + 15s^2 + 75s + 125\)</span>.</p>
-<p>The gains are: <span class="math display">\[\begin{align*}
-        k_1 &amp;= 125 - 6 = 119, \\
-        k_2 &amp;= 75 - 11 = 64, \\
-        k_3 &amp;= 15 - 6 = 9.
-\end{align*}\]</span> So <span class="math inline">\(K_c = \begin{bmatrix} 119 &amp; 64 &amp; 9 \end{bmatrix}\)</span>.</p>
+<h4 class="unnumbered" id="where-does-this-matrix-come-from">Where does this matrix come from?</h4>
+<p>The solution of <span class="math inline">\(\dot{x} = Ax + Bu\)</span> is <span class="math display">\[x(t) = e^{At}x(0) + \int_0^t e^{A(t-\tau)} B\, u(\tau)\, d\tau.\]</span> The integral term represents what the input can contribute. By the Cayley-Hamilton theorem <cite class="bib-cite" title="[32] Roger A. Horn and Charles R. Johnson. \em Matrix Analysis. Cambridge University Press, 2nd edition, 2013.">[32]</cite>, <span class="math inline">\(e^{At}\)</span> can be written as a polynomial in <span class="math inline">\(A\)</span> of degree at most <span class="math inline">\(n-1\)</span>. So the input can push the state in the directions <span class="math inline">\(B, AB, A^2B, \ldots, A^{n-1}B\)</span>. If these <span class="math inline">\(n\)</span> vectors span all of <span class="math inline">\(\mathbb{R}^n\)</span>, the input can reach any point, and the system is controllable.</p>
+<div class="example" id="ex:ctrl_2nd">
+<div class="env-label env-label-example">Example 11.3: Second-order controllable system</div>
+<p>Consider <span class="math display">\[A = \begin{bmatrix} 0 &amp; 1 \\ -2 &amp; -3 \end{bmatrix}, \qquad B = \begin{bmatrix} 0 \\ 1 \end{bmatrix}.\]</span> The controllability matrix is <span class="math display">\[\mathcal{C} = \begin{bmatrix} B &amp; AB \end{bmatrix} = \begin{bmatrix} 0 &amp; 1 \\ 1 &amp; -3 \end{bmatrix}.\]</span> We compute <span class="math inline">\(\det(\mathcal{C}) = (0)(-3) - (1)(1) = -1 \neq 0\)</span>, so the system is controllable.</p>
 </div>
-<p>For systems not in CCF, you can first transform to CCF, find <span class="math inline">\(K_c\)</span> there, and then transform <span class="math inline">\(K_c\)</span> back to the original coordinates. However, Ackermann’s formula (next section) does this automatically.</p>
-<h2 id="sec:ackermann">Ackermann’s Formula</h2>
-<p>For a single-input system, <strong>ackermann</strong> gives the feedback gain directly, without needing to transform to CCF:</p>
-<div class="definition"><div class="env-label env-label-definition">Definition: Ackermann’s Formula</div>
-<p><span class="math display">\[\begin{equation}
-        K = \begin{bmatrix} 0 &amp; 0 &amp; \cdots &amp; 0 &amp; 1 \end{bmatrix} \mathcal{C}^{-1}\, \alpha_d(A)
-        \label{eq:ackermann}
-\end{equation}\]</span> where <span class="math inline">\(\mathcal{C} = [B \; AB \; \cdots \; A^{n-1}B]\)</span> is the controllability matrix and <span class="math display">\[\alpha_d(A) = A^n + \alpha_1 A^{n-1} + \cdots + \alpha_n I\]</span> is the desired characteristic polynomial evaluated at the matrix <span class="math inline">\(A\)</span>.</p>
+<div class="example" id="ex:unctrl_2nd">
+<div class="env-label env-label-example">Example 11.4: Second-order uncontrollable system</div>
+<p>Now consider <span class="math display">\[A = \begin{bmatrix} -1 &amp; 0 \\ 0 &amp; -2 \end{bmatrix}, \qquad B = \begin{bmatrix} 1 \\ 0 \end{bmatrix}.\]</span> This is a diagonal system with two decoupled modes. The input enters only through <span class="math inline">\(x_1\)</span>: <span class="math display">\[\dot{x}_1 = -x_1 + u, \qquad \dot{x}_2 = -2x_2.\]</span> The controllability matrix is <span class="math display">\[\mathcal{C} = \begin{bmatrix} 1 &amp; -1 \\ 0 &amp; 0 \end{bmatrix}.\]</span> The second row is all zeros, so <span class="math inline">\(\det(\mathcal{C}) = 0\)</span> and <span class="math inline">\(\mathrm{rank}(\mathcal{C}) = 1 &lt; 2\)</span>. The system is not controllable. The state <span class="math inline">\(x_2\)</span> decays on its own and cannot be influenced by <span class="math inline">\(u\)</span>.</p>
 </div>
-<p>The formula requires <span class="math inline">\(\mathcal{C}\)</span> to be invertible, which is guaranteed if and only if the system is controllable.</p>
-<div class="example"><div class="env-label env-label-example">Example: Ackermann’s formula for 2nd-order system</div>
-<p>Revisit Example <a href="#ex:pp_2nd" data-reference-type="ref" data-reference="ex:pp_2nd">[ex:pp_2nd]</a>: <span class="math inline">\(A = \begin{bmatrix} 0 &amp; 1 \\ -2 &amp; -3 \end{bmatrix}\)</span>, <span class="math inline">\(B = \begin{bmatrix} 0 \\ 1 \end{bmatrix}\)</span>, desired polynomial <span class="math inline">\(\alpha_d(s) = s^2 + 7s + 25\)</span>.</p>
-<p><strong>Step 1:</strong> Controllability matrix: <span class="math display">\[\mathcal{C} = \begin{bmatrix} 0 &amp; 1 \\ 1 &amp; -3 \end{bmatrix}, \quad \mathcal{C}^{-1} = \begin{bmatrix} 3 &amp; 1 \\ 1 &amp; 0 \end{bmatrix}.\]</span></p>
-<p><strong>Step 2:</strong> Evaluate <span class="math inline">\(\alpha_d(A)\)</span>: <span class="math display">\[\alpha_d(A) = A^2 + 7A + 25I = \begin{bmatrix} -2 &amp; -3 \\ 6 &amp; 7 \end{bmatrix} + \begin{bmatrix} 0 &amp; 7 \\ -14 &amp; -21 \end{bmatrix} + \begin{bmatrix} 25 &amp; 0 \\ 0 &amp; 25 \end{bmatrix} = \begin{bmatrix} 23 &amp; 4 \\ -8 &amp; 11 \end{bmatrix}.\]</span></p>
-<p><strong>Step 3:</strong> Apply the formula: <span class="math display">\[K = \begin{bmatrix} 0 &amp; 1 \end{bmatrix} \begin{bmatrix} 3 &amp; 1 \\ 1 &amp; 0 \end{bmatrix} \begin{bmatrix} 23 &amp; 4 \\ -8 &amp; 11 \end{bmatrix} = \begin{bmatrix} 0 &amp; 1 \end{bmatrix} \begin{bmatrix} 61 &amp; 23 \\ 23 &amp; 4 \end{bmatrix} = \begin{bmatrix} 23 &amp; 4 \end{bmatrix}.\]</span> This matches the result from direct comparison. <span class="math inline">\(\checkmark\)</span></p>
+<p>The block diagram in Figure <a class="xref" href="#fig:uncontrollable_block">11.3</a> shows this uncontrollable system. The second mode (<span class="math inline">\(x_2\)</span>) is completely disconnected from the input.</p>
+<figure class="book-figure" id="fig:uncontrollable_block">
+<img src="figures/ch11_tikz_03.png" style="max-width:92%;" alt="Block diagram of an uncontrollable system. The mode at $s=-2$ (state $x_2$) has no path from the input $u$." loading="lazy" />
+<figcaption><strong>Figure 11.3:</strong> Block diagram of an uncontrollable system. The mode at <span
+class="math inline">\(s=-2\)</span> (state <span
+class="math inline">\(x_2\)</span>) has no path from the input <span
+class="math inline">\(u\)</span>.</figcaption>
+</figure>
+<div class="example" id="ex:ctrl_3rd">
+<div class="env-label env-label-example">Example 11.5: Third-order system</div>
+<p>Consider a system with <span class="math display">\[A = \begin{bmatrix} 0 &amp; 1 &amp; 0 \\ 0 &amp; 0 &amp; 1 \\ -6 &amp; -11 &amp; -6 \end{bmatrix}, \quad B = \begin{bmatrix} 0 \\ 0 \\ 1 \end{bmatrix}.\]</span> We compute: <span class="math display">\[AB = \begin{bmatrix} 0 \\ 1 \\ -6 \end{bmatrix}, \qquad
+    A^2B = A(AB) = \begin{bmatrix} 1 \\ -6 \\ 25 \end{bmatrix}.\]</span> So <span class="math display">\[\mathcal{C} = \begin{bmatrix}
+    B &amp; AB &amp; A^2B
+    \end{bmatrix}=\begin{bmatrix} 0 &amp; 0 &amp; 1 \\ 0 &amp; 1 &amp; -6 \\ 1 &amp; -6 &amp; 25 \end{bmatrix}.\]</span> Computing the determinant (expand along the first column): <span class="math display">\[\det(\mathcal{C}) = 1 \cdot \det\begin{bmatrix} 0 &amp; 1 \\ 1 &amp; -6 \end{bmatrix} = 1 \cdot (0-1) = -1 \neq 0.\]</span> The system is controllable.</p>
 </div>
-<h2 id="sec:sf_matlab">MATLAB Implementation</h2>
-<p>MATLAB provides two commands for pole placement, as shown in Listing <a href="#lst:ch11_pole_placement" data-reference-type="ref" data-reference="lst:ch11_pole_placement">[lst:ch11_pole_placement]</a>.</p>
-<p style="font-size:0.85rem;font-weight:600;color:var(--navy);margin-bottom:0.5rem;">Pole placement in MATLAB</p>
+<h3 id="matlab-commands-for-controllability">MATLAB commands for controllability</h3>
+<p>Listing <a class="xref" href="#lst:ch10_controllability_check">11.1</a> shows how to form the controllability matrix and test its rank in MATLAB.</p>
+
+<div class="code-listing-block" id="lst:ch10_controllability_check" data-listing-seq="1">
+<p class="listing-caption"><strong>Listing 11.1:</strong> Checking controllability in MATLAB</p>
 <div class="pyodide-runner">
 <pre><code>import numpy as np
 import control as ctrl
 
-A = np.array([[0, 1], [-2, -3]])
-B = np.array([[0], [1]])
+A = np.array([[0, 1, 0], [0, 0, 1], [-6, -11, -6]])
+B = np.array([[0], [0], [1]])
 
-# Desired poles
-p = [-3.5+3.57j, -3.5-3.57j]
+# Form controllability matrix
+Co = ctrl.ctrb(A, B)
 
-# Method 1: place() - robust, works for repeated poles (approximately)
-K = ctrl.place(A, B, p)
-print("K (place) = [%.4f  %.4f]" % (K[0,0], K[0,1]))
-
-# Method 2: acker() - Ackermann's formula, exact for SISO
-K2 = ctrl.acker(A, B, p)
-print("K (acker) = [%.4f  %.4f]" % (K2[0,0], K2[0,1]))
-
-# Verify closed-loop poles
-A_cl = A - B @ K
-print("Closed-loop poles:"); print(np.linalg.eigvals(A_cl))</code></pre>
+# Check rank
+n = A.shape[0]
+r = np.linalg.matrix_rank(Co)
+print("System order = %d, np.linalg.matrix_rank(C) = %d" % (n, r,))
+if r == n:
+    print("System is controllable.")
+else:
+    print("System is NOT controllable.")</code></pre>
 </div>
-<pre class="matlab"><code>A = [0 1; -2 -3];
-B = [0; 1];
+<pre class="matlab"><code>A = [0 1 0; 0 0 1; -6 -11 -6];
+B = [0; 0; 1];
 
-% Desired poles
-p = [-3.5+3.57j, -3.5-3.57j];
+% Form controllability matrix
+Co = ctrb(A, B);
 
-% Method 1: place() - robust, works for repeated poles (approximately)
-K = place(A, B, p);
-fprintf('K (place) = [%.4f  %.4f]\n', K);
+% Check rank
+n = size(A,1);
+r = rank(Co);
+fprintf('System order = %d, rank(C) = %d\n', n, r);
+if r == n
+    fprintf('System is controllable.\n');
+else
+    fprintf('System is NOT controllable.\n');
+end</code></pre>
+</div>
 
-% Method 2: acker() - Ackermann's formula, exact for SISO
-K2 = acker(A, B, p);
-fprintf('K (acker) = [%.4f  %.4f]\n', K2);
+<div class="alertbox">
+<div class="box-badge box-badge-alert">Common Mistake</div>
+<p>MATLAB’s <code>rank()</code> uses a numerical tolerance. For a matrix that is <em>nearly</em> singular, the result depends on rounding. Always check the singular values (<code>svd(Co)</code>) if you are unsure: a very small singular value suggests the system is “almost uncontrollable”. Bear in mind that the singular values also depend on the units chosen for the states; Section <a class="xref" href="#subsec:ch10_degree">11.7.6</a> shows a measure that answers the question more directly.</p>
+</div>
+<h2 id="sec:observability">Observability</h2>
+<h3 id="what-does-observability-mean">What does observability mean?</h3>
+<p>Observability is the dual of controllability: can we <em>determine</em> every state by observing the output?</p>
+<div class="definition" id="def:observability">
+<div class="env-label env-label-definition">Definition 11.3: Observability</div>
+<p>The pair <span class="math inline">\((A,C)\)</span> is <em>observable</em> if the initial state <span class="math inline">\(x(0)\)</span> can be uniquely determined from the output <span class="math inline">\(y(t)\)</span> and input <span class="math inline">\(u(t)\)</span> measured over a finite time interval <span class="math inline">\([0, t_f]\)</span>.</p>
+</div>
+<p>If a system is observable, then every internal state leaves a “fingerprint” on the output. If it is not, some internal dynamics are invisible: they evolve without affecting the output at all.</p>
+<div class="example" id="ex:hidden_room">
+<div class="env-label env-label-example">Example 11.6: Building with a hidden room</div>
+<p>Imagine a building with temperature sensors only in certain rooms. If Room A and Room B are connected (heat flows between them), a sensor in Room A can detect temperature changes in Room B indirectly. But if Room C is completely insulated from all monitored rooms, its temperature is invisible to the sensors, so it is an <em>unobservable</em> state.</p>
+</div>
+<h3 id="the-observability-matrix">The observability matrix</h3>
+<div class="definition" id="def:obs_matrix">
+<div class="env-label env-label-definition">Definition 11.4: Observability Matrix</div>
+<p>For a system with <span class="math inline">\(A \in \mathbb{R}^{n\times n}\)</span> and <span class="math inline">\(C \in \mathbb{R}^{1\times n}\)</span>, the observability matrix is <span class="math display">\[\begin{equation*}
 
-% Verify closed-loop poles
-A_cl = A - B*K;
-fprintf('Closed-loop poles: '); disp(eig(A_cl)');</code></pre>
+        \mathcal{O} = \begin{bmatrix} C \\ CA \\ CA^2 \\ \vdots \\ CA^{n-1} \end{bmatrix}.
+        
+     \tag{11.2.2}
+\end{equation*}\]</span> The system is observable if and only if <span class="math inline">\(\mathrm{rank}(\mathcal{O}) = n\)</span>.</p>
+</div>
+<p>The logic mirrors controllability. The output <span class="math inline">\(y(t) = Ce^{At}x(0) + \ldots\)</span> contains information about <span class="math inline">\(x(0)\)</span> through the terms <span class="math inline">\(Cx(0)\)</span>, <span class="math inline">\(CAx(0)\)</span>, <span class="math inline">\(CA^2x(0)\)</span>, and so on. If these row vectors span all of <span class="math inline">\(\mathbb{R}^n\)</span>, we can reconstruct <span class="math inline">\(x(0)\)</span> uniquely from <span class="math inline">\(y(t)\)</span>.</p>
+<div class="example" id="ex:obs">
+<div class="env-label env-label-example">Example 11.7: Observable system</div>
+<p>Take <span class="math display">\[A = \begin{bmatrix} 0 &amp; 1 \\ -2 &amp; -3 \end{bmatrix}, \qquad C = \begin{bmatrix} 1 &amp; 0 \end{bmatrix}.\]</span> The observability matrix is <span class="math display">\[\mathcal{O} = \begin{bmatrix} C \\ CA \end{bmatrix} = \begin{bmatrix} 1 &amp; 0 \\ 0 &amp; 1 \end{bmatrix}.\]</span> Since <span class="math inline">\(\det(\mathcal{O}) = 1 \neq 0\)</span>, the system is observable. We can determine both states from the output <span class="math inline">\(y = x_1\)</span>.</p>
+</div>
+<div class="example" id="ex:unobs">
+<div class="env-label env-label-example">Example 11.8: Unobservable system</div>
+<p>Consider the diagonal system <span class="math display">\[A = \begin{bmatrix} -1 &amp; 0 \\ 0 &amp; -3 \end{bmatrix}, \qquad C = \begin{bmatrix} 1 &amp; 0 \end{bmatrix}.\]</span> The output is <span class="math inline">\(y = x_1\)</span>. We cannot see <span class="math inline">\(x_2\)</span> at all: <span class="math display">\[\mathcal{O} = \begin{bmatrix} 1 &amp; 0 \\ -1 &amp; 0 \end{bmatrix}.\]</span> <span class="math inline">\(\det(\mathcal{O}) = 0\)</span>, so the system is not observable. The mode <span class="math inline">\(x_2\)</span> is hidden from the output.</p>
+</div>
+<figure class="book-figure" id="fig:unobservable_block">
+<img src="figures/ch11_tikz_04.png" style="max-width:92%;" alt="Block diagram of an unobservable system. Both modes are excited by the input, but only $x_1$ contributes to the output $y$. The mode at $s=-3$ is unobservable." loading="lazy" />
+<figcaption><strong>Figure 11.4:</strong> Block diagram of an unobservable system. Both modes are excited by
+the input, but only <span class="math inline">\(x_1\)</span> contributes
+to the output <span class="math inline">\(y\)</span>. The mode at <span
+class="math inline">\(s=-3\)</span> is unobservable.</figcaption>
+</figure>
+<h3 id="matlab-commands-for-observability">MATLAB commands for observability</h3>
+<p>Listing <a class="xref" href="#lst:ch10_observability_check">11.2</a> shows the corresponding procedure for observability.</p>
+
+<div class="code-listing-block" id="lst:ch10_observability_check" data-listing-seq="2">
+<p class="listing-caption"><strong>Listing 11.2:</strong> Checking observability in MATLAB</p>
+<div class="pyodide-runner">
+<pre><code>import numpy as np
+import control as ctrl
+
+A = np.array([[-1, 0], [0, -3]])
+C = np.array([1, 0])
+
+# Form observability matrix
+Ob = ctrl.obsv(A, C)
+
+# Check rank
+n = A.shape[0]
+r = np.linalg.matrix_rank(Ob)
+print("System order = %d, np.linalg.matrix_rank(O) = %d" % (n, r,))
+if r == n:
+    print("System is observable.")
+else:
+    print("System is NOT observable.")</code></pre>
+</div>
+<pre class="matlab"><code>A = [-1 0; 0 -3];
+C = [1 0];
+
+% Form observability matrix
+Ob = obsv(A, C);
+
+% Check rank
+n = size(A,1);
+r = rank(Ob);
+fprintf('System order = %d, rank(O) = %d\n', n, r);
+if r == n
+    fprintf('System is observable.\n');
+else
+    fprintf('System is NOT observable.\n');
+end</code></pre>
+</div>
+
+<h2 id="sec:duality">Duality Between Controllability and Observability</h2>
+<p>Controllability and observability are directly connected.</p>
+<div class="theorem" id="thm:duality">
+<div class="env-label env-label-theorem">Theorem 11.1: Duality</div>
+<p>The pair <span class="math inline">\((A, B)\)</span> is controllable if and only if the pair <span class="math inline">\((A^\top, B^\top)\)</span> is observable.</p>
+</div>
+<p>To see why, note that the controllability matrix of <span class="math inline">\((A,B)\)</span> is <span class="math display">\[\mathcal{C} = \begin{bmatrix} B &amp; AB &amp; \cdots &amp; A^{n-1}B \end{bmatrix}\]</span> while the observability matrix of <span class="math inline">\((A^\top, B^\top)\)</span> is <span class="math display">\[\mathcal{O}_{\text{dual}} = \begin{bmatrix} B^\top \\ B^\top A^\top \\ \vdots \\ B^\top (A^\top)^{n-1} \end{bmatrix} = \mathcal{C}^\top.\]</span> Since transposing does not change the rank, the two conditions are equivalent.</p>
+<div class="remark">
+<div class="env-label env-label-remark">Remark 11.2</div>
+<p>Duality means that any theorem or method for controllability has a mirror version for observability (and vice versa). In Chapter <a class="xref" href="#ch13" onclick="loadChapter('ch13'); return false;">13</a>, we will use this: observer design is “dual” to state feedback design.</p>
+</div>
+<h2 id="sec:tf_cancellation">Transfer Function and Pole-Zero Cancellation</h2>
+<p>Consider a state-space model <span class="math inline">\((A,B,C,D)\)</span> with transfer function <span class="math display">\[G(s) = C(sI-A)^{-1}B + D.\]</span> The eigenvalues of <span class="math inline">\(A\)</span> are the poles of the state-space model. However, the transfer function may have <em>fewer</em> poles than <span class="math inline">\(A\)</span> has eigenvalues, because uncontrollable or unobservable modes <em>cancel</em> in the transfer function.</p>
+<div class="example" id="ex:pz_cancel">
+<div class="env-label env-label-example">Example 11.9: Pole-zero cancellation from uncontrollable mode</div>
+<p>Consider the system <span class="math display">\[A = \begin{bmatrix} -1 &amp; 0 \\ 0 &amp; -2 \end{bmatrix}, \quad B = \begin{bmatrix} 1 \\ 0 \end{bmatrix}, \quad C = \begin{bmatrix} 1 &amp; 1 \end{bmatrix}, \quad D = 0.\]</span> The eigenvalues of <span class="math inline">\(A\)</span> are <span class="math inline">\(-1\)</span> and <span class="math inline">\(-2\)</span>. But the transfer function is <span class="math display">\[G(s) = C(sI-A)^{-1}B = \begin{bmatrix} 1 &amp; 1 \end{bmatrix} \begin{bmatrix} \frac{1}{s+1} &amp; 0 \\ 0 &amp; \frac{1}{s+2} \end{bmatrix} \begin{bmatrix} 1 \\ 0 \end{bmatrix} = \frac{1}{s+1}.\]</span> The pole at <span class="math inline">\(s=-2\)</span> has cancelled. It corresponds to the uncontrollable state <span class="math inline">\(x_2\)</span> (which <span class="math inline">\(B\)</span> does not reach). The transfer function contains only the controllable and observable part of the system.</p>
+</div>
+<div class="alertbox">
+<div class="box-badge box-badge-alert">Hidden Dynamics</div>
+<p>If a system has uncontrollable or unobservable modes, the transfer function hides them. This is dangerous: an unstable hidden mode would not appear in the transfer function, but the system would still be internally unstable. Always check controllability and observability before relying solely on transfer function analysis. Section <a class="xref" href="#subsec:ch10_hidden_unstable">11.7.2</a> works through two examples in which the hidden mode does not decay.</p>
+</div>
+<p>Listing <a class="xref" href="#lst:ch10_hidden_modes">11.3</a> compares the state-space poles with the transfer function poles.</p>
+
+<div class="code-listing-block" id="lst:ch10_hidden_modes" data-listing-seq="3">
+<p class="listing-caption"><strong>Listing 11.3:</strong> Detecting hidden modes</p>
+<div class="pyodide-runner">
+<pre><code>import numpy as np
+import control as ctrl
+
+A = np.array([[-1, 0], [0, -2]]); B = np.array([[1], [0]]); C = np.array([[1, 1]]); D = 0
+sys_ss = ctrl.ss(A, B, C, D)
+sys_tf = ctrl.tf(sys_ss)      # Transfer function: 1/(s+1)
+
+# The pole at s=-2 is missing from the TF!
+print("State-space poles:"); print(np.linalg.eigvals(A))
+print("Transfer function poles:"); print(ctrl.poles(sys_tf))
+
+# Check controllability
+Co = ctrl.ctrb(A, B)
+print("rank(Co) = %d (need %d for controllability)" % (np.linalg.matrix_rank(Co), A.shape[0]))</code></pre>
+</div>
+<pre class="matlab"><code>A = [-1 0; 0 -2]; B = [1; 0]; C = [1 1]; D = 0;
+sys_ss = ss(A, B, C, D);
+sys_tf = tf(sys_ss);     % Transfer function: 1/(s+1)
+
+% The pole at s=-2 is missing from the TF!
+fprintf('State-space poles: '); disp(eig(A)');
+fprintf('Transfer function poles: '); disp(pole(sys_tf)');
+
+% Check controllability
+Co = ctrb(A, B);
+fprintf('rank(Co) = %d (need %d for controllability)\n', rank(Co), size(A,1));</code></pre>
+</div>
+
+<h2 id="sec:canonical_forms">Canonical Forms</h2>
+<p>A transfer function can be realised in many different state-space forms. Two are particularly important: the <em>controllable canonical form</em> (CCF) and the <em>observable canonical form</em> (OCF), which provide systematic realisations guaranteed to be controllable or observable, respectively.</p>
+<h3 id="subsec:ccf">Controllable canonical form (CCF)</h3>
+<p>Given a transfer function <span class="math display">\[G(s) = \frac{b_1 s^{n-1} + b_2 s^{n-2} + \cdots + b_n}{s^n + a_1 s^{n-1} + a_2 s^{n-2} + \cdots + a_n}\]</span> the controllable canonical form is:</p>
+<div class="definition" id="def:ccf">
+<div class="env-label env-label-definition">Definition 11.5: Controllable Canonical Form</div>
+<p><span class="math display">\[A_c = \begin{bmatrix}
+        0 &amp; 1 &amp; 0 &amp; \cdots &amp; 0 \\
+        0 &amp; 0 &amp; 1 &amp; \cdots &amp; 0 \\
+        \vdots &amp; &amp; &amp; \ddots &amp; \vdots \\
+        0 &amp; 0 &amp; 0 &amp; \cdots &amp; 1 \\
+        -a_n &amp; -a_{n-1} &amp; -a_{n-2} &amp; \cdots &amp; -a_1
+    \end{bmatrix}, \quad
+    B_c = \begin{bmatrix} 0 \\ 0 \\ \vdots \\ 0 \\ 1 \end{bmatrix}\]</span> <span class="math display">\[C_c = \begin{bmatrix} b_n &amp; b_{n-1} &amp; \cdots &amp; b_1 \end{bmatrix}, \quad D_c = 0\]</span></p>
+</div>
+<p>Notice the structure: the denominator coefficients <span class="math inline">\(a_1, \ldots, a_n\)</span> appear in the last row of <span class="math inline">\(A_c\)</span>, and <span class="math inline">\(B_c\)</span> has a 1 only in the last entry. This structure guarantees controllability.</p>
+<div class="example" id="ex:ccf_2nd">
+<div class="env-label env-label-example">Example 11.10: CCF for a second-order system</div>
+<p>Given <span class="math display">\[G(s) = \frac{3s + 5}{s^2 + 4s + 3},\]</span> we identify <span class="math inline">\(a_1 = 4\)</span>, <span class="math inline">\(a_2 = 3\)</span>, <span class="math inline">\(b_1 = 3\)</span>, <span class="math inline">\(b_2 = 5\)</span>. The CCF is: <span class="math display">\[A_c = \begin{bmatrix} 0 &amp; 1 \\ -3 &amp; -4 \end{bmatrix}, \quad
+    B_c = \begin{bmatrix} 0 \\ 1 \end{bmatrix}, \quad
+    C_c = \begin{bmatrix} 5 &amp; 3 \end{bmatrix}, \quad
+    D_c = 0.\]</span></p>
+<p>Let us verify controllability: <span class="math display">\[\mathcal{C} = \begin{bmatrix} B_c &amp; A_c B_c \end{bmatrix} = \begin{bmatrix} 0 &amp; 1 \\ 1 &amp; -4 \end{bmatrix}, \quad \det(\mathcal{C}) = -1 \neq 0. \quad \checkmark\]</span></p>
+</div>
+<h3 id="subsec:ocf">Observable canonical form (OCF)</h3>
+<p>The observable canonical form is the <em>dual</em> of the CCF. For the same transfer function <span class="math inline">\(G(s)\)</span>:</p>
+<div class="definition" id="def:ocf">
+<div class="env-label env-label-definition">Definition 11.6: Observable Canonical Form</div>
+<p><span class="math display">\[A_o = \begin{bmatrix}
+        0 &amp; 0 &amp; \cdots &amp; 0 &amp; -a_n \\
+        1 &amp; 0 &amp; \cdots &amp; 0 &amp; -a_{n-1} \\
+        0 &amp; 1 &amp; \cdots &amp; 0 &amp; -a_{n-2} \\
+        \vdots &amp; &amp; \ddots &amp; &amp; \vdots \\
+        0 &amp; 0 &amp; \cdots &amp; 1 &amp; -a_1
+    \end{bmatrix}, \quad
+    B_o = \begin{bmatrix} b_n \\ b_{n-1} \\ \vdots \\ b_1 \end{bmatrix}\]</span> <span class="math display">\[C_o = \begin{bmatrix} 0 &amp; 0 &amp; \cdots &amp; 0 &amp; 1 \end{bmatrix}, \quad D_o = 0\]</span></p>
+</div>
+<p>Notice that <span class="math inline">\(A_o = A_c^\top\)</span>, <span class="math inline">\(B_o = C_c^\top\)</span>, <span class="math inline">\(C_o = B_c^\top\)</span>. This is the duality in action. The OCF guarantees observability.</p>
+<div class="example" id="ex:ocf_2nd">
+<div class="env-label env-label-example">Example 11.11: OCF for the same second-order system</div>
+<p>For <span class="math inline">\(G(s) = \dfrac{3s+5}{s^2+4s+3}\)</span>, the OCF is: <span class="math display">\[A_o = \begin{bmatrix} 0 &amp; -3 \\ 1 &amp; -4 \end{bmatrix}, \quad
+    B_o = \begin{bmatrix} 5 \\ 3 \end{bmatrix}, \quad
+    C_o = \begin{bmatrix} 0 &amp; 1 \end{bmatrix}, \quad
+    D_o = 0.\]</span></p>
+<p>Verify observability: <span class="math display">\[\mathcal{O} = \begin{bmatrix} C_o \\ C_o A_o \end{bmatrix} = \begin{bmatrix} 0 &amp; 1 \\ 1 &amp; -4 \end{bmatrix}, \quad \det(\mathcal{O}) = -1 \neq 0. \quad \checkmark\]</span></p>
+</div>
+<h3 id="subsec:diagonal">Diagonal canonical form</h3>
+<p>When the system has distinct (non-repeated) poles <span class="math inline">\(p_1, p_2, \ldots, p_n\)</span>, we can also write the state-space model in <em>diagonal form</em> by performing a partial fraction expansion of <span class="math inline">\(G(s)\)</span>: <span class="math display">\[G(s) = \frac{r_1}{s-p_1} + \frac{r_2}{s-p_2} + \cdots + \frac{r_n}{s-p_n}\]</span> where <span class="math inline">\(r_i\)</span> are the residues. The diagonal realisation is <span class="math display">\[A_d = \begin{bmatrix} p_1 &amp; &amp; \\ &amp; p_2 &amp; \\ &amp; &amp; \ddots \\ &amp; &amp; &amp; p_n \end{bmatrix}, \quad
+B_d = \begin{bmatrix} 1 \\ 1 \\ \vdots \\ 1 \end{bmatrix}, \quad
+C_d = \begin{bmatrix} r_1 &amp; r_2 &amp; \cdots &amp; r_n \end{bmatrix}.\]</span></p>
+<p>In this form, each state corresponds directly to one pole. This makes it easy to see which modes are controllable (nonzero entry in <span class="math inline">\(B_d\)</span>) and observable (nonzero entry in <span class="math inline">\(C_d\)</span>).</p>
+<div class="example" id="ex:diagonal">
+<div class="env-label env-label-example">Example 11.12: Diagonal form</div>
+<p>For <span class="math inline">\(G(s) = \dfrac{3s+5}{s^2+4s+3} = \dfrac{3s+5}{(s+1)(s+3)}\)</span>, partial fractions give <span class="math display">\[G(s) = \frac{1}{s+1} + \frac{2}{s+3}.\]</span> So <span class="math display">\[A_d = \begin{bmatrix} -1 &amp; 0 \\ 0 &amp; -3 \end{bmatrix}, \quad
+    B_d = \begin{bmatrix} 1 \\ 1 \end{bmatrix}, \quad
+    C_d = \begin{bmatrix} 1 &amp; 2 \end{bmatrix}.\]</span> Both entries of <span class="math inline">\(B_d\)</span> are nonzero (controllable) and both entries of <span class="math inline">\(C_d\)</span> are nonzero (observable).</p>
+</div>
+<h3 id="matlab-canonical-form-conversions">MATLAB: canonical form conversions</h3>
+<p>Listing <a class="xref" href="#lst:ch10_canonical_forms">11.4</a> demonstrates how to obtain different canonical forms and verify them using partial fractions.</p>
+
+<div class="code-listing-block" id="lst:ch10_canonical_forms" data-listing-seq="4">
+<p class="listing-caption"><strong>Listing 11.4:</strong> Canonical forms in MATLAB</p>
+<div class="pyodide-runner">
+<pre><code>import numpy as np
+from scipy import signal as sig
+
+np.set_printoptions(precision=4, suppress=True)
+
+num = np.array([3, 5]); den = np.array([1, 4, 3])
+
+# Convert to state-space (CCF-like for SISO)
+A, B, C, D = sig.tf2ss(num, den)
+print("tf2ss result (CCF-like):")
+print("A =", A); print("B =", B.T); print("C =", C)
+
+# Modal/diagonal form from partial fractions
+r, p, k = sig.residue(num, den)
+A_modal = np.diag(p)
+B_modal = np.ones((len(p), 1))
+C_modal = r.reshape(1, -1)
+
+print("Modal form matrices:")
+print("A =", np.real_if_close(A_modal))
+print("B =", B_modal.T)
+print("C =", np.real_if_close(C_modal))
+print("Residues:", r)
+print("Poles:", p)</code></pre>
+</div>
+<pre class="matlab"><code>% Define transfer function
+num = [3 5]; den = [1 4 3];
+sys = tf(num, den);
+
+% Convert to state-space (MATLAB uses CCF by default for SISO)
+[A, B, C, D] = tf2ss(num, den);
+fprintf('tf2ss result (CCF-like):\n');
+disp(A); disp(B'); disp(C);
+
+% Convert to different canonical forms using canon()
+sys_ss = ss(sys);
+sys_modal = canon(sys_ss, 'modal');   % diagonal/modal form
+fprintf('Modal form A matrix:\n');
+disp(sys_modal.A);
+
+% Alternative: use residue for partial fractions
+[r, p, k] = residue(num, den);
+fprintf('Residues: '); disp(r');
+fprintf('Poles: '); disp(p');</code></pre>
+</div>
+
 <div class="notebox">
-<p><span>place() vs acker()</span></p>
-<ul>
-<li><p><code>acker()</code> implements Ackermann’s formula exactly. It works only for single-input systems and can be numerically sensitive for high-order systems.</p></li>
-<li><p><code>place()</code> uses a more robust algorithm and also works for multi-input systems. It does not allow repeated poles at the exact same location (use slightly separated poles instead, e.g. <span class="math inline">\(-5.0\)</span> and <span class="math inline">\(-5.01\)</span>).</p></li>
-<li><p>For most coursework problems, both give the same answer.</p></li>
-</ul>
+<div class="box-badge box-badge-note">MATLAB Note</div>
+<p>MATLAB’s <code>tf2ss()</code> returns a form where the denominator coefficients are in the <em>first</em> row of <span class="math inline">\(A\)</span> (not the last row as in our textbook CCF). The two forms are related by reversing the order of states. Both are valid controllable canonical forms.</p>
 </div>
-<h3 id="complete-design-and-simulation-in-matlab">Complete design and simulation in MATLAB</h3>
-<p style="font-size:0.85rem;font-weight:600;color:var(--navy);margin-bottom:0.5rem;">Full state feedback design and simulation</p>
-<div class="pyodide-runner">
-<pre><code>import numpy as np
-import matplotlib.pyplot as plt
-import control as ctrl
-
-A = np.array([[0, 1], [-2, -3]]); B = np.array([[0], [1]]); C = np.array([[1, 0]]); D = 0
-sys_ol = ctrl.ss(A, B, C, D)
-
-# Design: desired poles at -3.5 +/- j3.57
-p = [-3.5+3.57j, -3.5-3.57j]
-K = ctrl.place(A, B, p)
-
-# Closed-loop system
-A_cl = A - B @ K
-sys_cl = ctrl.ss(A_cl, B, C, D)
-
-# Compare unit-step responses
-t = np.arange(0, 8.01, 0.01)
-_resp = ctrl.step_response(sys_ol, t)
-
-t_ol, y_ol = _resp.time, _resp.outputs
-_resp = ctrl.step_response(sys_cl, t)
-
-t_cl, y_cl = _resp.time, _resp.outputs
-
-plt.subplot(2,1,1)
-plt.plot(t_ol, np.ones_like(t_ol), 'k--', t_ol, y_ol, 'b', t_cl, y_cl, 'r', linewidth=1.5)
-plt.legend(['Reference r = 1', 'Open-loop', 'State feedback'])
-plt.title('Pole placement improves the transient but not the tracking')
-plt.ylabel('Output y')
-plt.grid(True)
-
-plt.subplot(2,1,2)
-plt.plot(t_ol, 1-y_ol, 'b', t_cl, 1-y_cl, 'r', linewidth=1.5)
-plt.legend(['Open-loop error', 'State feedback error'])
-plt.xlabel('Time (s)')
-plt.ylabel('Tracking error e = r-y')
-plt.grid(True)
-
-# Check performance
-info = ctrl.step_info(sys_cl)
-print("Settling time: %.2f s" % info['SettlingTime'])
-print("Overshoot: %.1f%%" % info['Overshoot'])
-print("Open-loop final value: %.4f" % ctrl.dcgain(sys_ol))
-print("State-feedback final value: %.4f" % ctrl.dcgain(sys_cl))</code></pre>
-</div>
-<pre class="matlab"><code>A = [0 1; -2 -3]; B = [0; 1]; C = [1 0]; D = 0;
-sys_ol = ss(A, B, C, D);
-
-% Design: desired poles at -3.5 +/- j3.57
-p = [-3.5+3.57j, -3.5-3.57j];
-K = place(A, B, p);
-
-% Closed-loop system
-A_cl = A - B*K;
-sys_cl = ss(A_cl, B, C, D);
-
-% Compare unit-step responses
-t = 0:0.01:8;
-[y_ol, t] = step(sys_ol, t);
-[y_cl, ~] = step(sys_cl, t);
-
-figure;
-subplot(2,1,1);
-plot(t, ones(size(t)), 'k--', t, y_ol, 'b', t, y_cl, 'r', 'LineWidth', 1.5);
-legend('Reference r = 1', 'Open-loop', 'State feedback');
-title('Pole placement improves the transient but not the tracking');
-ylabel('Output y');
-grid on;
-
-subplot(2,1,2);
-plot(t, 1-y_ol, 'b', t, 1-y_cl, 'r', 'LineWidth', 1.5);
-legend('Open-loop error', 'State feedback error');
-xlabel('Time (s)');
-ylabel('Tracking error e = r-y');
-grid on;
-
-% Check performance
-info = stepinfo(sys_cl);
-fprintf('Settling time: %.2f s\n', info.SettlingTime);
-fprintf('Overshoot: %.1f%%\n', info.Overshoot);
-fprintf('Open-loop final value: %.4f\n', dcgain(sys_ol));
-fprintf('State-feedback final value: %.4f\n', dcgain(sys_cl));</code></pre>
-<p>Figure <a href="#fig:sf_tracking_problem" data-reference-type="ref" data-reference="fig:sf_tracking_problem">1.2</a> shows the responses. The pole-placement design gives a faster transient, but the tracking error does not go to zero — motivating the integral action introduced later in this chapter.</p>
-<figure id="fig:sf_tracking_problem" data-latex-placement="H">
-<img src="figures/state_feedback_tracking_problem.png" style="max-width:88%;" />
-<figcaption>Unit-step response of the open-loop plant and the pole-placed state-feedback system from Listing <a href="#lst:sf_full_design" data-reference-type="ref" data-reference="lst:sf_full_design">[lst:sf_full_design]</a>. State feedback improves the transient response, but the output still settles far below the reference because there is no integral action.</figcaption>
-</figure>
-<h2 id="sec:sf_tracking">The Tracking Problem</h2>
-<p>State feedback gives us the desired transient behaviour, but if we apply a step reference <span class="math inline">\(r(t) = 1\)</span>, the output generally does <em>not</em> settle at <span class="math inline">\(y = 1\)</span>.</p>
-<p>The reason: <span class="math inline">\(u = -Kx + r\)</span> has no mechanism to accumulate past errors. If the output is below the reference, nothing pushes it up over time. PID solves this with the integral term; state feedback needs the same idea.</p>
-<div class="example"><div class="env-label env-label-example">Example: State feedback without integral action</div>
-<p>Consider <span class="math inline">\(A = \begin{bmatrix} 0 &amp; 1 \\ -2 &amp; -3 \end{bmatrix}\)</span>, <span class="math inline">\(B = \begin{bmatrix} 0 \\ 1 \end{bmatrix}\)</span>, <span class="math inline">\(C = \begin{bmatrix} 1 &amp; 0 \end{bmatrix}\)</span> with <span class="math inline">\(K = \begin{bmatrix} 23 &amp; 4 \end{bmatrix}\)</span> (poles at <span class="math inline">\(-3.5 \pm j3.57\)</span>).</p>
-<p>For a unit step reference <span class="math inline">\(r = 1\)</span>, the closed-loop system is <span class="math display">\[\dot{x} = (A-BK)x + Br, \qquad y = Cx.\]</span> So the transfer function from <span class="math inline">\(r\)</span> to <span class="math inline">\(y\)</span> is <span class="math display">\[G_{ry}(s) = C\bigl(sI-(A-BK)\bigr)^{-1}B = \frac{1}{s^2 + 7s + 25}.\]</span> Using the final value theorem with <span class="math inline">\(R(s) = 1/s\)</span>: <span class="math display">\[y_{ss} = \lim_{s\to 0} sY(s) = \lim_{s\to 0} s\,G_{ry}(s)\frac{1}{s}
-        = \lim_{s\to 0} \frac{1}{s^2 + 7s + 25} = \frac{1}{25} = 0.04.\]</span> Equivalently, at steady state <span class="math display">\[0 = (A-BK)x_{ss} + B, \qquad
-        y_{ss} = Cx_{ss} = -C(A-BK)^{-1}B = 0.04.\]</span> The output settles at <span class="math inline">\(0.04\)</span> instead of <span class="math inline">\(1\)</span>. The system has a massive steady-state error of <span class="math inline">\(96\%\)</span>.</p>
-</div>
-<p>State feedback alone is a <em>regulator</em> — it drives the state to zero, not to a nonzero reference.</p>
-<h3 id="why-not-just-scale-the-reference">Why not just scale the reference?</h3>
-<p>A tempting fix is to multiply the reference by a gain <span class="math inline">\(\bar{N}\)</span> so that <span class="math inline">\(u = -Kx + \bar{N}r\)</span>, choosing <span class="math inline">\(\bar{N}\)</span> to make <span class="math inline">\(y_{ss} = 1\)</span>. This requires exact knowledge of <span class="math inline">\(A\)</span>, <span class="math inline">\(B\)</span>, <span class="math inline">\(C\)</span>. Any modelling error or disturbance produces a permanent steady-state offset. The robust solution is <strong>integral action</strong>.</p>
-<h2 id="sec:integral_action">Integral Action in State Feedback</h2>
-<h3 id="the-idea">The idea</h3>
-<p>To achieve zero steady-state error, integrate the tracking error and use that integral as an additional feedback signal. The integral accumulates until the error reaches zero — then it holds the control signal at the right value.</p>
-<p>Define the tracking error: <span class="math display">\[e(t) = r(t) - y(t) = r(t) - Cx(t)\]</span> and introduce a new state variable — the integral of this error: <span class="math display">\[x_I(t) = \int_0^t e(\tau)\,d\tau, \qquad \dot{x}_I(t) = e(t) = r(t) - Cx(t).\]</span></p>
-<p>The control law becomes:</p>
-<div class="definition"><div class="env-label env-label-definition">Definition: State Feedback with Integral Action</div>
-<p><span class="math display">\[\begin{equation}
-        u(t) = -Kx(t) + K_I\, x_I(t)
-        \label{eq:sf_integral}
-\end{equation}\]</span> where <span class="math inline">\(K \in \mathbb{R}^{1 \times n}\)</span> is the state feedback gain and <span class="math inline">\(K_I \in \mathbb{R}\)</span> is the integral gain.</p>
-</div>
-<p>At steady state, <span class="math inline">\(\dot{x}_I = 0\)</span> forces <span class="math inline">\(e = r - y = 0\)</span>, so <span class="math inline">\(y = r\)</span> regardless of modelling errors or constant disturbances.</p>
-<h3 id="the-augmented-system">The augmented system</h3>
-<p>To design the gains <span class="math inline">\(K\)</span> and <span class="math inline">\(K_I\)</span> systematically, we combine the original states <span class="math inline">\(x\)</span> with the new integral state <span class="math inline">\(x_I\)</span> into an <strong>augmented state vector</strong>: <span class="math display">\[\bar{x}(t) = \begin{bmatrix} x(t) \\ x_I(t) \end{bmatrix}.\]</span></p>
-<p>The augmented system dynamics are: <span class="math display">\[\underbrace{\begin{bmatrix} \dot{x} \\ \dot{x}_I \end{bmatrix}}_{\dot{\bar{x}}} =
-\underbrace{\begin{bmatrix} A &amp; 0 \\ -C &amp; 0 \end{bmatrix}}_{\bar{A}}
-\underbrace{\begin{bmatrix} x \\ x_I \end{bmatrix}}_{\bar{x}} +
-\underbrace{\begin{bmatrix} B \\ 0 \end{bmatrix}}_{\bar{B}} u +
-\underbrace{\begin{bmatrix} 0 \\ 1 \end{bmatrix}}_{\bar{B}_r} r.\]</span></p>
-<p>The control law <span class="math inline">\(u = -Kx + K_I x_I\)</span> can be written as: <span class="math display">\[u = -\underbrace{\begin{bmatrix} K &amp; -K_I \end{bmatrix}}_{\bar{K}} \bar{x}.\]</span></p>
-<p>This is standard state feedback on the augmented system. The closed-loop matrix is <span class="math inline">\(\bar{A} - \bar{B}\bar{K}\)</span>, and we can place its <span class="math inline">\(n+1\)</span> eigenvalues at any desired locations — provided <span class="math inline">\((\bar{A}, \bar{B})\)</span> is controllable.</p>
-<figure id="fig:sf_integral_block" data-latex-placement="H">
-
-<img src="figures/ch11_tikz_03.png" style="max-width:85%;" />
-<figcaption>State feedback with integral action. The integrator accumulates the tracking error <span class="math inline">\(e = r - y\)</span> and drives it to zero at steady state.</figcaption>
-</figure>
-<div class="remark"><div class="env-label env-label-remark">Remark</div>
-<p>The augmented system has <span class="math inline">\(n+1\)</span> states (the original <span class="math inline">\(n\)</span> plant states plus the integral state <span class="math inline">\(x_I\)</span>). We need to place <span class="math inline">\(n+1\)</span> poles, so we have <span class="math inline">\(n+1\)</span> gains to choose: <span class="math inline">\(K = [k_1 \; \cdots \; k_n]\)</span> and <span class="math inline">\(K_I\)</span>.</p>
-</div>
-<h3 id="controllability-of-the-augmented-system">Controllability of the augmented system</h3>
-<p>For the design to work, <span class="math inline">\((\bar{A}, \bar{B})\)</span> must be controllable. A sufficient condition is that <span class="math inline">\((A, B)\)</span> is controllable (which we already check) and <span class="math inline">\(A\)</span> has no eigenvalue at <span class="math inline">\(s = 0\)</span>. If <span class="math inline">\(A\)</span> does have a zero eigenvalue (e.g. a free integrator in the plant), the augmented system may still be controllable — check with MATLAB.</p>
-<h3 id="design-procedure-1">Design procedure</h3>
-<ol>
-<li><p><strong>Form the augmented system</strong> <span class="math inline">\((\bar{A}, \bar{B})\)</span> by appending the integral state.</p></li>
-<li><p><strong>Check controllability</strong> of <span class="math inline">\((\bar{A}, \bar{B})\)</span>.</p></li>
-<li><p><strong>Choose <span class="math inline">\(n+1\)</span> desired poles.</strong> The extra pole (from the integrator) is typically placed on the real axis, further left than the dominant poles, so it does not slow down the response.</p></li>
-<li><p><strong>Compute</strong> <span class="math inline">\(\bar{K} = \begin{bmatrix} K &amp; -K_I \end{bmatrix}\)</span> using <code>place()</code> or <code>acker()</code> on the augmented system.</p></li>
-<li><p><strong>Extract</strong> <span class="math inline">\(K\)</span> and <span class="math inline">\(K_I\)</span> from <span class="math inline">\(\bar{K}\)</span>.</p></li>
-</ol>
-<h2 id="sec:sf_integral_example">Worked Example: Mass–Spring–Damper<br />
-with Integral Action</h2>
-<div class="example"><div class="env-label env-label-example">Example: State feedback with integral action</div>
-<p>Consider our familiar system: <span class="math display">\[A = \begin{bmatrix} 0 &amp; 1 \\ -2 &amp; -3 \end{bmatrix}, \quad B = \begin{bmatrix} 0 \\ 1 \end{bmatrix}, \quad C = \begin{bmatrix} 1 &amp; 0 \end{bmatrix}.\]</span></p>
-<p><strong>Step 1: Augmented system.</strong> <span class="math display">\[\bar{A} = \begin{bmatrix} 0 &amp; 1 &amp; 0 \\ -2 &amp; -3 &amp; 0 \\ -1 &amp; 0 &amp; 0 \end{bmatrix}, \quad
-    \bar{B} = \begin{bmatrix} 0 \\ 1 \\ 0 \end{bmatrix}.\]</span></p>
-<p><strong>Step 2: Controllability.</strong> <span class="math display">\[\bar{\mathcal{C}} = \begin{bmatrix} \bar{B} &amp; \bar{A}\bar{B} &amp; \bar{A}^2\bar{B} \end{bmatrix} = \begin{bmatrix} 0 &amp; 1 &amp; -3 \\ 1 &amp; -3 &amp; 7 \\ 0 &amp; 0 &amp; -1 \end{bmatrix}.\]</span> <span class="math inline">\(\det(\bar{\mathcal{C}}) = 1 \neq 0\)</span>. Therefore the augmented system is Controllable. <span class="math inline">\(\checkmark\)</span></p>
-<p><strong>Step 3: Desired poles.</strong> We want the original two poles to be the roots of <span class="math display">\[s^2 + 7s + 25 = 0,\]</span> which are approximately <span class="math inline">\(-3.5 \pm j3.57\)</span>, and we place the integral pole at <span class="math inline">\(-8\)</span> (fast, so it doesn’t affect the transient): <span class="math display">\[p = [-3.5+j3.5707, \;\; -3.5-j3.5707, \;\; -8].\]</span></p>
-<p><strong>Step 4: Compute gains.</strong> The desired characteristic polynomial is <span class="math display">\[(s^2 + 7s + 25)(s+8) = s^3 + 15s^2 + 81s + 200.\]</span></p>
-<p>With <span class="math inline">\(\bar{K} = [k_1 \; k_2 \; -K_I]\)</span>, the closed-loop characteristic polynomial of <span class="math inline">\(\bar{A} - \bar{B}\bar{K}\)</span> is <span class="math display">\[\det(sI - \bar{A} + \bar{B}\bar{K}) = s^3 + (3+k_2)s^2 + (2+k_1)s + K_I.\]</span> Rather than expanding by hand for a <span class="math inline">\(3\times 3\)</span> system, we use MATLAB (Listing <a href="#lst:ch11_integral_design" data-reference-type="ref" data-reference="lst:ch11_integral_design">[lst:ch11_integral_design]</a>):</p>
-<p style="font-size:0.85rem;font-weight:600;color:var(--navy);margin-bottom:0.5rem;">Integral action design via augmented system.</p>
-<div class="pyodide-runner">
-<pre><code>import numpy as np
-import control as ctrl
-
-A = np.array([[0, 1], [-2, -3]]); B = np.array([[0], [1]]); C = np.array([[1, 0]])
-
-# Augmented system
-Abar = np.block([[A, np.zeros((2,1))], [-C, np.zeros((1,1))]])
-Bbar = np.vstack([B, np.array([[0]])])
-
-# Desired poles: original pair from s^2 + 7s + 25, plus integral pole
-wd = np.sqrt(25 - 3.5**2)
-p = [-3.5+1j*wd, -3.5-1j*wd, -8]
-
-# Compute augmented gain
-Kbar = ctrl.place(Abar, Bbar, p)
-
-# Extract gains
-K  = Kbar[0, 0:2]       # state feedback gains
-KI = -Kbar[0, 2]        # integral gain (note the sign)
-
-print("K  = [%.4f  %.4f]" % (K[0], K[1]))
-print("KI = %.4f" % KI)</code></pre>
-</div>
-<pre class="matlab"><code>A = [0 1; -2 -3]; B = [0; 1]; C = [1 0];
-
-% Augmented system
-Abar = [A zeros(2,1); -C 0];
-Bbar = [B; 0];
-
-    % Desired poles: original pair from s^2 + 7s + 25, plus integral pole
-    wd = sqrt(25 - 3.5^2);
-    p = [-3.5+1j*wd, -3.5-1j*wd, -8];
-
-% Compute augmented gain
-Kbar = place(Abar, Bbar, p);
-
-% Extract gains
-K  = Kbar(1:2);       % state feedback gains
-KI = -Kbar(3);        % integral gain (note the sign)
-
-fprintf('K  = [%.4f  %.4f]\n', K);
-fprintf('KI = %.4f\n', KI);</code></pre>
-<p>This gives <span class="math display">\[K = \begin{bmatrix} 79 &amp; 12 \end{bmatrix},
-        \qquad
-        K_I = 200.\]</span> If you instead use the rounded pole pair <span class="math inline">\(-3.5 \pm j3.57\)</span> directly, MATLAB returns values extremely close to these.</p>
-<p><strong>Step 5: Simulate</strong> (Listing <a href="#lst:ch11_integral_sim" data-reference-type="ref" data-reference="lst:ch11_integral_sim">[lst:ch11_integral_sim]</a>).</p>
-<p style="font-size:0.85rem;font-weight:600;color:var(--navy);margin-bottom:0.5rem;">Simulating state feedback with and without integral action.</p>
-<div class="pyodide-runner">
-<pre><code>import numpy as np
-import matplotlib.pyplot as plt
-import control as ctrl
-
-A = np.array([[0, 1], [-2, -3]]); B = np.array([[0], [1]]); C = np.array([[1, 0]])
-
-# Augmented system
-Abar = np.block([[A, np.zeros((2,1))], [-C, np.zeros((1,1))]])
-Bbar = np.vstack([B, np.array([[0]])])
-
-wd = np.sqrt(25 - 3.5**2)
-Kbar = ctrl.place(Abar, Bbar, [-3.5+1j*wd, -3.5-1j*wd, -8])
-
-Acl = Abar - Bbar @ Kbar
-Br  = np.array([[0], [0], [1]])            # reference enters through integral state
-Ccl = np.hstack([C, np.zeros((1,1))])
-sys_int = ctrl.ss(Acl, Br, Ccl, 0)
-
-# Compare with state feedback without integral action
-Ksf = ctrl.place(A, B, [-3.5+1j*wd, -3.5-1j*wd])
-sys_sf = ctrl.ss(A - B @ Ksf, B, C, 0)
-
-t = np.arange(0, 8.01, 0.01)
-_resp = ctrl.step_response(sys_sf, t)
-
-t_sf, y_sf = _resp.time, _resp.outputs
-_resp = ctrl.step_response(sys_int, t)
-
-t_int, y_int = _resp.time, _resp.outputs
-
-plt.subplot(2,1,1)
-plt.plot(t_sf, np.ones_like(t_sf), 'k--', t_sf, y_sf, 'r', t_int, y_int, 'g', linewidth=1.5)
-plt.legend(['Reference r = 1', 'Without integral action', 'With integral action'])
-plt.title('Integral action removes the steady-state tracking error')
-plt.ylabel('Output y')
-plt.grid(True)
-
-plt.subplot(2,1,2)
-plt.plot(t_sf, 1-y_sf, 'r', t_int, 1-y_int, 'g', linewidth=1.5)
-plt.legend(['Error without K_I', 'Error with K_I'])
-plt.xlabel('Time (s)')
-plt.ylabel('Tracking error e = r-y')
-plt.grid(True)</code></pre>
-</div>
-<pre class="matlab"><code>    Acl = Abar - Bbar*Kbar;
-    Br  = [0; 0; 1];           % reference enters through integral state
-    sys_int = ss(Acl, Br, [C 0], 0);
-
-    % Compare with state feedback without integral action
-        wd = sqrt(25 - 3.5^2);
-        Ksf = place(A, B, [-3.5+1j*wd, -3.5-1j*wd]);
-    sys_sf = ss(A - B*Ksf, B, C, 0);
-
-    t = 0:0.01:8;
-    [y_sf, t] = step(sys_sf, t);
-    [y_int, ~] = step(sys_int, t);
-
-    figure;
-    subplot(2,1,1);
-    plot(t, ones(size(t)), 'k--', t, y_sf, 'r', t, y_int, 'g', 'LineWidth', 1.5);
-    legend('Reference r = 1', 'Without integral action', 'With integral action');
-    title('Integral action removes the steady-state tracking error');
-    ylabel('Output y');
-    grid on;
-
-    subplot(2,1,2);
-    plot(t, 1-y_sf, 'r', t, 1-y_int, 'g', 'LineWidth', 1.5);
-    legend('Error without K_I', 'Error with K_I');
-    xlabel('Time (s)');
-    ylabel('Tracking error e = r-y');
-    grid on;</code></pre>
-<p>Figure <a href="#fig:sf_integral_response" data-reference-type="ref" data-reference="fig:sf_integral_response">1.4</a> shows the responses produced by this simulation. The upper plot makes the practical benefit immediate: with integral action, the output converges to the unit-step reference instead of stalling at a large offset. The lower plot confirms the same point in error coordinates: <span class="math inline">\(e(t)\)</span> goes to zero only when the integral state is included.</p>
-<figure id="fig:sf_integral_response" data-latex-placement="H">
-<img src="figures/state_feedback_integral_action.png" style="max-width:88%;" />
-
-<figcaption>Comparison of state feedback with and without integral action for the same mass–spring–damper system. The integral-action design tracks the unit-step reference and drives the tracking error to zero.</figcaption>
-</figure>
-<p>The output now tracks the step reference with <strong>zero steady-state error</strong> for this nominal design, and integral action also improves robustness to constant disturbances and modest modelling errors provided the closed loop remains stable.</p>
-</div>
-<h2 id="sec:integral_intuition">Why Integral Action Works: An Intuitive View</h2>
-<figure id="fig:integral_comparison" data-latex-placement="H">
-<img src="figures/state_feedback_integral_action.png" style="max-width:85%;" />
-<figcaption>Comparison of state feedback with and without integral action. Without <span class="math inline">\(K_I\)</span>, the output settles below the reference. With <span class="math inline">\(K_I\)</span>, the integrator drives the error to zero.</figcaption>
-</figure>
-<p>Think of the integral state <span class="math inline">\(x_I\)</span> as a “memory of dissatisfaction”. Every instant that <span class="math inline">\(y &lt; r\)</span>, the error <span class="math inline">\(e &gt; 0\)</span> adds to <span class="math inline">\(x_I\)</span>, which increases <span class="math inline">\(K_I x_I\)</span> in the control signal, pushing the output harder towards the reference. The process stops only when <span class="math inline">\(e = 0\)</span> and <span class="math inline">\(x_I\)</span> holds steady. This is exactly what the “I” term does in PID — here we have embedded it into the state feedback framework.</p>
-<div class="remark"><div class="env-label env-label-remark">Remark</div>
-<p>At steady state: <span class="math inline">\(\dot{x}_I = 0 \Rightarrow e = r - y = 0 \Rightarrow y = r\)</span>. This holds regardless of the actual plant parameters, as long as the closed-loop system is stable. This is what makes integral action <strong>robust</strong>.</p>
-</div>
-<h2 id="sec:sf_rotary_pendulum">A Complete Design Example: Rotary Inverted Pendulum Tracking</h2>
-<p>This example uses the linearised Quanser rotary inverted pendulum model and the balance-design specifications given in the Quanser Controls Board lab manual . We assume all four states are measurable, so no observer is needed at this stage.</p>
-<figure id="fig:quanser_rotary_pendulum_model" data-latex-placement="H">
-<img src="figures/quanser_rotary_pendulum_model.png" style="max-width:33%;" />
-<figcaption>Rotary inverted pendulum geometry used in the Quanser lab manual. Adapted from the Quanser Controls Board lab manual .</figcaption>
-</figure>
-<div class="example"><div class="env-label env-label-example">Example: Rotary inverted pendulum tracking with integral action</div>
-<p><strong>Problem formulation.</strong></p>
-<p>Using the model in Figure <a href="#fig:quanser_rotary_pendulum_model" data-reference-type="ref" data-reference="fig:quanser_rotary_pendulum_model">1.6</a>, let the state be <span class="math display">\[x = \begin{bmatrix} \theta &amp; \tilde{\alpha} &amp; \dot{\theta} &amp; \dot{\tilde{\alpha}} \end{bmatrix}^{\top},\]</span> where <span class="math inline">\(\theta\)</span> is the rotary arm angle. In the Quanser geometry, the physical pendulum angle <span class="math inline">\(\alpha\)</span> is measured from the hanging-down position, so the upright equilibrium corresponds to <span class="math inline">\(\alpha = \pi\)</span>. The linear balance model is therefore written in terms of the small deviation <span class="math display">\[\tilde{\alpha} = \alpha - \pi.\]</span> The control objective is to move the arm to a constant command <span class="math inline">\(\theta_r = 20^\circ\)</span> while keeping the pendulum close to the upright equilibrium, i.e. keeping <span class="math inline">\(\tilde{\alpha}\)</span> small. To make the tracking problem realistic, we also include an unknown constant actuator bias <span class="math inline">\(d = 0.30\)</span> V, representing effects such as amplifier offset or unmodelled friction.</p>
-<p>The controller must:</p>
-<ul>
-<li><p>stabilise the upright pendulum,</p></li>
-<li><p>track the arm-angle command <span class="math inline">\(\theta_r\)</span>,</p></li>
-<li><p>remove the steady-state error caused by the constant bias.</p></li>
-</ul>
-<p><strong>Step 1: State-space model from the Quanser manual.</strong></p>
-<p>The representative linearised model given in the Quanser lab manual is  <span class="math display">\[\dot{x} = Ax + Bu, \qquad y = Cx + Du\]</span> with <span class="math display">\[A = \begin{bmatrix}
-        0 &amp; 0 &amp; 1 &amp; 0 \\
-        0 &amp; 0 &amp; 0 &amp; 1 \\
-        0 &amp; 149.23 &amp; -0.0104 &amp; 0 \\
-        0 &amp; 261.53 &amp; -0.0103 &amp; 0
-    \end{bmatrix},
-    \quad
-    B = \begin{bmatrix}
-        0 \\ 0 \\ 49.72 \\ 49.13
-    \end{bmatrix},\]</span> <span class="math display">\[C = \begin{bmatrix}
-        1 &amp; 0 &amp; 0 &amp; 0 \\
-        0 &amp; 1 &amp; 0 &amp; 0
-    \end{bmatrix},
-    \quad
-    D = \begin{bmatrix}
-        0 \\ 0
-    \end{bmatrix}.\]</span> Only <span class="math inline">\(\theta\)</span> and the physical pendulum angle are measured directly; in this worked example we assume <span class="math inline">\(\dot{\theta}\)</span> and <span class="math inline">\(\dot{\tilde{\alpha}}\)</span> are also available, for example from filtered differentiation of encoder signals.</p>
-<p>The open-loop poles are approximately <span class="math display">\[0,\quad -0.00452,\quad -16.1748,\quad +16.1690.\]</span> Because one pole is in the right-half plane, this is the linearisation about the <em>upright</em> equilibrium, not the hanging-down equilibrium. That is exactly what we need for balance control.</p>
-<p><strong>Step 2: Check controllability.</strong></p>
-<p>Before placing poles, verify that the pair <span class="math inline">\((A,B)\)</span> is controllable (Listing <a href="#lst:ch11_rip_ctrb" data-reference-type="ref" data-reference="lst:ch11_rip_ctrb">[lst:ch11_rip_ctrb]</a>):</p>
-<p style="font-size:0.85rem;font-weight:600;color:var(--navy);margin-bottom:0.5rem;">RIP controllability check.</p>
-<div class="pyodide-runner">
-<pre><code>import numpy as np
-import control as ctrl
-
-A = np.array([[0, 0, 1, 0],
-              [0, 0, 0, 1],
-              [0, 149.23, -0.0104, 0],
-              [0, 261.53, -0.0103, 0]])
-
-B = np.array([[0], [0], [49.72], [49.13]])
-
-print("rank(ctrb) =", np.linalg.matrix_rank(ctrl.ctrb(A, B)))   # returns 4</code></pre>
-</div>
-<pre class="matlab"><code>A = [0 0 1 0;
-     0 0 0 1;
-     0 149.23 -0.0104 0;
-     0 261.53 -0.0103 0];
-
-B = [0; 0; 49.72; 49.13];
-
-rank(ctrb(A,B))   % returns 4</code></pre>
-<p>So full-state feedback can assign the four closed-loop poles arbitrarily.</p>
-<p><strong>Step 3: First design a balance controller.</strong></p>
-<p>We start from the Quanser manual specifications for the balance problem : <span class="math display">\[\zeta = 0.7, \qquad \omega_n = 4~\text{rad/s}.\]</span> This gives the dominant pair <span class="math display">\[p_{1,2} = -\zeta \omega_n \pm j\omega_n\sqrt{1-\zeta^2}
-    = -2.8 \pm j2.8566.\]</span> As in the manual, place the remaining poles at <span class="math display">\[p_3 = -30, \qquad p_4 = -40.\]</span> In MATLAB (Listing <a href="#lst:ch11_rip_balance" data-reference-type="ref" data-reference="lst:ch11_rip_balance">[lst:ch11_rip_balance]</a>):</p>
-<p style="font-size:0.85rem;font-weight:600;color:var(--navy);margin-bottom:0.5rem;">RIP balance controller pole placement.</p>
-<pre class="matlab"><code>p = [-2.8+2.8566j, -2.8-2.8566j, -30, -40];
-K = place(A, B, p)</code></pre>
-<p>which gives <span class="math display">\[K = \begin{bmatrix}
-        -3.3853 &amp; 41.4787 &amp; -1.3825 &amp; 2.9377
-    \end{bmatrix}.\]</span></p>
-<p>If the model were exact and no disturbance were present, a reference prefilter <span class="math display">\[N_r = -\frac{1}{C_r(A-BK)^{-1}B}, \qquad
-    C_r = \begin{bmatrix} 1 &amp; 0 &amp; 0 &amp; 0 \end{bmatrix},\]</span> makes the arm angle track a constant command. For this model, <span class="math display">\[N_r = -3.3853.\]</span></p>
-<p><strong>Step 4: Why the balance controller is not enough for robust tracking.</strong></p>
-<p>With a constant input bias <span class="math inline">\(d\)</span>, the practical control law becomes <span class="math display">\[u = -Kx + N_r r, \qquad
-    \dot{x} = (A-BK)x + BN_r r + Bd.\]</span> At steady state, <span class="math display">\[0 = (A-BK)x_{ss} + B(N_r r + d),\]</span> so the tracked arm angle is <span class="math display">\[\theta_{ss} = -C_r(A-BK)^{-1}B(N_r r + d).\]</span> Now substitute the prefilter chosen in Step 3: <span class="math display">\[N_r = -\frac{1}{C_r(A-BK)^{-1}B}.\]</span> Then <span class="math display">\[\theta_{ss}
-    = -C_r(A-BK)^{-1}B\,N_r\,r - C_r(A-BK)^{-1}B\,d
-    = r - C_r(A-BK)^{-1}B\,d.\]</span> Hence the steady-state tracking error is <span class="math display">\[e_{ss} = r - \theta_{ss} = C_r(A-BK)^{-1}B\,d.\]</span> This shows the key point: the prefilter <span class="math inline">\(N_r\)</span> cancels the nominal steady-state gain only when <span class="math inline">\(d=0\)</span>. A constant bias adds an extra term that is not cancelled, so the steady-state error is generally nonzero. Therefore, even though state feedback stabilises the pendulum, it does <em>not</em> guarantee zero steady-state tracking error in the presence of constant disturbances.</p>
-<p><strong>Step 5: Add integral action on the arm-angle error.</strong></p>
-<p>Define the integral state <span class="math display">\[x_I = \int (r-\theta)\,dt,
-    \qquad
-    \dot{x}_I = r - C_r x.\]</span> The augmented model is <span class="math display">\[\dot{\bar{x}} = \bar{A}\bar{x} + \bar{B}u + B_r r,
-    \qquad
-    \bar{x} = \begin{bmatrix} x \\ x_I \end{bmatrix},\]</span> with <span class="math display">\[\bar{A} =
-    \begin{bmatrix}
-        A &amp; 0 \\
-        -C_r &amp; 0
-    \end{bmatrix},
-    \qquad
-    \bar{B} =
-    \begin{bmatrix}
-        B \\ 0
-    \end{bmatrix},
-    \qquad
-    B_r =
-    \begin{bmatrix}
-        0 \\ 0 \\ 0 \\ 0 \\ 1
-    \end{bmatrix}.\]</span></p>
-<p>We keep the four balance poles and add one extra pole for the integral state: <span class="math display">\[p_5 = -6.\]</span> This pole is fast enough to remove the bias promptly, but not so fast that it makes the control unnecessarily aggressive.</p>
-<p><strong>Step 6: Compute the augmented gain.</strong></p>
-<p>The augmented pair <span class="math inline">\((\bar{A},\bar{B})\)</span> must also be controllable (Listing <a href="#lst:ch11_rip_integral" data-reference-type="ref" data-reference="lst:ch11_rip_integral">[lst:ch11_rip_integral]</a>):</p>
-<p style="font-size:0.85rem;font-weight:600;color:var(--navy);margin-bottom:0.5rem;">RIP augmented system with integral action.</p>
-<div class="pyodide-runner">
-<pre><code>import numpy as np
-import control as ctrl
-
-A = np.array([[0, 0, 1, 0],
-              [0, 0, 0, 1],
-              [0, 149.23, -0.0104, 0],
-              [0, 261.53, -0.0103, 0]])
-B = np.array([[0], [0], [49.72], [49.13]])
-
-Cr   = np.array([[1, 0, 0, 0]])
-Abar = np.block([[A, np.zeros((4,1))], [-Cr, np.zeros((1,1))]])
-Bbar = np.vstack([B, np.array([[0]])])
-
-print("rank(ctrb) =", np.linalg.matrix_rank(ctrl.ctrb(Abar, Bbar)))   # returns 5
-
-pbar = [-2.8+2.8566j, -2.8-2.8566j, -30, -40, -6]
-Kbar = ctrl.place(Abar, Bbar, pbar)
-print("Kbar =", Kbar)</code></pre>
-</div>
-<pre class="matlab"><code>Cr   = [1 0 0 0];
-Abar = [A zeros(4,1);
-       -Cr 0];
-Bbar = [B; 0];
-
-rank(ctrb(Abar,Bbar))   % returns 5
-
-pbar = [-2.8+2.8566j, -2.8-2.8566j, -30, -40, -6];
-Kbar = place(Abar, Bbar, pbar)</code></pre>
-<p>This gives <span class="math display">\[\bar{K} = \begin{bmatrix}
-        -11.6792 &amp; 59.1050 &amp; -3.2617 &amp; 4.9616 &amp; 20.3117
-    \end{bmatrix}.\]</span> Using the chapter convention <span class="math inline">\(\bar{K} = \begin{bmatrix} K &amp; -K_I \end{bmatrix}\)</span>, this means <span class="math display">\[K_I = -20.3117.\]</span> The negative sign is not a mistake. For this particular linearised model, a positive arm-angle command requires a negative steady-state motor voltage, so both the reference prefilter and the integral gain are negative in the convention <span class="math inline">\(u = -Kx + K_I x_I\)</span>.</p>
-<p><strong>Step 7: Simulate the tracking problem.</strong></p>
-<p>The following MATLAB script compares:</p>
-<ul>
-<li><p>state feedback with reference prefilter only, and</p></li>
-<li><p>state feedback with integral action,</p></li>
-</ul>
-<p>for the same <span class="math inline">\(20^\circ\)</span> command and the same constant bias <span class="math inline">\(d=0.30\)</span> V (Listing <a href="#lst:ch11_rip_tracking_sim" data-reference-type="ref" data-reference="lst:ch11_rip_tracking_sim">[lst:ch11_rip_tracking_sim]</a>).</p>
-<p style="font-size:0.85rem;font-weight:600;color:var(--navy);margin-bottom:0.5rem;">RIP tracking simulation: prefilter vs integral action.</p>
-<div class="pyodide-runner">
-<pre><code>import numpy as np
-import matplotlib.pyplot as plt
-import control as ctrl
-
-A = np.array([[0, 0, 1, 0],
-              [0, 0, 0, 1],
-              [0, 149.23, -0.0104, 0],
-              [0, 261.53, -0.0103, 0]])
-B = np.array([[0], [0], [49.72], [49.13]])
-Cr = np.array([[1, 0, 0, 0]])
-
-# State feedback without integral action
-p = [-2.8+2.8566j, -2.8-2.8566j, -30, -40]
-K = ctrl.place(A, B, p)
-Nr = -1.0 / (Cr @ np.linalg.solve(A - B @ K, B))
-Nr = Nr[0, 0]
-
-Acl_sf = A - B @ K
-Bsf = np.hstack([B * Nr, B])           # inputs [r; d]
-sys_sf = ctrl.ss(Acl_sf, Bsf, np.eye(4), np.zeros((4, 2)))
-
-# State feedback with integral action
-Abar = np.block([[A, np.zeros((4, 1))], [-Cr, np.zeros((1, 1))]])
-Bbar = np.vstack([B, np.array([[0]])])
-Br = np.array([[0], [0], [0], [0], [1]])
-Bd = np.vstack([B, np.array([[0]])])
-
-pbar = [-2.8+2.8566j, -2.8-2.8566j, -30, -40, -6]
-Kbar = ctrl.place(Abar, Bbar, pbar)
-
-Acl_int = Abar - Bbar @ Kbar
-sys_int = ctrl.ss(Acl_int, np.hstack([Br, Bd]), np.eye(5), np.zeros((5, 2)))
-
-t = np.arange(0, 8.005, 0.005)
-r_cmd = np.deg2rad(20) * np.ones_like(t)
-d_cmd = 0.30 * np.ones_like(t)
-U = np.vstack([r_cmd, d_cmd])
-
-_resp = ctrl.forced_response(sys_sf, T=t, U=U)
-
-
-t_sf, xsf = _resp.time, _resp.outputs
-_resp = ctrl.forced_response(sys_int, T=t, U=U)
-
-t_int, zint = _resp.time, _resp.outputs
-
-theta_sf = np.rad2deg(xsf[0, :])
-alpha_tilde_sf = np.rad2deg(xsf[1, :])
-theta_int = np.rad2deg(zint[0, :])
-alpha_tilde_int = np.rad2deg(zint[1, :])
-
-plt.subplot(2, 2, 1)
-plt.plot(t, 20*np.ones_like(t), 'k--', t_sf, theta_sf, 'r', t_int, theta_int, 'g', linewidth=1.5)
-plt.legend(['Reference', 'State feedback + Nr', 'With integral action'])
-plt.ylabel('theta (deg)'); plt.grid(True)
-
-plt.subplot(2, 2, 2)
-plt.plot(t_sf, 20-theta_sf, 'r', t_int, 20-theta_int, 'g', linewidth=1.5)
-plt.ylabel('Tracking error (deg)'); plt.grid(True)
-
-plt.subplot(2, 2, 3)
-plt.plot(t_sf, alpha_tilde_sf, 'r', t_int, alpha_tilde_int, 'g', linewidth=1.5)
-plt.xlabel('Time (s)'); plt.ylabel('alpha from upright (deg)'); plt.grid(True)
-
-plt.subplot(2, 2, 4)
-u_sf = -(K @ xsf[0:4, :]).flatten() + Nr*np.deg2rad(20)
-u_int = -(Kbar @ zint).flatten()
-plt.plot(t_sf, u_sf, 'r', t_int, u_int, 'g', linewidth=1.5)
-plt.xlabel('Time (s)'); plt.ylabel('u (V)'); plt.grid(True)</code></pre>
-</div>
-<pre class="matlab"><code>A = [0 0 1 0;
-     0 0 0 1;
-     0 149.23 -0.0104 0;
-     0 261.53 -0.0103 0];
-B = [0; 0; 49.72; 49.13];
-Cr = [1 0 0 0];
-
-% State feedback without integral action
-p = [-2.8+2.8566j, -2.8-2.8566j, -30, -40];
-K = place(A, B, p);
-Nr = -1/(Cr * ((A - B*K)\B));
-
-Acl_sf = A - B*K;
-Bsf = [B*Nr  B];           % inputs [r; d]
-sys_sf = ss(Acl_sf, Bsf, eye(4), zeros(4,2));
-
-% State feedback with integral action
-Abar = [A zeros(4,1);
-       -Cr 0];
-Bbar = [B; 0];
-Br = [0; 0; 0; 0; 1];
-Bd = [B; 0];
-
-pbar = [-2.8+2.8566j, -2.8-2.8566j, -30, -40, -6];
-Kbar = place(Abar, Bbar, pbar);
-
-Acl_int = Abar - Bbar*Kbar;
-sys_int = ss(Acl_int, [Br Bd], eye(5), zeros(5,2));
-
-t = 0:0.005:8;
-r = deg2rad(20) * ones(size(t));
-d = 0.30 * ones(size(t));
-U = [r(:) d(:)];
-
-xsf = lsim(sys_sf, U, t);
-zint = lsim(sys_int, U, t);
-
-theta_sf = rad2deg(xsf(:,1));
-alpha_tilde_sf = rad2deg(xsf(:,2));
-theta_int = rad2deg(zint(:,1));
-alpha_tilde_int = rad2deg(zint(:,2));
-
-u_sf = -xsf*K.' + Nr*deg2rad(20);
-u_int = -zint*Kbar.';
-
-figure;
-subplot(2,2,1);
-plot(t, 20*ones(size(t)), 'k--', t, theta_sf, 'r', t, theta_int, 'g', 'LineWidth', 1.5);
-legend('Reference', 'State feedback + N_r', 'With integral action');
-ylabel('\theta (deg)'); grid on;
-
-subplot(2,2,2);
-plot(t, 20-theta_sf, 'r', t, 20-theta_int, 'g', 'LineWidth', 1.5);
-ylabel('Tracking error (deg)'); grid on;
-
-subplot(2,2,3);
-plot(t, alpha_tilde_sf, 'r', t, alpha_tilde_int, 'g', 'LineWidth', 1.5);
-xlabel('Time (s)'); ylabel('\\alpha~from upright (deg)'); grid on;
-
-subplot(2,2,4);
-plot(t, u_sf, 'r', t, u_int, 'g', 'LineWidth', 1.5);
-xlabel('Time (s)'); ylabel('u (V)'); grid on;</code></pre>
-<p>Figure <a href="#fig:rip_integral_tracking" data-reference-type="ref" data-reference="fig:rip_integral_tracking">1.7</a> shows the result. The red curves correspond to the balance controller with a reference prefilter only; the green curves include the integral state. Without the integrator, the arm settles at about <span class="math inline">\(14.9^\circ\)</span> instead of <span class="math inline">\(20^\circ\)</span>, so the steady-state tracking error is about <span class="math inline">\(5.1^\circ\)</span>. With integral action, the arm reaches the command and the error goes to zero, while the pendulum deviation from upright remains small.</p>
-<figure id="fig:rip_integral_tracking" data-latex-placement="H">
-<img src="figures/state_feedback_rotary_pendulum_tracking.png" style="max-width:95%;" />
-
-<figcaption>Rotary inverted pendulum tracking with a constant actuator bias of <span class="math inline">\(0.30\)</span> V. Integral action removes the arm-angle offset while keeping the pendulum deviation from upright small.</figcaption>
-</figure>
-<p>From the simulation: <span class="math display">\[\theta_{ss,\text{no int}} \approx 14.9^\circ,
-    \qquad
-    \theta_{ss,\text{int}} \approx 20.0^\circ,\]</span> and the integral-action design keeps <span class="math display">\[\max |\tilde{\alpha}(t)| \approx 0.95^\circ,
-    \qquad
-    \max |u(t)| \approx 0.42~\text{V},\]</span> which is comfortably within the additional Quanser implementation limits of pendulum deflection and control effort quoted in the same lab manual .</p>
-<p><strong>Conclusion.</strong></p>
-<p>For the rotary inverted pendulum, ordinary state feedback is excellent for <em>balancing</em>, but integral action is what makes the design a reliable <em>tracking controller</em> in the presence of constant disturbances and modelling errors.</p>
-</div>
-<h2 id="sec:sf_vs_pid">State Feedback vs PID: When to Use Which?</h2>
+<h2 id="sec:ctrl_obs_forms">Controllability and Observability of Specific Forms</h2>
+<p>The canonical forms highlight an important pattern:</p>
 <div class="summarybox">
-<p><span>State Feedback (with Integral Action) vs PID</span></p>
+<div class="box-badge box-badge-summary">Controllability/Observability of Canonical Forms</div>
 <div class="center">
 <table>
 <thead>
 <tr>
-<th style="text-align: left;"><strong>PID</strong></th>
-<th style="text-align: left;"><strong>State Feedback + Integral</strong></th>
+<th style="text-align: left;"><strong>Form</strong></th>
+<th style="text-align: center;"><strong>Controllable?</strong></th>
+<th style="text-align: center;"><strong>Observable?</strong></th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;">Feeds back the output error only</td>
-<td style="text-align: left;">Feeds back all states + integral of error</td>
+<td style="text-align: left;">Controllable canonical form (CCF)</td>
+<td style="text-align: center;">Always</td>
+<td style="text-align: center;">Depends on numerator</td>
 </tr>
 <tr>
-<td style="text-align: left;">Three gains to tune</td>
-<td style="text-align: left;"><span class="math inline">\(n + 1\)</span> gains (systematic)</td>
+<td style="text-align: left;">Observable canonical form (OCF)</td>
+<td style="text-align: center;">Depends on numerator</td>
+<td style="text-align: center;">Always</td>
 </tr>
 <tr>
-<td style="text-align: left;">Limited pole placement capability</td>
-<td style="text-align: left;">Places <em>all</em> <span class="math inline">\(n+1\)</span> poles exactly</td>
-</tr>
-<tr>
-<td style="text-align: left;">Does not need a model</td>
-<td style="text-align: left;">Requires a state-space model</td>
-</tr>
-<tr>
-<td style="text-align: left;">Built-in integral action</td>
-<td style="text-align: left;">Integral action added explicitly</td>
-</tr>
-<tr>
-<td style="text-align: left;">SISO only</td>
-<td style="text-align: left;">Extends naturally to MIMO</td>
-</tr>
-<tr>
-<td style="text-align: left;">Industry standard, widely understood</td>
-<td style="text-align: left;">Foundation for modern control</td>
+<td style="text-align: left;">Diagonal form (distinct poles)</td>
+<td style="text-align: center;">Iff all <span class="math inline">\(B_d\)</span> entries <span class="math inline">\(\neq 0\)</span></td>
+<td style="text-align: center;">Iff all <span class="math inline">\(C_d\)</span> entries <span class="math inline">\(\neq 0\)</span></td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
-<div class="remark"><div class="env-label env-label-remark">Remark</div>
-<p>State feedback requires measurement of all states <span class="math inline">\(x(t)\)</span>. In practice, we often cannot measure all states directly. Chapter <a href="#chap:observers" data-reference-type="ref" data-reference="chap:observers">[chap:observers]</a> solves this problem by introducing an <em>observer</em> — a system that estimates <span class="math inline">\(x(t)\)</span> from the measured output <span class="math inline">\(y(t)\)</span>.</p>
+<p>For state feedback design (Chapter <a class="xref" href="#ch12" onclick="loadChapter('ch12'); return false;">12</a>), we need the system to be <em>controllable</em>. For observer design (Chapter <a class="xref" href="#ch13" onclick="loadChapter('ch13'); return false;">13</a>), we need it to be <em>observable</em>. For a combined observer-based state feedback controller, we need <em>both</em>.</p>
+<div class="example" id="ex:dc_motor">
+<div class="env-label env-label-example">Example 11.13: DC motor: controllability and observability analysis</div>
+<p>A simplified DC motor has the transfer function <span class="math display">\[G(s) = \frac{5}{s^2 + 6s + 5} = \frac{5}{(s+1)(s+5)}.\]</span></p>
+<p><strong>Step 1: Controllable canonical form.</strong></p>
+<p>With <span class="math inline">\(a_1 = 6\)</span>, <span class="math inline">\(a_2 = 5\)</span>, <span class="math inline">\(b_1 = 0\)</span>, <span class="math inline">\(b_2 = 5\)</span>: <span class="math display">\[A_c = \begin{bmatrix} 0 &amp; 1 \\ -5 &amp; -6 \end{bmatrix}, \quad
+    B_c = \begin{bmatrix} 0 \\ 1 \end{bmatrix}, \quad
+    C_c = \begin{bmatrix} 5 &amp; 0 \end{bmatrix}.\]</span></p>
+<p><strong>Step 2: Controllability check.</strong> <span class="math display">\[\mathcal{C} = \begin{bmatrix} 0 &amp; 1 \\ 1 &amp; -6 \end{bmatrix}, \quad \det(\mathcal{C}) = -1 \neq 0 \quad \Rightarrow \quad \text{controllable.}\]</span></p>
+<p><strong>Step 3: Observability check.</strong> <span class="math display">\[\mathcal{O} = \begin{bmatrix} 5 &amp; 0 \\ 0 &amp; 5 \end{bmatrix}, \quad \det(\mathcal{O}) = 25 \neq 0 \quad \Rightarrow \quad \text{observable.}\]</span></p>
+<p><strong>Step 4: Diagonal form.</strong> Partial fractions: <span class="math display">\[G(s) = \frac{5}{(s+1)(s+5)} = \frac{5/4}{s+1} + \frac{-5/4}{s+5}.\]</span> So <span class="math inline">\(r_1 = 5/4\)</span>, <span class="math inline">\(r_2 = -5/4\)</span>, and <span class="math display">\[A_d = \begin{bmatrix} -1 &amp; 0 \\ 0 &amp; -5 \end{bmatrix}, \quad B_d = \begin{bmatrix} 1 \\ 1 \end{bmatrix}, \quad C_d = \begin{bmatrix} 5/4 &amp; -5/4 \end{bmatrix}.\]</span> Both <span class="math inline">\(B_d\)</span> entries are nonzero <span class="math inline">\(\Rightarrow\)</span> controllable. Both <span class="math inline">\(C_d\)</span> entries are nonzero <span class="math inline">\(\Rightarrow\)</span> observable.</p>
+<p><strong>Step 5: MATLAB verification.</strong> Listing <a class="xref" href="#lst:ch10_dc_motor_verify">11.5</a> confirms both properties.</p>
+
+<div class="code-listing-block" id="lst:ch10_dc_motor_verify" data-listing-seq="5">
+<p class="listing-caption"><strong>Listing 11.5:</strong> DC motor controllability and observability check</p>
+<div class="pyodide-runner">
+<pre><code>import numpy as np
+import control as ctrl
+
+G = ctrl.tf(5, np.array([1, 6, 5]))
+sys = ctrl.ss(G)
+n = sys.A.shape[0]
+print("Contr: %d" % (np.linalg.matrix_rank(ctrl.ctrb(sys.A, sys.B)) == n))
+print("Observ: %d" % (np.linalg.matrix_rank(ctrl.obsv(sys.A, sys.C)) == n))</code></pre>
 </div>
-<h2 id="sec:ch9_summary">Summary</h2>
-<div class="summarybox">
-<p><span>Chapter Summary</span></p>
+<pre class="matlab"><code>G = tf(5, [1 6 5]);
+sys = ss(G);
+fprintf('Contr: %d\n', rank(ctrb(sys.A, sys.B)) == size(sys.A,1));
+fprintf('Observ: %d\n', rank(obsv(sys.A, sys.C)) == size(sys.A,1));</code></pre>
+</div>
+
+<p>Both tests return 1 (true). This motor can be controlled by state feedback and its states can be estimated by an observer.</p>
+</div>
+<h3 id="sec:kalman_decomposition">Kalman Decomposition (Conceptual Overview)</h3>
+<p>A result due to Rudolf Kalman states that <em>any</em> state-space system can be decomposed, by a change of coordinates, into four subsystems:</p>
+<ol>
+<li><p><em>Controllable and observable:</em> this part fully appears in the input-output transfer function.</p></li>
+<li><p><em>Controllable but unobservable:</em> the input can reach these states, but they do not affect the measured output.</p></li>
+<li><p><em>Uncontrollable but observable:</em> these states influence the output, but the input cannot steer them.</p></li>
+<li><p><em>Uncontrollable and unobservable:</em> completely hidden from both input and output.</p></li>
+</ol>
+<p>Only subsystem (1), the controllable <em>and</em> observable part, appears in the transfer function <span class="math inline">\(G(s) = C(sI-A)^{-1}B\)</span>. The remaining modes are “invisible” to input-output experiments. This is precisely why <em>pole-zero cancellations</em> in a transfer function can hide unstable or uncontrollable modes.</p>
+<div class="remark">
+<div class="env-label env-label-remark">Remark 11.3</div>
+<p>A transfer function alone is therefore not enough to judge a system’s behaviour. A transfer function that looks perfectly stable and well-behaved may conceal uncontrollable or unobservable modes that cause problems in practice (e.g. internal instability). Always verify controllability and observability from the state-space matrices <span class="math inline">\((A, B, C)\)</span>. Section <a class="xref" href="#subsec:ch10_kalman_example">11.7.4</a> works through a complete four-state example.</p>
+</div>
+<h2 id="sec:ch10_further">Further Topics (Optional)</h2>
+<div class="notebox">
+<div class="box-badge box-badge-note">An Optional Section</div>
+<p>This section can be skipped on a first reading. Chapters <a class="xref" href="#ch12" onclick="loadChapter('ch12'); return false;">12</a> and <a class="xref" href="#ch13" onclick="loadChapter('ch13'); return false;">13</a> need only the two rank tests of Sections <a class="xref" href="#sec:controllability">11.1</a> and <a class="xref" href="#sec:observability">11.2</a>. The topics below answer the questions that come next in practice: <em>which</em> mode causes the problem, does it matter, which sensor would fix it, and how close a controllable system is to losing controllability. Each topic has a worked example and a short MATLAB listing, and Problems 9 to 15 at the end of the chapter practise them.</p>
+</div>
+<h3 id="subsec:ch10_pbh">Which Mode Is the Problem? The PBH Test</h3>
+<p>The rank test of Section <a class="xref" href="#sec:controllability">11.1</a> gives a yes-or-no answer. When the answer is “no”, it does not say which part of the system the input fails to reach. For a diagonal system this can be read from <span class="math inline">\(B\)</span> (Section <a class="xref" href="#subsec:diagonal">11.5.3</a>), but most models are not diagonal. The test below, named after Popov, Belevitch and Hautus (PBH), checks one eigenvalue at a time, so it points directly at the mode that causes the trouble.</p>
+<div class="theorem" id="thm:pbh">
+<div class="env-label env-label-theorem">Theorem 11.2: PBH Test</div>
+<p>Let <span class="math inline">\(A\)</span> be <span class="math inline">\(n \times n\)</span>.</p>
 <ul>
-<li><p>State feedback uses <span class="math inline">\(u = -Kx\)</span> to place all closed-loop poles at desired locations. The closed-loop system matrix is <span class="math inline">\(A_{cl} = A - BK\)</span>.</p></li>
-<li><p>Pole placement requires <strong>controllability</strong> of <span class="math inline">\((A,B)\)</span>.</p></li>
-<li><p><span class="math inline">\(K\)</span> can be found by direct comparison of characteristic polynomials, via the CCF shortcut, or by Ackermann’s formula.</p></li>
-<li><p>MATLAB: <code>place(A,B,p)</code> or <code>acker(A,B,p)</code>.</p></li>
-<li><p>State feedback alone does not guarantee zero steady-state tracking error.</p></li>
-<li><p><strong>Integral action</strong> solves this: augment the state with <span class="math inline">\(x_I = \int(r-y)\,dt\)</span>, then design <span class="math inline">\(\bar{K} = [K \;\; {-K_I}]\)</span> on the augmented system. The result is robust zero steady-state error.</p></li>
-<li><p>State feedback requires full state measurement — Chapter <a href="#chap:observers" data-reference-type="ref" data-reference="chap:observers">[chap:observers]</a> introduces observers to estimate unmeasured states.</p></li>
+<li><p><span class="math inline">\((A,B)\)</span> is controllable if and only if <span class="math display">\[\mathrm{rank}\begin{bmatrix} \lambda I - A &amp; B \end{bmatrix} = n \quad \text{for every eigenvalue } \lambda \text{ of } A.\]</span></p></li>
+<li><p><span class="math inline">\((A,C)\)</span> is observable if and only if <span class="math display">\[\mathrm{rank}\begin{bmatrix} \lambda I - A \\ C \end{bmatrix} = n \quad \text{for every eigenvalue } \lambda \text{ of } A.\]</span></p></li>
+</ul>
+<p>An eigenvalue at which the rank drops below <span class="math inline">\(n\)</span> is an <em>uncontrollable</em> (or <em>unobservable</em>) mode.</p>
+</div>
+<p>Only the eigenvalues need checking. For any other value of <span class="math inline">\(\lambda\)</span> the matrix <span class="math inline">\(\lambda I - A\)</span> alone already has rank <span class="math inline">\(n\)</span> (its determinant is not zero), so adding <span class="math inline">\(B\)</span> or <span class="math inline">\(C\)</span> cannot lower the rank.</p>
+<h4 class="unnumbered" id="why-the-test-works">Why the test works</h4>
+<p>With <span class="math inline">\(m\)</span> inputs, <span class="math inline">\(B\)</span> is <span class="math inline">\(n \times m\)</span>, so the matrix <span class="math inline">\(\begin{bmatrix} \lambda I - A &amp; B \end{bmatrix}\)</span> has <span class="math inline">\(n\)</span> rows and <span class="math inline">\(n+m\)</span> columns. Suppose its rank drops below <span class="math inline">\(n\)</span> at an eigenvalue <span class="math inline">\(\lambda\)</span>. Then its <span class="math inline">\(n\)</span> rows are linearly dependent: there is a non-zero <span class="math inline">\(1 \times n\)</span> row vector <span class="math inline">\(w\)</span> (complex if <span class="math inline">\(\lambda\)</span> is complex) that gives zero when it multiplies the matrix from the left. Multiplying block by block, <span class="math display">\[w\begin{bmatrix} \lambda I - A &amp; B \end{bmatrix} = \begin{bmatrix} w(\lambda I - A) &amp; wB \end{bmatrix} = \begin{bmatrix} 0 &amp; 0 \end{bmatrix},\]</span> so <span class="math inline">\(w(\lambda I - A) = 0\)</span> and <span class="math inline">\(wB = 0\)</span>, that is, <span class="math inline">\(wA = \lambda w\)</span> and <span class="math inline">\(wB = 0\)</span>. Now look at the single combination of states <span class="math inline">\(z = wx\)</span>. Its derivative is <span class="math display">\[\dot{z} = w\dot{x} = wAx + wBu = \lambda\, wx + 0 = \lambda z .\]</span> The input has dropped out. Whatever <span class="math inline">\(u\)</span> does, <span class="math inline">\(z(t) = e^{\lambda t} z(0)\)</span>: this combination of states follows its own natural response and nothing else. That combination is the uncontrollable mode, and <span class="math inline">\(w\)</span> identifies which combination it is. The observability half follows in the same way by duality (Theorem <a class="xref" href="#thm:duality">11.1</a>).</p>
+<div class="example" id="ex:ch10_pbh">
+<div class="env-label env-label-example">Example 11.14: Finding the Uncontrollable Mode</div>
+<p>Take the system of Example <a class="xref" href="#ex:ctrl_2nd">11.3</a> (it can be read as a mass-spring-damper with <span class="math inline">\(m = 1\)</span>, <span class="math inline">\(c = 3\)</span> and <span class="math inline">\(k = 2\)</span>), <span class="math display">\[A = \begin{bmatrix} 0 &amp; 1 \\ -2 &amp; -3 \end{bmatrix}, \qquad \text{eigenvalues } -1 \text{ and } -2,\]</span> but suppose the input enters both state equations, with <span class="math inline">\(B = \begin{bmatrix} 1 &amp; -1 \end{bmatrix}^\top\)</span>.</p>
+<p><strong>Step 1: Rank test.</strong> <span class="math inline">\(AB = \begin{bmatrix} -1 &amp; 1 \end{bmatrix}^\top = -B\)</span>, so <span class="math display">\[\mathcal{C} = \begin{bmatrix} 1 &amp; -1 \\ -1 &amp; 1 \end{bmatrix}, \qquad \det(\mathcal{C}) = 0 .\]</span> The system is not controllable, but the rank test does not say why.</p>
+<p><strong>Step 2: PBH at <span class="math inline">\(\lambda = -1\)</span>.</strong> <span class="math display">\[\begin{bmatrix} \lambda I - A &amp; B \end{bmatrix} = \begin{bmatrix} -1 &amp; -1 &amp; 1 \\ 2 &amp; 2 &amp; -1 \end{bmatrix}.\]</span> Columns 2 and 3 give the <span class="math inline">\(2\times 2\)</span> determinant <span class="math inline">\((-1)(-1) - (1)(2) = -1 \neq 0\)</span>, so the rank is 2. The mode at <span class="math inline">\(s=-1\)</span> is controllable.</p>
+<p><strong>Step 3: PBH at <span class="math inline">\(\lambda = -2\)</span>.</strong> <span class="math display">\[\begin{bmatrix} \lambda I - A &amp; B \end{bmatrix} = \begin{bmatrix} -2 &amp; -1 &amp; 1 \\ 2 &amp; 1 &amp; -1 \end{bmatrix}.\]</span> The second row is <span class="math inline">\(-1\)</span> times the first, so the rank is 1. The mode at <span class="math inline">\(s=-2\)</span> is the uncontrollable one.</p>
+<p><strong>Step 4: Which combination of states?</strong> The row vector <span class="math inline">\(w = \begin{bmatrix} 1 &amp; 1 \end{bmatrix}\)</span> satisfies <span class="math inline">\(wA = \begin{bmatrix} -2 &amp; -2 \end{bmatrix} = -2w\)</span> and <span class="math inline">\(wB = 1 - 1 = 0\)</span>. So <span class="math inline">\(z = x_1 + x_2\)</span> obeys <span class="math inline">\(\dot{z} = -2z\)</span>, whatever the input. Starting from rest, <span class="math inline">\(z(0) = 0\)</span>, so <span class="math inline">\(z(t) = 0\)</span> for all time: the state can never leave the line <span class="math inline">\(x_2 = -x_1\)</span>.</p>
+<p><strong>Step 5: Check by simulation.</strong> Figure <a class="xref" href="#fig:ch10_pbh_phase">11.5</a>(a) drives the system from rest with a step, a sine wave and a random input. All three trajectories stay on the dotted line <span class="math inline">\(x_2 = -x_1\)</span>. With the original input matrix <span class="math inline">\(B = \begin{bmatrix} 0 &amp; 1 \end{bmatrix}^\top\)</span> (panel (b)) the same three inputs move the state around the plane. The step response also shows the difference: the steady state is <span class="math inline">\(x = -A^{-1}B\)</span>, which is <span class="math inline">\((1, -1)\)</span> in panel (a), on the line, and <span class="math inline">\((0.5, 0)\)</span> in panel (b). Both are marked with a star.</p>
+</div>
+<figure class="book-figure" id="fig:ch10_pbh_phase">
+<img src="figures/ch10_pbh_phase.png" style="max-width:95%;" alt="State trajectories from rest for a step, a sine wave and a random input. (a) $B = [1 -1]^\top$: the mode at $s=-2$ is uncontrollable and every trajectory stays on the line $x_2 = -x_1$. (b) $B = [0 1]^\top$: controllable, and the trajectories leave the line. The stars mark the steady state of the step response, $(1,-1)$ in (a) and $(0.5, 0)$ in (b)." loading="lazy" />
+<figcaption><strong>Figure 11.5:</strong> State trajectories from rest for a step, a sine wave and a random
+input. (a) <span class="math inline">\(B = [1\;\; -1]^\top\)</span>: the
+mode at <span class="math inline">\(s=-2\)</span> is uncontrollable and
+every trajectory stays on the line <span class="math inline">\(x_2 =
+-x_1\)</span>. (b) <span class="math inline">\(B = [0\;\;
+1]^\top\)</span>: controllable, and the trajectories leave the line. The
+stars mark the steady state of the step response, <span
+class="math inline">\((1,-1)\)</span> in (a) and <span
+class="math inline">\((0.5, 0)\)</span> in (b).</figcaption>
+</figure>
+<p>Listing <a class="xref" href="#lst:ch10_pbh">11.6</a> repeats the test in MATLAB. It prints <code>rank(ctrb) = 1</code>, then rank 2 at <span class="math inline">\(\lambda = -1\)</span> and rank 1 at <span class="math inline">\(\lambda = -2\)</span>. The eigenvalue is printed with <code>num2str</code>, which also shows the imaginary part when <span class="math inline">\(A\)</span> has complex eigenvalues (the format <code>%g</code> would print only the real part).</p>
+
+<div class="code-listing-block" id="lst:ch10_pbh" data-listing-seq="6">
+<p class="listing-caption"><strong>Listing 11.6:</strong> PBH test at each eigenvalue</p>
+
+<pre class="matlab"><code>A = [0 1; -2 -3];
+B = [1; -1];
+n = size(A, 1);
+fprintf('rank(ctrb) = %d\n', rank(ctrb(A, B)));   % 1: not controllable
+
+lam = eig(A);
+for k = 1:n
+    M = [lam(k)*eye(n) - A, B];      % PBH matrix for this eigenvalue
+    fprintf('lambda = %s:  rank = %d\n', num2str(lam(k)), rank(M));
+end</code></pre>
+</div>
+
+<div class="example" id="ex:ch10_rc_pair">
+<div class="env-label env-label-example">Example 11.15: Two RC Circuits Driven by One Source</div>
+<p>Figure <a class="xref" href="#fig:ch10_rc_pair">11.6</a> shows two RC circuits connected to the same voltage source <span class="math inline">\(u(t)\)</span>. Here <span class="math inline">\(C_1\)</span> and <span class="math inline">\(C_2\)</span> are capacitances, not output matrices. In each branch the capacitor current is <span class="math inline">\(C_i \dot{v}_i = (u - v_i)/R_i\)</span>, so with time constants <span class="math inline">\(\tau_i = R_iC_i\)</span>, <span class="math display">\[\tau_1 \dot{v}_1 = u - v_1, \qquad \tau_2 \dot{v}_2 = u - v_2 .\]</span></p>
+<figure class="book-figure" id="fig:ch10_rc_pair">
+<img src="figures/ch11_tikz_05.png" style="max-width:92%;" alt="Two RC circuits driven by one source. The pair is controllable only if $R_1C_1 \neq R_2C_2$." loading="lazy" />
+<figcaption><strong>Figure 11.6:</strong> Two RC circuits driven by one source. The pair is controllable only
+if <span class="math inline">\(R_1C_1 \neq R_2C_2\)</span>.</figcaption>
+</figure>
+<p>With <span class="math inline">\(a = 1/\tau_1\)</span>, <span class="math inline">\(c = 1/\tau_2\)</span> and states <span class="math inline">\(x = [v_1\;\; v_2]^\top\)</span>: <span class="math display">\[A = \begin{bmatrix} -a &amp; 0 \\ 0 &amp; -c \end{bmatrix}, \quad B = \begin{bmatrix} a \\ c \end{bmatrix}, \quad
+    \mathcal{C} = \begin{bmatrix} a &amp; -a^2 \\ c &amp; -c^2 \end{bmatrix}, \quad \det(\mathcal{C}) = ac(a-c).\]</span> The pair is controllable exactly when <span class="math inline">\(a \neq c\)</span>, that is, when <span class="math inline">\(\tau_1 \neq \tau_2\)</span>.</p>
+<p>If the time constants are equal (<span class="math inline">\(\tau_1 = \tau_2 = \tau\)</span>), the difference <span class="math inline">\(d = v_1 - v_2\)</span> obeys <span class="math display">\[\tau \dot{d} = (u - v_1) - (u - v_2) = -d ,\]</span> so <span class="math inline">\(d\)</span> decays on its own and the source has no influence on it. Both capacitors charge together, and no input can make one voltage differ from the other. The PBH matrix at <span class="math inline">\(\lambda = -a\)</span> is <span class="math inline">\(\begin{bmatrix} 0 &amp; 0 &amp; a \\ 0 &amp; 0 &amp; a \end{bmatrix}\)</span>, with rank 1, which confirms this.</p>
+<p>What if the time constants are different but close, say <span class="math inline">\(\tau_1 = 1\)</span> s and <span class="math inline">\(\tau_2 = 0.99\)</span> s? The rank test says “controllable”, yet separating the two voltages will clearly be hard. Section <a class="xref" href="#subsec:ch10_degree">11.7.6</a> shows how to measure this.</p>
+</div>
+<h3 id="subsec:ch10_hidden_unstable">Hidden Modes That Do Not Decay</h3>
+<p>In Example <a class="xref" href="#ex:pz_cancel">11.9</a> the hidden mode was at <span class="math inline">\(s=-2\)</span>. It is invisible in the transfer function, but it decays on its own, so it does no harm. The two examples below show what happens when the hidden mode does <em>not</em> decay. The first comes from a poor choice of sensor, the second from a poor choice of controller.</p>
+<div class="example" id="ex:ch10_cart">
+<div class="env-label env-label-example">Example 11.16: A Cart with Only a Speed Sensor</div>
+<p>A cart of mass <span class="math inline">\(m = 1\)</span> kg moves on a track with viscous friction <span class="math inline">\(b = 1\)</span> N s/m, pushed by a force <span class="math inline">\(F\)</span>. With position <span class="math inline">\(p\)</span> and velocity <span class="math inline">\(v\)</span> as states, <span class="math display">\[\dot{p} = v, \qquad m\dot{v} = -bv + F
+    \quad\Longrightarrow\quad
+    A = \begin{bmatrix} 0 &amp; 1 \\ 0 &amp; -1 \end{bmatrix}, \quad B = \begin{bmatrix} 0 \\ 1 \end{bmatrix}.\]</span> The only sensor measures speed, so <span class="math inline">\(C = \begin{bmatrix} 0 &amp; 1 \end{bmatrix}\)</span>.</p>
+<p><strong>Controllability.</strong> <span class="math inline">\(\mathcal{C} = \begin{bmatrix} 0 &amp; 1 \\ 1 &amp; -1 \end{bmatrix}\)</span>, <span class="math inline">\(\det(\mathcal{C}) = -1\)</span>: controllable.</p>
+<p><strong>Observability.</strong> <span class="math inline">\(\mathcal{O} = \begin{bmatrix} 0 &amp; 1 \\ 0 &amp; -1 \end{bmatrix}\)</span>, rank 1: not observable. The PBH test shows which mode is lost: <span class="math display">\[\lambda = 0: \ \begin{bmatrix} \lambda I - A \\ C \end{bmatrix} = \begin{bmatrix} 0 &amp; -1 \\ 0 &amp; 1 \\ 0 &amp; 1 \end{bmatrix} \ (\text{rank } 1), \qquad
+    \lambda = -1: \ \begin{bmatrix} -1 &amp; -1 \\ 0 &amp; 0 \\ 0 &amp; 1 \end{bmatrix} \ (\text{rank } 2).\]</span> The unobservable mode is the one at <span class="math inline">\(s=0\)</span>: the position. The first column is zero at <span class="math inline">\(\lambda = 0\)</span> because the position enters neither the velocity equation nor the measurement.</p>
+<p><strong>What the transfer function shows.</strong> <span class="math inline">\(G(s) = C(sI-A)^{-1}B = 1/(s+1)\)</span>, a first-order lag. Nothing in it suggests a problem.</p>
+<p><strong>The actual response.</strong> For a step force of 1 N from rest, <span class="math inline">\(v(t) = 1 - e^{-t}\)</span> settles at 1 m/s, as <span class="math inline">\(G(s)\)</span> predicts. The position is <span class="math inline">\(p(t) = t - 1 + e^{-t}\)</span>, which keeps increasing: <span class="math inline">\(p(10) = 9.00\)</span> m. Figure <a class="xref" href="#fig:ch10_hidden_unstable">11.7</a>(a) shows both. The output has settled while the cart moves further and further away. The mode at <span class="math inline">\(s=0\)</span> does not grow exponentially, but it does not decay either, and no observer that uses the speed signal alone can estimate where the cart is.</p>
+<p>The remedy is a different sensor. With a position sensor, <span class="math inline">\(C = \begin{bmatrix} 1 &amp; 0 \end{bmatrix}\)</span>, <span class="math inline">\(\mathcal{O} = I\)</span> has rank 2 and the system is observable.</p>
+</div>
+<div class="example" id="ex:ch10_cancel">
+<div class="env-label env-label-example">Example 11.17: Cancelling an Unstable Pole</div>
+<p>A plant <span class="math inline">\(G(s) = 1/(s-1)\)</span> has an unstable pole at <span class="math inline">\(s = 1\)</span>. A tempting idea is to cancel it with a controller zero. In a unity feedback loop, choose the controller <span class="math display">\[C(s) = \frac{2(s-1)}{s}, \qquad\text{so that}\qquad C(s)G(s) = \frac{2}{s}, \qquad T(s) = \frac{Y(s)}{R(s)} = \frac{2}{s+2}.\]</span> On paper the loop is stable, with a time constant of 0.5 s and no steady-state error.</p>
+<p><strong>State-space model of the loop.</strong> Let <span class="math inline">\(x_p = y\)</span> be the plant state and <span class="math inline">\(x_c\)</span> the state of the controller’s integrator. An input disturbance <span class="math inline">\(d\)</span> (for example a small offset in the actuator) adds to the plant input. Since <span class="math inline">\(C(s) = 2 - 2/s\)</span>, the equations are <span class="math display">\[\dot{x}_c = e = r - x_p, \qquad u = 2e - 2x_c, \qquad \dot{x}_p = x_p + u + d .\]</span> Substituting <span class="math inline">\(u\)</span> and taking <span class="math inline">\(x = [x_p\;\; x_c]^\top\)</span>: <span class="math display">\[\dot{x} = \underbrace{\begin{bmatrix} -1 &amp; -2 \\ -1 &amp; 0 \end{bmatrix}}_{A_{cl}} x
+    + \underbrace{\begin{bmatrix} 2 \\ 1 \end{bmatrix}}_{B_r} r
+    + \underbrace{\begin{bmatrix} 1 \\ 0 \end{bmatrix}}_{B_d} d, \qquad y = \begin{bmatrix} 1 &amp; 0 \end{bmatrix} x .\]</span></p>
+<p><strong>Step 1: Closed-loop poles.</strong> <span class="math inline">\(\det(sI - A_{cl}) = s^2 + s - 2 = (s+2)(s-1)\)</span>. The pole at <span class="math inline">\(s=1\)</span> is still in the loop. It has only disappeared from <span class="math inline">\(T(s)\)</span>.</p>
+<p><strong>Step 2: Why <span class="math inline">\(T(s)\)</span> does not show it.</strong> From the reference, <span class="math inline">\(\mathcal{C}_r = \begin{bmatrix} B_r &amp; A_{cl}B_r \end{bmatrix} = \begin{bmatrix} 2 &amp; -4 \\ 1 &amp; -2 \end{bmatrix}\)</span>, whose determinant is zero. The unstable mode cannot be reached from <span class="math inline">\(r\)</span>, so it cancels out of <span class="math inline">\(Y/R\)</span>.</p>
+<p><strong>Step 3: The disturbance reaches it.</strong> From the disturbance, <span class="math inline">\(\mathcal{C}_d = \begin{bmatrix} 1 &amp; -1 \\ 0 &amp; -1 \end{bmatrix}\)</span> with <span class="math inline">\(\det(\mathcal{C}_d) = -1\)</span>, and the mode is observable from <span class="math inline">\(y\)</span> (<span class="math inline">\(\det(\mathcal{O}) = -2\)</span>). The transfer function from the disturbance keeps the unstable pole: <span class="math display">\[\frac{Y(s)}{D(s)} = \frac{s}{(s-1)(s+2)} .\]</span></p>
+<p><strong>Step 4: Simulation.</strong> Let <span class="math inline">\(r = 1\)</span> from <span class="math inline">\(t=0\)</span>, and let a small disturbance <span class="math inline">\(d = 0.01\)</span> act from <span class="math inline">\(t = 1\)</span> s. For <span class="math inline">\(t \geq 1\)</span>, <span class="math display">\[y(t) = 1 - e^{-2t} + \frac{0.01}{3}\left(e^{\,t-1} - e^{-2(t-1)}\right).\]</span> The response to the disturbance is still only 0.49 at <span class="math inline">\(t = 6\)</span> s, but it doubles about every 0.7 s. Figure <a class="xref" href="#fig:ch10_hidden_unstable">11.7</a>(b) shows the output following <span class="math inline">\(2/(s+2)\)</span> until the disturbance arrives, and then drifting away.</p>
+<p>The result does not depend on the numbers chosen. For a plant pole at any <span class="math inline">\(p &gt; 0\)</span> and the controller <span class="math inline">\(2(s-p)/s\)</span>, the closed-loop characteristic polynomial is <span class="math inline">\((s-p)(s+2)\)</span>: the plant pole is always still there.</p>
+</div>
+<div class="alertbox">
+<div class="box-badge box-badge-alert">Never Cancel an Unstable Pole</div>
+<p>A controller zero placed on an unstable plant pole removes the pole from <span class="math inline">\(T(s)\)</span>, not from the loop. The mode remains: it cannot be reached from the reference, but disturbances, noise and initial conditions still excite it. In practice the cancellation is never exact either, because the plant pole is never known exactly. The same rule applies the other way round: never place a controller pole on a right-half-plane zero of the plant.</p>
+</div>
+<figure class="book-figure" id="fig:ch10_hidden_unstable">
+<img src="figures/ch10_hidden_unstable.png" style="max-width:95%;" alt="Hidden modes that do not decay. (a) Cart with a speed sensor and a 1 N step force: the measured speed settles, while the position (unobservable) keeps increasing. (b) Unstable plant pole cancelled by the controller: the output follows $2/(s+2)$ until a disturbance of $0.01$ acts at $t = 1$ s." loading="lazy" />
+<figcaption><strong>Figure 11.7:</strong> Hidden modes that do not decay. (a) Cart with a speed sensor and a
+1 N step force: the measured speed settles, while the position
+(unobservable) keeps increasing. (b) Unstable plant pole cancelled by
+the controller: the output follows <span
+class="math inline">\(2/(s+2)\)</span> until a disturbance of <span
+class="math inline">\(0.01\)</span> acts at <span
+class="math inline">\(t = 1\)</span> s.</figcaption>
+</figure>
+<p>Listing <a class="xref" href="#lst:ch10_hidden_unstable">11.7</a> shows the trap in MATLAB. The controller is called <code>Ctrl</code> because <code>C</code> is kept for the output matrix. <code>minreal</code> returns <span class="math inline">\(2/(s+2)\)</span>, while the state-space model of the same loop has eigenvalues <span class="math inline">\(1\)</span> and <span class="math inline">\(-2\)</span>, and its controllability matrix from <span class="math inline">\(r\)</span> has rank 1.</p>
+
+<div class="code-listing-block" id="lst:ch10_hidden_unstable" data-listing-seq="7">
+<p class="listing-caption"><strong>Listing 11.7:</strong> An unstable pole cancelled by the controller</p>
+
+<pre class="matlab"><code>s = tf('s');
+G    = 1/(s - 1);              % unstable plant
+Ctrl = 2*(s - 1)/s;            % controller zero placed on the plant pole
+
+T = feedback(G*Ctrl, 1);       % unity feedback, from r to y
+minreal(T)                     % 2/(s+2): looks stable
+
+% State-space model of the same loop, keeping every state
+Tss = feedback(ss(G)*ss(Ctrl), 1);
+eig(Tss.A)                     % +1 and -2: the loop is unstable
+rank(ctrb(Tss.A, Tss.B))       % 1: the mode at +1 cannot be reached from r</code></pre>
+</div>
+
+<h3 id="subsec:ch10_stabilisability">Stabilisability and Detectability</h3>
+<p>The examples so far suggest that an uncontrollable or unobservable mode is harmless if it decays on its own, and dangerous if it does not. This idea has a name.</p>
+<p>Return to Example <a class="xref" href="#ex:unctrl_2nd">11.4</a>, with <span class="math inline">\(A = \mathrm{diag}(-1,-2)\)</span> and <span class="math inline">\(B = [1\;\;0]^\top\)</span>. With state feedback <span class="math inline">\(u = -Kx\)</span>, <span class="math inline">\(K = [k_1\;\;k_2]\)</span>, <span class="math display">\[A - BK = \begin{bmatrix} -1-k_1 &amp; -k_2 \\ 0 &amp; -2 \end{bmatrix}, \qquad \det(sI - A + BK) = (s + 1 + k_1)(s + 2).\]</span> The gain <span class="math inline">\(k_1\)</span> moves the first pole anywhere we like. The pole at <span class="math inline">\(s=-2\)</span> stays where it is, whatever <span class="math inline">\(K\)</span> we choose. That is acceptable here, because <span class="math inline">\(s=-2\)</span> is stable. If the fixed pole were at <span class="math inline">\(s=+2\)</span>, no state feedback could stabilise the system.</p>
+<div class="definition" id="def:stabilisability">
+<div class="env-label env-label-definition">Definition 11.7: Stabilisability and Detectability</div>
+<ul>
+<li><p><span class="math inline">\((A,B)\)</span> is <em>stabilisable</em> if every uncontrollable mode is stable. Equivalently, <span class="math inline">\(\mathrm{rank}\begin{bmatrix} \lambda I - A &amp; B \end{bmatrix} = n\)</span> for every eigenvalue <span class="math inline">\(\lambda\)</span> with <span class="math inline">\(\mathrm{Re}(\lambda) \geq 0\)</span>.</p></li>
+<li><p><span class="math inline">\((A,C)\)</span> is <em>detectable</em> if every unobservable mode is stable. Equivalently, <span class="math inline">\(\mathrm{rank}\begin{bmatrix} \lambda I - A \\ C \end{bmatrix} = n\)</span> for every eigenvalue <span class="math inline">\(\lambda\)</span> with <span class="math inline">\(\mathrm{Re}(\lambda) \geq 0\)</span>.</p></li>
+</ul>
+<p>An eigenvalue at <span class="math inline">\(s = 0\)</span> counts as <em>not</em> stable here, because its mode does not decay.</p>
+</div>
+<p>These two properties are exactly what the designs of the next two chapters need:</p>
+<ul>
+<li><p>A gain <span class="math inline">\(K\)</span> that makes <span class="math inline">\(A - BK\)</span> stable exists if and only if <span class="math inline">\((A,B)\)</span> is stabilisable.</p></li>
+<li><p>An observer whose estimation error decays to zero exists if and only if <span class="math inline">\((A,C)\)</span> is detectable.</p></li>
+</ul>
+<p>Controllability and observability are stronger: they allow <em>every</em> pole to be placed anywhere, not just moved into the left half-plane.</p>
+<p>The dual case works the same way. For Example <a class="xref" href="#ex:unobs">11.8</a>, with <span class="math inline">\(A = \mathrm{diag}(-1,-3)\)</span> and <span class="math inline">\(C = [1\;\;0]\)</span>, an observer gain <span class="math inline">\(L = [l_1\;\;l_2]^\top\)</span> gives <span class="math display">\[A - LC = \begin{bmatrix} -1-l_1 &amp; 0 \\ -l_2 &amp; -3 \end{bmatrix}, \qquad \det(sI - A + LC) = (s + 1 + l_1)(s+3).\]</span> The observer pole at <span class="math inline">\(s=-3\)</span> cannot be moved, so part of the estimation error always decays as <span class="math inline">\(e^{-3t}\)</span>. That is acceptable because the mode is stable: the system is detectable.</p>
+<p>Table <a class="xref" href="#tab:ch10_stab">11.1</a> collects the hidden modes met in this chapter.</p>
+<div class="table-caption" id="tab:ch10_stab"><strong>Table 11.1: </strong>Hidden modes in the examples of this chapter, and whether they
+matter.</div>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Example</th>
+<th style="text-align: left;">Hidden mode</th>
+<th style="text-align: left;">Type</th>
+<th style="text-align: left;">Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><a class="xref" href="#ex:unctrl_2nd">11.4</a></td>
+<td style="text-align: left;"><span class="math inline">\(s=-2\)</span></td>
+<td style="text-align: left;">uncontrollable</td>
+<td style="text-align: left;">stabilisable</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a class="xref" href="#ex:unobs">11.8</a></td>
+<td style="text-align: left;"><span class="math inline">\(s=-3\)</span></td>
+<td style="text-align: left;">unobservable</td>
+<td style="text-align: left;">detectable</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a class="xref" href="#ex:pz_cancel">11.9</a></td>
+<td style="text-align: left;"><span class="math inline">\(s=-2\)</span></td>
+<td style="text-align: left;">uncontrollable</td>
+<td style="text-align: left;">stabilisable</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a class="xref" href="#ex:ch10_cart">11.16</a> (speed sensor)</td>
+<td style="text-align: left;"><span class="math inline">\(s=0\)</span></td>
+<td style="text-align: left;">unobservable</td>
+<td style="text-align: left;">not detectable</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a class="xref" href="#ex:ch10_cancel">11.17</a> (from <span class="math inline">\(r\)</span>)</td>
+<td style="text-align: left;"><span class="math inline">\(s=+1\)</span></td>
+<td style="text-align: left;">uncontrollable from <span class="math inline">\(r\)</span></td>
+<td style="text-align: left;">not stabilisable from <span class="math inline">\(r\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>Listing <a class="xref" href="#lst:ch10_stabilisable">11.8</a> shows a stabilisable system with an unstable mode. With <span class="math inline">\(A = \mathrm{diag}(1,-2)\)</span> and <span class="math inline">\(B = [1\;\;0]^\top\)</span>, the input drives the unstable mode at <span class="math inline">\(s=1\)</span> but not the stable one at <span class="math inline">\(s=-2\)</span>. With <span class="math inline">\(k_1 = 4\)</span> the poles are <span class="math inline">\(-3\)</span> and <span class="math inline">\(-2\)</span>, and the second gain <span class="math inline">\(k_2\)</span> has no effect at all.</p>
+
+<div class="code-listing-block" id="lst:ch10_stabilisable" data-listing-seq="8">
+<p class="listing-caption"><strong>Listing 11.8:</strong> A stabilisable but uncontrollable system</p>
+
+<pre class="matlab"><code>A = [1 0; 0 -2];  B = [1; 0];       % unstable mode driven, stable mode not
+fprintf('rank(ctrb) = %d\n', rank(ctrb(A, B)));     % 1
+
+for k2 = [0 5 50]                   % the second gain has no effect
+    K = [4 k2];
+    fprintf('K = [%g %g]:  eig(A-BK) = %s\n', K, mat2str(eig(A - B*K).'));
+end</code></pre>
+</div>
+
+<h3 id="subsec:ch10_kalman_example">A Worked Kalman Decomposition</h3>
+<p>Section <a class="xref" href="#sec:kalman_decomposition">11.6.1</a> described the four parts of a system in words. Here is a four-state example with one mode in each part. To keep the arithmetic simple it is in diagonal form, so the rules of Section <a class="xref" href="#subsec:diagonal">11.5.3</a> apply: a mode is controllable if its row of <span class="math inline">\(B\)</span> is non-zero, and observable if its column of <span class="math inline">\(C\)</span> is non-zero.</p>
+<div class="example" id="ex:ch10_kalman">
+<div class="env-label env-label-example">Example 11.18: One Mode in Each Part</div>
+<p><span class="math display">\[A = \begin{bmatrix} -1 &amp; 0 &amp; 0 &amp; 0 \\ 0 &amp; -2 &amp; 0 &amp; 0 \\ 0 &amp; 0 &amp; -3 &amp; 0 \\ 0 &amp; 0 &amp; 0 &amp; -4 \end{bmatrix}, \quad
+    B = \begin{bmatrix} 1 \\ 1 \\ 0 \\ 0 \end{bmatrix}, \quad
+    C = \begin{bmatrix} 1 &amp; 0 &amp; 1 &amp; 0 \end{bmatrix}.\]</span> Reading off <span class="math inline">\(B\)</span> and <span class="math inline">\(C\)</span>:</p>
+<div class="center">
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">State</th>
+<th style="text-align: center;">Controllable?</th>
+<th style="text-align: center;">Observable?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><span class="math inline">\(x_1\)</span> (pole <span class="math inline">\(-1\)</span>)</td>
+<td style="text-align: center;">yes</td>
+<td style="text-align: center;">yes</td>
+</tr>
+<tr>
+<td style="text-align: left;"><span class="math inline">\(x_2\)</span> (pole <span class="math inline">\(-2\)</span>)</td>
+<td style="text-align: center;">yes</td>
+<td style="text-align: center;">no</td>
+</tr>
+<tr>
+<td style="text-align: left;"><span class="math inline">\(x_3\)</span> (pole <span class="math inline">\(-3\)</span>)</td>
+<td style="text-align: center;">no</td>
+<td style="text-align: center;">yes</td>
+</tr>
+<tr>
+<td style="text-align: left;"><span class="math inline">\(x_4\)</span> (pole <span class="math inline">\(-4\)</span>)</td>
+<td style="text-align: center;">no</td>
+<td style="text-align: center;">no</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Figure <a class="xref" href="#fig:ch10_kalman_paths">11.8</a> shows the signal paths. Only <span class="math inline">\(x_1\)</span> lies on a path from <span class="math inline">\(u\)</span> to <span class="math inline">\(y\)</span>, so <span class="math display">\[G(s) = C(sI-A)^{-1}B = \frac{1}{s+1}.\]</span> The model has four poles; the transfer function has one. The rank tests agree: <span class="math inline">\(\mathrm{rank}(\mathcal{C}) = 2\)</span> (<span class="math inline">\(x_1\)</span> and <span class="math inline">\(x_2\)</span>) and <span class="math inline">\(\mathrm{rank}(\mathcal{O}) = 2\)</span> (<span class="math inline">\(x_1\)</span> and <span class="math inline">\(x_3\)</span>).</p>
+<figure class="book-figure" id="fig:ch10_kalman_paths">
+<img src="figures/ch11_tikz_06.png" style="max-width:92%;" alt="Signal paths of Example <a class="xref" href="#ex:ch10_kalman">11.18</a>. Only $x_1$ is both driven by $u$ and seen in $y$. The state $x_2$ is controllable but unobservable, $x_3$ is observable but uncontrollable, and $x_4$ is neither." loading="lazy" />
+<figcaption><strong>Figure 11.8:</strong> Signal paths of Example &lt;a class="xref"
+href="#ex:ch10_kalman"&gt;11.18&lt;/a&gt;. Only <span
+class="math inline">\(x_1\)</span> is both driven by <span
+class="math inline">\(u\)</span> and seen in <span
+class="math inline">\(y\)</span>. The state <span
+class="math inline">\(x_2\)</span> is controllable but unobservable,
+<span class="math inline">\(x_3\)</span> is observable but
+uncontrollable, and <span class="math inline">\(x_4\)</span> is
+neither.</figcaption>
+</figure>
+<p><strong>Scrambled coordinates.</strong> A real model is rarely diagonal. Define new states <span class="math inline">\(z = Tx\)</span> with <span class="math display">\[T = \begin{bmatrix} 1 &amp; 2 &amp; 0 &amp; 0 \\ 0 &amp; 1 &amp; 2 &amp; 0 \\ 0 &amp; 0 &amp; 1 &amp; 2 \\ 2 &amp; 0 &amp; 0 &amp; 1 \end{bmatrix}, \qquad \det T = -15 .\]</span> The new matrices are <span class="math inline">\(A_z = TAT^{-1}\)</span>, <span class="math inline">\(B_z = TB\)</span> and <span class="math inline">\(C_z = CT^{-1}\)</span>. <span class="math inline">\(A_z\)</span> is a full matrix, and nothing can be read from it by eye. The rank tests still work, because <span class="math display">\[\mathcal{C}_z = T\mathcal{C}, \qquad \mathcal{O}_z = \mathcal{O}\,T^{-1},\]</span> and multiplying by an invertible matrix does not change the rank. MATLAB’s <code>ctrbf</code> finds the controllable part (two states), and <code>minreal</code> reduces the model to <span class="math inline">\(1/(s+1)\)</span> in either set of coordinates.</p>
+</div>
+<p>Listing <a class="xref" href="#lst:ch10_kalman">11.9</a> carries out the same steps in MATLAB.</p>
+
+<div class="code-listing-block" id="lst:ch10_kalman" data-listing-seq="9">
+<p class="listing-caption"><strong>Listing 11.9:</strong> Kalman decomposition of a four-state system</p>
+
+<pre class="matlab"><code>A = diag([-1 -2 -3 -4]);
+B = [1; 1; 0; 0];
+C = [1 0 1 0];
+sys = ss(A, B, C, 0);
+fprintf('rank ctrb = %d, rank obsv = %d\n', ...
+        rank(ctrb(A, B)), rank(obsv(A, C)));
+G = zpk(minreal(sys))            % 1/(s+1)
+
+% The same system in scrambled coordinates z = T x
+T = [1 2 0 0; 0 1 2 0; 0 0 1 2; 2 0 0 1];
+sysz = ss2ss(sys, T);
+disp(sysz.A)                     % a full matrix: nothing can be read off
+fprintf('rank ctrb = %d, rank obsv = %d\n', ...
+        rank(ctrb(sysz.A, sysz.B)), rank(obsv(sysz.A, sysz.C)));
+[~, ~, ~, ~, k] = ctrbf(sysz.A, sysz.B, sysz.C);
+fprintf('controllable states found by ctrbf: %d\n', sum(k));
+Gz = zpk(minreal(sysz))          % 1/(s+1) again</code></pre>
+</div>
+
+<div class="remark">
+<div class="env-label env-label-remark">Remark 11.4</div>
+<p><code>minreal</code> removes modes from the <em>model</em>, not from the equipment. The discarded states are still physically present and still respond to initial conditions and disturbances. Reducing a model in this way is safe only when the system is stabilisable and detectable, so that every discarded mode decays on its own. In the cart of Example <a class="xref" href="#ex:ch10_cart">11.16</a>, <code>minreal</code> applied to the speed-sensor model would discard the position, which is exactly the state that does not decay.</p>
+</div>
+<h3 id="subsec:ch10_motor_sensors">Which Sensor? A DC Motor</h3>
+<p>Observability depends on <span class="math inline">\(C\)</span>, that is, on which sensors are fitted. The rank test can therefore be used at the design stage to compare sensor options before any hardware is bought.</p>
+<div class="example" id="ex:ch10_motor_sensors">
+<div class="env-label env-label-example">Example 11.19: Choosing a Sensor for a DC Motor</div>
+<p>A DC motor driving an inertia has three states: shaft angle <span class="math inline">\(\theta\)</span>, speed <span class="math inline">\(\omega\)</span> and armature current <span class="math inline">\(i_a\)</span>. Its equations are <span class="math display">\[\dot{\theta} = \omega, \qquad J\dot{\omega} = -b\omega + k_t i_a, \qquad L\dot{i}_a = -Ri_a - k_e\omega + V_a ,\]</span> with the parameters of the motor in Example <a class="xref" href="#ch12" onclick="loadChapter('ch12'); return false;">12.8</a>: <span class="math inline">\(J = 1.25\times10^{-4}\)</span> kg m<span class="math inline">\(^2\)</span>, <span class="math inline">\(b = 9.5\times10^{-6}\)</span> N m s, <span class="math inline">\(k_t = 0.0187\)</span> N m/A, <span class="math inline">\(k_e = 0.0191\)</span> V s/rad, <span class="math inline">\(R = 0.6~\Omega\)</span> and <span class="math inline">\(L = 0.35\)</span> mH <cite class="bib-cite" title="[12] Simone Bertoni. DC motor state feedback control –- offset free. https://github.com/simorxb/DC-Motor-State-Feedback-Control-Offset-Free, 2024. Open-source MATLAB/Simulink example.">[12]</cite>. With <span class="math inline">\(x = [\theta\;\;\omega\;\;i_a]^\top\)</span> and the armature voltage <span class="math inline">\(V_a\)</span> as input, <span class="math display">\[A = \begin{bmatrix} 0 &amp; 1 &amp; 0 \\ 0 &amp; -b/J &amp; k_t/J \\ 0 &amp; -k_e/L &amp; -R/L \end{bmatrix}
+    = \begin{bmatrix} 0 &amp; 1 &amp; 0 \\ 0 &amp; -0.076 &amp; 149.6 \\ 0 &amp; -54.57 &amp; -1714.3 \end{bmatrix}, \qquad
+    B = \begin{bmatrix} 0 \\ 0 \\ 1/L \end{bmatrix} = \begin{bmatrix} 0 \\ 0 \\ 2857.1 \end{bmatrix}.\]</span> The eigenvalues are <span class="math inline">\(0\)</span>, <span class="math inline">\(-4.85\)</span> and <span class="math inline">\(-1709.5\)</span>. The eigenvalue at <span class="math inline">\(s=0\)</span> belongs to the angle: with no spring, the shaft stays wherever it stops.</p>
+<p><strong>Controllability.</strong> <span class="math inline">\(\det(\mathcal{C}) \approx -5.22\times10^{14} \neq 0\)</span>, so the voltage can steer all three states.</p>
+<p><strong>Observability for four sensor options.</strong></p>
+<div class="center">
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Sensor</th>
+<th style="text-align: left;"><span class="math inline">\(C\)</span></th>
+<th style="text-align: center;"><span class="math inline">\(\mathrm{rank}(\mathcal{O})\)</span></th>
+<th style="text-align: left;">Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Encoder (angle)</td>
+<td style="text-align: left;"><span class="math inline">\([1\;\;0\;\;0]\)</span></td>
+<td style="text-align: center;">3</td>
+<td style="text-align: left;">observable</td>
+</tr>
+<tr>
+<td style="text-align: left;">Tachometer (speed)</td>
+<td style="text-align: left;"><span class="math inline">\([0\;\;1\;\;0]\)</span></td>
+<td style="text-align: center;">2</td>
+<td style="text-align: left;">not detectable</td>
+</tr>
+<tr>
+<td style="text-align: left;">Current sensor</td>
+<td style="text-align: left;"><span class="math inline">\([0\;\;0\;\;1]\)</span></td>
+<td style="text-align: center;">2</td>
+<td style="text-align: left;">not detectable</td>
+</tr>
+<tr>
+<td style="text-align: left;">Tachometer and current sensor</td>
+<td style="text-align: left;"><span class="math inline">\(\left[\begin{smallmatrix} 0 &amp; 1 &amp; 0 \\ 0 &amp; 0 &amp; 1 \end{smallmatrix}\right]\)</span></td>
+<td style="text-align: center;">2</td>
+<td style="text-align: left;">not detectable</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>With the encoder, <span class="math inline">\(\det(\mathcal{O}) = k_t/J = 149.6\)</span>. Every other option loses the angle, and adding a second sensor does not help: neither the speed nor the current carries any information about where the shaft is. The lost mode is at <span class="math inline">\(s=0\)</span>, so it does not decay, and these options are not even detectable.</p>
+<p><strong>When is a tachometer enough?</strong> If only the speed matters (a speed controller, not a position servo), drop <span class="math inline">\(\theta\)</span> and use the two-state model <span class="math inline">\(x = [\omega\;\;i_a]^\top\)</span>. That model is observable from the tachometer (<span class="math inline">\(\det(\mathcal{O}) = k_t/J = 149.6\)</span>) and also from the current sensor (<span class="math inline">\(\det(\mathcal{O}) = k_e/L = 54.57\)</span>). If the shaft is held by a spring, the angle affects the speed, and a tachometer alone makes the three-state model observable (Problem 12).</p>
+</div>
+<p>Listing <a class="xref" href="#lst:ch10_motor_sensors">11.10</a> compares the four sensor options. It prints rank 3 for controllability, then observability ranks 3, 2, 2 and 2.</p>
+
+<div class="code-listing-block" id="lst:ch10_motor_sensors" data-listing-seq="10">
+<p class="listing-caption"><strong>Listing 11.10:</strong> Comparing sensor options for a DC motor</p>
+
+<pre class="matlab"><code>J  = 1.25e-4;  b  = 9.5e-6;        % inertia, viscous friction
+kt = 0.0187;   ke = 0.0191;        % torque and back-EMF constants
+R  = 0.6;      L  = 0.35e-3;       % armature resistance and inductance
+
+A = [0     1      0;               % states: theta, omega, i_a
+     0  -b/J   kt/J;
+     0 -ke/L  -R/L];
+B = [0; 0; 1/L];                   % input: armature voltage V_a
+fprintf('rank ctrb = %d\n', rank(ctrb(A, B)));
+
+names = {'encoder (theta)', 'tachometer (omega)', ...
+         'current sensor (i_a)', 'tachometer + current'};
+Cs = {[1 0 0], [0 1 0], [0 0 1], [0 1 0; 0 0 1]};
+for k = 1:numel(Cs)
+    fprintf('%-22s rank obsv = %d\n', names{k}, rank(obsv(A, Cs{k})));
+end</code></pre>
+</div>
+
+<h3 id="subsec:ch10_degree">How Controllable? The Controllability Gramian</h3>
+<p>The rank test gives a yes-or-no answer, but in practice controllability is not all-or-nothing. Return to the two RC circuits of Example <a class="xref" href="#ex:ch10_rc_pair">11.15</a> with <span class="math inline">\(\tau_1 = 1\)</span> s, and let <span class="math inline">\(\tau_2\)</span> approach <span class="math inline">\(\tau_1\)</span>. For <span class="math inline">\(\tau_2 = 0.5\)</span>, <span class="math inline">\(0.9\)</span> and <span class="math inline">\(0.99\)</span> s the system is controllable each time. Now set the same design task each time: place the closed-loop poles at <span class="math inline">\(-2\)</span> and <span class="math inline">\(-3\)</span> with <span class="math inline">\(u = -Kx\)</span>.</p>
+<div class="example" id="ex:ch10_degree">
+<div class="env-label env-label-example">Example 11.20: Two RC Circuits with Close Time Constants</div>
+<p><strong>Step 1: The gain.</strong> With <span class="math inline">\(a = 1\)</span> and <span class="math inline">\(c = 1/\tau_2\)</span>, matching <span class="math inline">\(\det(sI - A + BK)\)</span> to <span class="math inline">\((s+2)(s+3)\)</span> gives <span class="math display">\[k_1 = \frac{2\tau_2}{1 - \tau_2}, \qquad k_2 = 6\tau_2 - 1 - k_1 .\]</span></p>
+<p><strong>Step 2: The numbers.</strong> For the initial state <span class="math inline">\(x(0) = [1\;\;0]^\top\)</span> (one capacitor charged to 1 V, the other empty), the input at <span class="math inline">\(t=0\)</span> is <span class="math inline">\(u(0) = -k_1\)</span>.</p>
+<div class="center">
+<table>
+<thead>
+<tr>
+<th style="text-align: center;"><span class="math inline">\(\tau_2\)</span> (s)</th>
+<th style="text-align: center;"><span class="math inline">\(K\)</span></th>
+<th style="text-align: center;"><span class="math inline">\(|u(0)|\)</span> (V)</th>
+<th style="text-align: center;"><span class="math inline">\(\int_0^\infty u^2\,dt\)</span> (V<span class="math inline">\(^2\)</span> s)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">0.5</td>
+<td style="text-align: center;"><span class="math inline">\([2 \;\; 0]\)</span></td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">0.667</td>
+</tr>
+<tr>
+<td style="text-align: center;">0.9</td>
+<td style="text-align: center;"><span class="math inline">\([18 \;\; {-13.6}]\)</span></td>
+<td style="text-align: center;">18</td>
+<td style="text-align: center;">39.07</td>
+</tr>
+<tr>
+<td style="text-align: center;">0.99</td>
+<td style="text-align: center;"><span class="math inline">\([198 \;\; {-193.06}]\)</span></td>
+<td style="text-align: center;">198</td>
+<td style="text-align: center;">4587</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The closed-loop poles are the same in all three cases, but the input needed to achieve them grows rapidly as the time constants approach each other. Figure <a class="xref" href="#fig:ch10_degree_ctrb">11.9</a>(b) shows the three input signals. A real amplifier would saturate long before 198 V.</p>
+</div>
+<p>A measure of how easy it is to move the state is the <em>controllability Gramian</em>. For a stable system it is the matrix <span class="math inline">\(W_c\)</span> that solves the Lyapunov equation <span class="math display">\[AW_c + W_cA^\top + BB^\top = 0 .\]</span> There is no need to solve this by hand: <code>gram(sys,’c’)</code> in MATLAB returns <span class="math inline">\(W_c\)</span>. What matters is how it is used. Suppose the state starts at rest and must reach a target state <span class="math inline">\(x_f\)</span> at time <span class="math inline">\(T\)</span>. The smallest input energy <span class="math inline">\(\int_0^T u^2\,dt\)</span> that does this becomes smaller as <span class="math inline">\(T\)</span> is made longer, and as <span class="math inline">\(T \to \infty\)</span> it approaches <span class="math display">\[E_{\min} = x_f^\top W_c^{-1} x_f .\]</span> This is a different question from the one in Example <a class="xref" href="#ex:ch10_degree">11.20</a>, where the feedback drives the state from <span class="math inline">\(x(0)\)</span> back to zero and the table lists the energy that the feedback uses. Both energies grow as <span class="math inline">\(\tau_2\)</span> approaches <span class="math inline">\(\tau_1\)</span>. <span class="math inline">\(W_c\)</span> is invertible exactly when the system is controllable, so this agrees with the rank test, but it also says how much effort each target costs. The states that can be reached with unit energy (<span class="math inline">\(E_{\min} \leq 1\)</span>) form an ellipse (an ellipsoid for more than two states) whose semi-axes are the square roots of the eigenvalues of <span class="math inline">\(W_c\)</span>. A long, thin ellipse means that some directions are cheap and others very expensive.</p>
+<p>For the RC pair, <span class="math display">\[\begin{equation*}
+    W_c = \begin{bmatrix} a/2 &amp; ac/(a+c) \\ ac/(a+c) &amp; c/2 \end{bmatrix}.
+\end{equation*}\]</span> Table <a class="xref" href="#tab:ch10_degree">11.2</a> lists the minimum energy for three targets.</p>
+<div class="table-caption" id="tab:ch10_degree"><strong>Table 11.2: </strong>Minimum input energy <span class="math inline">\(E_{\min} = x_f^\top
+W_c^{-1} x_f\)</span> (V<span class="math inline">\(^2\)</span> s, the
+limit for a long time horizon) for the RC pair with <span
+class="math inline">\(\tau_1 = 1\)</span> s to reach three target
+voltages from rest, and the semi-axes of the unit-energy ellipse.</div>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;"><span class="math inline">\(\tau_2\)</span> (s)</th>
+<th style="text-align: center;">to <span class="math inline">\((1,0)\)</span></th>
+<th style="text-align: center;">to <span class="math inline">\((1,1)\)</span></th>
+<th style="text-align: center;">to <span class="math inline">\((1,-1)\)</span></th>
+<th style="text-align: center;">short semi-axis</th>
+<th style="text-align: center;">long semi-axis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">0.5</td>
+<td style="text-align: center;">18</td>
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">51</td>
+<td style="text-align: center;">0.195</td>
+<td style="text-align: center;">1.209</td>
+</tr>
+<tr>
+<td style="text-align: center;">0.9</td>
+<td style="text-align: center;">722</td>
+<td style="text-align: center;">3.8</td>
+<td style="text-align: center;">2740</td>
+<td style="text-align: center;">0.0270</td>
+<td style="text-align: center;">1.027</td>
+</tr>
+<tr>
+<td style="text-align: center;">0.99</td>
+<td style="text-align: center;"><span class="math inline">\(7.92\times10^4\)</span></td>
+<td style="text-align: center;">3.98</td>
+<td style="text-align: center;"><span class="math inline">\(3.152\times10^5\)</span></td>
+<td style="text-align: center;">0.00252</td>
+<td style="text-align: center;">1.0025</td>
+</tr>
+</tbody>
+</table>
+<p>Charging both capacitors to the same voltage, <span class="math inline">\((1,1)\)</span>, is cheap in every case, because a single source charges both together. Making the two voltages different is what becomes expensive. As <span class="math inline">\(\tau_2\)</span> approaches <span class="math inline">\(\tau_1\)</span>, the long axis of the ellipse in Figure <a class="xref" href="#fig:ch10_degree_ctrb">11.9</a>(a) lines up with the direction of equal voltages, <span class="math inline">\([1\;\;1]^\top\)</span>, and the short axis shrinks towards zero. At <span class="math inline">\(\tau_2 = \tau_1\)</span> the ellipse collapses to a line, and the system is uncontrollable.</p>
+<figure class="book-figure" id="fig:ch10_degree_ctrb">
+<img src="figures/ch10_degree_ctrb.png" style="max-width:95%;" alt="The RC pair with $\tau_1 = 1$ s and three values of $\tau_2$. (a) States reachable from rest with an input energy of at most 1 V$^2$s: the ellipse becomes thinner as $\tau_2 \to \tau_1$. The legend gives $E_{\min}$ for the target $(1,0)$, as in Table <a class="xref" href="#tab:ch10_degree">11.2</a>. (b) Input $u = -Kx$ that places the poles at $-2$ and $-3$, starting from $x(0) = [1 0]^\top$." loading="lazy" />
+<figcaption><strong>Figure 11.9:</strong> The RC pair with <span class="math inline">\(\tau_1 = 1\)</span> s
+and three values of <span class="math inline">\(\tau_2\)</span>.
+(a) States reachable from rest with an input energy of at most 1 V<span
+class="math inline">\(^2\)</span> s: the ellipse becomes thinner as
+<span class="math inline">\(\tau_2 \to \tau_1\)</span>. The legend gives
+<span class="math inline">\(E_{\min}\)</span> for the target <span
+class="math inline">\((1,0)\)</span>, as in Table &lt;a class="xref"
+href="#tab:ch10_degree"&gt;11.2&lt;/a&gt;. (b) Input <span
+class="math inline">\(u = -Kx\)</span> that places the poles at <span
+class="math inline">\(-2\)</span> and <span
+class="math inline">\(-3\)</span>, starting from <span
+class="math inline">\(x(0) = [1\;\;0]^\top\)</span>.</figcaption>
+</figure>
+<div class="remark">
+<div class="env-label env-label-remark">Remark 11.5</div>
+<p>The determinant and the singular values of <span class="math inline">\(\mathcal{C}\)</span> are sometimes used as a measure of controllability, but they depend on the units of the states. For the DC motor of Example <a class="xref" href="#ex:ch10_motor_sensors">11.19</a>, the singular values of <span class="math inline">\(\mathcal{C}\)</span> are about <span class="math inline">\(8.41\times10^{9}\)</span>, <span class="math inline">\(1255\)</span> and <span class="math inline">\(49.5\)</span>. The spread comes mostly from the time scales and units (the electrical time constant <span class="math inline">\(L/R \approx 0.58\)</span> ms, the angle in radians, the current in amperes), not from any real difficulty in controlling the motor. Scale the states to comparable ranges before comparing such numbers. The minimum energy <span class="math inline">\(E_{\min}\)</span> for a physical target does not have this problem: changing the units of the states changes <span class="math inline">\(W_c\)</span> and <span class="math inline">\(x_f\)</span> together and leaves <span class="math inline">\(E_{\min}\)</span> unchanged.</p>
+</div>
+<p>Listing <a class="xref" href="#lst:ch10_degree">11.11</a> reproduces the gains, the determinant and smallest singular value of <span class="math inline">\(\mathcal{C}\)</span>, and the eigenvalues of <span class="math inline">\(W_c\)</span> for the three cases.</p>
+
+<div class="code-listing-block" id="lst:ch10_degree" data-listing-seq="11">
+<p class="listing-caption"><strong>Listing 11.11:</strong> Degree of controllability of the RC pair</p>
+
+<pre class="matlab"><code>tau1 = 1;
+for tau2 = [0.5 0.9 0.99]
+    A  = diag([-1/tau1, -1/tau2]);
+    B  = [1/tau1; 1/tau2];
+    Co = ctrb(A, B);
+    K  = place(A, B, [-2 -3]);            % same closed-loop poles each time
+    Wc = gram(ss(A, B, eye(2), 0), 'c');  % controllability Gramian
+    fprintf('tau2 = %4.2f: det = %9.2e, min svd = %8.2e\n', ...
+            tau2, det(Co), min(svd(Co)));
+    fprintf('   K = [%7.2f %8.2f], eig(Wc) = %s\n', K, mat2str(eig(Wc).', 3));
+end</code></pre>
+</div>
+
+<p>It prints <span class="math inline">\(\det(\mathcal{C}) = -2.00\)</span>, <span class="math inline">\(-0.123\)</span> and <span class="math inline">\(-0.0102\)</span> and smallest singular values <span class="math inline">\(0.428\)</span>, <span class="math inline">\(0.0566\)</span> and <span class="math inline">\(0.00506\)</span>: both shrink towards zero as <span class="math inline">\(\tau_2 \to \tau_1\)</span>, in line with the energies in Table <a class="xref" href="#tab:ch10_degree">11.2</a>.</p>
+<h3 id="subsec:ch10_feedback_effects">What Feedback Does to Controllability and Observability</h3>
+<p>Chapter <a class="xref" href="#ch12" onclick="loadChapter('ch12'); return false;">12</a> replaces <span class="math inline">\(A\)</span> by <span class="math inline">\(A - BK\)</span>. Does that change the properties studied in this chapter?</p>
+<p><strong>State feedback never changes controllability.</strong> Each column of the new controllability matrix is a combination of columns of the old one; for example <span class="math inline">\((A - BK)B = AB - B(KB)\)</span>. The argument also runs backwards (replace <span class="math inline">\(K\)</span> by <span class="math inline">\(-K\)</span>), so the rank is unchanged.</p>
+<p><strong>Observability can be lost.</strong> State feedback can place a closed-loop pole exactly on a zero of the plant. The pole and the zero then cancel, and the corresponding mode becomes unobservable from <span class="math inline">\(y\)</span>.</p>
+<div class="example" id="ex:ch10_feedback_obs">
+<div class="env-label env-label-example">Example 11.21: A Pole Placed on a Zero</div>
+<p>Take <span class="math inline">\(A = \begin{bmatrix} 0 &amp; 1 \\ -2 &amp; -3 \end{bmatrix}\)</span>, <span class="math inline">\(B = \begin{bmatrix} 0 \\ 1 \end{bmatrix}\)</span> and <span class="math inline">\(C = \begin{bmatrix} 3 &amp; 1 \end{bmatrix}\)</span>, so that <span class="math display">\[G(s) = \frac{s + 3}{(s+1)(s+2)},\]</span> with a zero at <span class="math inline">\(s = -3\)</span>. In open loop, <span class="math inline">\(\mathcal{O} = \begin{bmatrix} 3 &amp; 1 \\ -2 &amp; 0 \end{bmatrix}\)</span> and <span class="math inline">\(\det(\mathcal{O}) = 2\)</span>: observable.</p>
+<p>Place the closed-loop poles at <span class="math inline">\(-3\)</span> and <span class="math inline">\(-4\)</span> with <span class="math inline">\(u = -Kx + r\)</span>. Matching coefficients gives <span class="math inline">\(K = [10\;\;4]\)</span> and <span class="math display">\[A - BK = \begin{bmatrix} 0 &amp; 1 \\ -12 &amp; -7 \end{bmatrix}, \qquad
+    \mathcal{O}_{cl} = \begin{bmatrix} 3 &amp; 1 \\ -12 &amp; -4 \end{bmatrix}, \qquad \det(\mathcal{O}_{cl}) = 0 .\]</span> The closed loop from <span class="math inline">\(r\)</span> to <span class="math inline">\(y\)</span> is <span class="math inline">\(1/(s+4)\)</span>: the pole placed at <span class="math inline">\(-3\)</span> has cancelled the zero at <span class="math inline">\(-3\)</span>. Here the hidden mode is stable, so no harm is done, but the output no longer shows that mode.</p>
+</div>
+<p><strong>Output feedback keeps both properties.</strong> With <span class="math inline">\(u = -Fy = -FCx\)</span>, the closed-loop matrix is <span class="math inline">\(A - BFC\)</span>, and <span class="math display">\[C(A - BFC) = CA - (CB)FC ,\]</span> so each row of the new observability matrix is a combination of rows of the old one, and again the argument runs backwards. Controllability is unchanged by the same argument as for state feedback. For the example above with <span class="math inline">\(F = 2\)</span>, <span class="math inline">\(A - 2BC = \begin{bmatrix} 0 &amp; 1 \\ -8 &amp; -5 \end{bmatrix}\)</span> and <span class="math inline">\(\det(\mathcal{O}) = 2\)</span>, the same as in open loop.</p>
+<p>Listing <a class="xref" href="#lst:ch10_feedback_obs">11.12</a> repeats the pole-on-zero example.</p>
+
+<div class="code-listing-block" id="lst:ch10_feedback_obs" data-listing-seq="12">
+<p class="listing-caption"><strong>Listing 11.12:</strong> State feedback that cancels a plant zero</p>
+
+<pre class="matlab"><code>A = [0 1; -2 -3];  B = [0; 1];  C = [3 1];   % G(s) = (s+3)/((s+1)(s+2))
+K = place(A, B, [-3 -4]);                    % one pole placed on the zero
+Acl = A - B*K;
+fprintf('K = [%g %g]\n', K);
+fprintf('closed loop: rank ctrb = %d, rank obsv = %d\n', ...
+        rank(ctrb(Acl, B)), rank(obsv(Acl, C)));
+Gcl = zpk(minreal(ss(Acl, B, C, 0)))         % 1/(s+4)</code></pre>
+</div>
+
+<h3 id="subsec:ch10_mimo">Systems with More Than One Input</h3>
+<p>With <span class="math inline">\(m\)</span> inputs, <span class="math inline">\(B\)</span> is <span class="math inline">\(n \times m\)</span> and the controllability matrix <span class="math inline">\(\mathcal{C} = [B\;\;AB\;\;\cdots\;\;A^{n-1}B]\)</span> is <span class="math inline">\(n \times nm\)</span>. It is no longer square, so the determinant cannot be used; the test is still <span class="math inline">\(\mathrm{rank}(\mathcal{C}) = n\)</span>. Extra inputs can make an uncontrollable system controllable, as the next example shows.</p>
+<div class="example" id="ex:ch10_mimo">
+<div class="env-label env-label-example">Example 11.22: Two Identical RC Circuits, Two Sources</div>
+<p>Take two identical RC circuits with <span class="math inline">\(\tau = 1\)</span> s, so <span class="math inline">\(A = -I\)</span>.</p>
+<ul>
+<li><p>One common source <span class="math inline">\(u_1\)</span>, <span class="math inline">\(B_1 = [1\;\;1]^\top\)</span>: <span class="math inline">\(AB_1 = -B_1\)</span>, rank 1. This is the case <span class="math inline">\(\tau_1 = \tau_2\)</span> of Example <a class="xref" href="#ex:ch10_rc_pair">11.15</a>.</p></li>
+<li><p>A second source <span class="math inline">\(u_2\)</span> connected in series with <span class="math inline">\(R_2\)</span>, so that circuit 2 is driven by <span class="math inline">\(u_1 + u_2\)</span>. On its own (<span class="math inline">\(u_1 = 0\)</span>), <span class="math inline">\(B_2 = [0\;\;1]^\top\)</span>: rank 1. Circuit 1 is not driven at all.</p></li>
+<li><p>Both sources, <span class="math inline">\(u = [u_1\;\;u_2]^\top\)</span> and <span class="math inline">\(B = [B_1\;\;B_2] = \begin{bmatrix} 1 &amp; 0 \\ 1 &amp; 1 \end{bmatrix}\)</span>: rank 2, controllable.</p></li>
+</ul>
+<p>Neither input alone is enough, but the two together are.</p>
+<p><strong>The gain is not unique.</strong> With two inputs, <span class="math inline">\(K\)</span> is <span class="math inline">\(2\times2\)</span>: four numbers to place two poles. Both <span class="math display">\[K_1 = \begin{bmatrix} 1 &amp; 0 \\ -1 &amp; 2 \end{bmatrix} \quad\text{and}\quad K_2 = \begin{bmatrix} 1 &amp; -1 \\ -1 &amp; 3 \end{bmatrix}\]</span> place the poles at <span class="math inline">\(-2\)</span> and <span class="math inline">\(-3\)</span>: <span class="math display">\[A - BK_1 = \begin{bmatrix} -2 &amp; 0 \\ 0 &amp; -3 \end{bmatrix}, \qquad A - BK_2 = \begin{bmatrix} -2 &amp; 1 \\ 0 &amp; -3 \end{bmatrix}.\]</span> The responses differ even though the poles are the same: with <span class="math inline">\(K_1\)</span> the two states decay independently, while with <span class="math inline">\(K_2\)</span> the second state also drives the first.</p>
+</div>
+<p>MATLAB’s <code>place</code> uses the remaining freedom to make the closed-loop poles as insensitive as possible to errors in the model <cite class="bib-cite" title="[44] J. Kautsky, N. K. Nichols, and P. Van Dooren. Robust pole assignment in linear state feedback. \em International Journal of Control, 41(5):1129–1155, 1985.">[44]</cite>; for this example it returns <span class="math inline">\(K_1\)</span>. <code>acker</code> works for a single input only. Listing <a class="xref" href="#lst:ch10_mimo">11.13</a> checks the ranks and both gains.</p>
+
+<div class="code-listing-block" id="lst:ch10_mimo" data-listing-seq="13">
+<p class="listing-caption"><strong>Listing 11.13:</strong> Controllability and pole placement with two inputs</p>
+
+<pre class="matlab"><code>A  = diag([-1 -1]);              % two identical RC circuits, tau = 1 s
+B1 = [1; 1];                     % common source
+B2 = [0; 1];                     % second source, in series with R2
+fprintf('rank with B1 only: %d\n', rank(ctrb(A, B1)));
+fprintf('rank with B2 only: %d\n', rank(ctrb(A, B2)));
+B = [B1 B2];
+fprintf('rank with both:    %d\n', rank(ctrb(A, B)));
+
+K1 = [1 0; -1 2];                % two different gain matrices ...
+K2 = [1 -1; -1 3];
+disp(eig(A - B*K1).')            % ... give the same poles -2 and -3
+disp(eig(A - B*K2).')
+K3 = place(A, B, [-2 -3])        % place() picks K1 here</code></pre>
+</div>
+
+<h3 id="subsec:ch10_local">Linear Results Are Local</h3>
+<p>Every test in this chapter is applied to a linear model, and most linear models come from linearising a nonlinear system about an operating point. The result is then valid near that operating point only.</p>
+<ul>
+<li><p><em>Rotary inverted pendulum.</em> Listing <a class="xref" href="#ch12" onclick="loadChapter('ch12'); return false;">12.5</a> in Chapter <a class="xref" href="#ch12" onclick="loadChapter('ch12'); return false;">12</a> shows that the pendulum linearised about the upright position is controllable (rank 4). That supports a balancing controller near upright. It says nothing about bringing the pendulum up from the hanging position, which needs a separate nonlinear swing-up controller.</p></li>
+<li><p><em>A car at rest.</em> A simple kinematic model of a car has position <span class="math inline">\((X, Y)\)</span> and heading <span class="math inline">\(\varphi\)</span>, with speed <span class="math inline">\(v\)</span> and turning rate <span class="math inline">\(\omega\)</span> as inputs: <span class="math display">\[\dot{X} = v\cos\varphi, \qquad \dot{Y} = v\sin\varphi, \qquad \dot{\varphi} = \omega .\]</span> Linearised at rest with <span class="math inline">\(\varphi = 0\)</span>, this gives <span class="math inline">\(A = 0\)</span> and <span class="math inline">\(B = \begin{bmatrix} 1 &amp; 0 \\ 0 &amp; 0 \\ 0 &amp; 1 \end{bmatrix}\)</span>, so <span class="math inline">\(\mathcal{C} = [B\;\;0\;\;0]\)</span> has rank <span class="math inline">\(2 &lt; 3\)</span>. The linear model says that the car cannot move sideways, and for small motions that is true. Yet every driver can parallel park: a sequence of forward, backward and turning movements does move the car sideways. The linear tests miss this, and the nonlinear tools that capture it are beyond the scope of this book.</p></li>
+</ul>
+<h2 id="sec:ch10_summary">Summary</h2>
+<div class="summarybox">
+<div class="box-badge box-badge-summary">Chapter Summary</div>
+<ul>
+<li><p><em>Controllability</em> answers: can the input influence every state? Test: <span class="math inline">\(\mathrm{rank}(\mathcal{C}) = n\)</span> where <span class="math inline">\(\mathcal{C} = [B \; AB \; \cdots \; A^{n-1}B]\)</span>.</p></li>
+<li><p><em>Observability</em> answers: can we determine every state from the output? Test: <span class="math inline">\(\mathrm{rank}(\mathcal{O}) = n\)</span> where <span class="math inline">\(\mathcal{O} = [C;\; CA;\; \cdots;\; CA^{n-1}]\)</span>.</p></li>
+<li><p><em>Duality</em>: <span class="math inline">\((A,B)\)</span> controllable <span class="math inline">\(\Leftrightarrow\)</span> <span class="math inline">\((A^\top, B^\top)\)</span> observable.</p></li>
+<li><p><em>Hidden modes</em>: uncontrollable or unobservable poles cancel in the transfer function. Always check state-space properties, not just the transfer function.</p></li>
+<li><p><em>Controllable canonical form (CCF)</em>: denominator coefficients in the last row of <span class="math inline">\(A\)</span>; always controllable.</p></li>
+<li><p><em>Observable canonical form (OCF)</em>: transpose of CCF; always observable.</p></li>
+<li><p><em>Diagonal form</em>: each state maps to one pole; controllability and observability are visible from <span class="math inline">\(B\)</span> and <span class="math inline">\(C\)</span> entries.</p></li>
+<li><p>MATLAB: use <code>ctrb()</code>, <code>obsv()</code>, <code>rank()</code>, <code>canon()</code>, <code>tf2ss()</code>.</p></li>
+<li><p><em>Optional topics</em> (Section <a class="xref" href="#sec:ch10_further">11.7</a>): the PBH test finds the problem mode; stabilisability and detectability decide whether it matters; a worked Kalman decomposition, sensor choice for a DC motor, the controllability Gramian, the effect of feedback, systems with several inputs, and why the linear tests are only local.</p></li>
 </ul>
 </div>
-<h2 id="sec:ch9_problems">End-of-Chapter Problems</h2>
+<h2 class="unnumbered" id="end-of-chapter-problems">End-of-Chapter Problems</h2>
 <ol>
-<li><p><strong>(Direct comparison — 2nd order)</strong> A system has <span class="math display">\[A = \begin{bmatrix} 0 &amp; 1 \\ -3 &amp; -4 \end{bmatrix}, \quad B = \begin{bmatrix} 0 \\ 1 \end{bmatrix}.\]</span></p>
+<li><p><strong>(Controllability: 2nd order)</strong> Given <span class="math display">\[A = \begin{bmatrix} 0 &amp; 1 \\ -5 &amp; -6 \end{bmatrix}, \quad B = \begin{bmatrix} 0 \\ 1 \end{bmatrix}.\]</span></p>
 <ol>
-<li><p>Find the open-loop poles.</p></li>
-<li><p>Design <span class="math inline">\(K\)</span> to place the closed-loop poles at <span class="math inline">\(s = -5 \pm j5\)</span>.</p></li>
-<li><p>Verify by computing <span class="math inline">\(\det(sI - A + BK)\)</span>.</p></li>
+<li><p>Compute the controllability matrix <span class="math inline">\(\mathcal{C}\)</span>.</p></li>
+<li><p>Determine whether the system is controllable.</p></li>
+<li><p>If you change <span class="math inline">\(B\)</span> to <span class="math inline">\(\begin{bmatrix} 1 \\ -5 \end{bmatrix}\)</span>, is the system still controllable? Explain.</p></li>
 </ol></li>
-<li><p><strong>(Specifications to poles)</strong> For the system in Problem 1 with <span class="math inline">\(C = \begin{bmatrix} 1 &amp; 0 \end{bmatrix}\)</span>:</p>
+<li><p><strong>(Observability: 2nd order)</strong> For the system in Problem 1 (original <span class="math inline">\(B\)</span>) with <span class="math inline">\(C = \begin{bmatrix} 1 &amp; 0 \end{bmatrix}\)</span>:</p>
 <ol>
-<li><p>Find the desired pole locations for <span class="math inline">\(t_s \leq 0.8\)</span> s and <span class="math inline">\(M_p \leq 15\%\)</span>.</p></li>
-<li><p>Design <span class="math inline">\(K\)</span> for these specifications.</p></li>
-<li><p>Apply a unit step reference using <span class="math inline">\(u = -Kx + r\)</span> (no integral action). What is <span class="math inline">\(y_{ss}\)</span>?</p></li>
+<li><p>Compute the observability matrix <span class="math inline">\(\mathcal{O}\)</span>.</p></li>
+<li><p>Is the system observable?</p></li>
+<li><p>Find a <span class="math inline">\(C\)</span> matrix that makes the system <em>not</em> observable.</p></li>
 </ol></li>
-<li><p><strong>(Ackermann’s formula)</strong> For the system <span class="math display">\[A = \begin{bmatrix} -1 &amp; 2 \\ 0 &amp; -3 \end{bmatrix}, \quad B = \begin{bmatrix} 0 \\ 1 \end{bmatrix}:\]</span></p>
+<li><p><strong>(Diagonal system)</strong> Consider <span class="math display">\[A = \begin{bmatrix} -2 &amp; 0 &amp; 0 \\ 0 &amp; -3 &amp; 0 \\ 0 &amp; 0 &amp; -5 \end{bmatrix}, \quad B = \begin{bmatrix} 1 \\ 1 \\ 0 \end{bmatrix}, \quad C = \begin{bmatrix} 1 &amp; 0 &amp; 1 \end{bmatrix}.\]</span></p>
 <ol>
-<li><p>Verify controllability.</p></li>
-<li><p>Use Ackermann’s formula to find <span class="math inline">\(K\)</span> that places the poles at <span class="math inline">\(s = -4, -6\)</span>.</p></li>
-<li><p>Verify using direct comparison.</p></li>
+<li><p>Which modes are controllable? Which are uncontrollable?</p></li>
+<li><p>Which modes are observable? Which are unobservable?</p></li>
+<li><p>What is the transfer function <span class="math inline">\(G(s) = C(sI-A)^{-1}B\)</span>? How many poles does it have?</p></li>
 </ol></li>
-<li><p><strong>(CCF pole placement)</strong> A third-order system in CCF has <span class="math display">\[A = \begin{bmatrix} 0 &amp; 1 &amp; 0 \\ 0 &amp; 0 &amp; 1 \\ -2 &amp; -5 &amp; -4 \end{bmatrix}, \quad B = \begin{bmatrix} 0 \\ 0 \\ 1 \end{bmatrix}.\]</span></p>
+<li><p><strong>(CCF construction)</strong> The transfer function of a system is <span class="math display">\[G(s) = \frac{2s + 7}{s^3 + 5s^2 + 8s + 4}.\]</span></p>
 <ol>
-<li><p>Find the open-loop poles.</p></li>
-<li><p>Place the poles at <span class="math inline">\(s = -3, -3, -3\)</span> using the CCF shortcut (subtract coefficients).</p></li>
-<li><p>Verify with MATLAB.</p></li>
+<li><p>Write the CCF matrices <span class="math inline">\(A_c\)</span>, <span class="math inline">\(B_c\)</span>, <span class="math inline">\(C_c\)</span>.</p></li>
+<li><p>Write the OCF matrices <span class="math inline">\(A_o\)</span>, <span class="math inline">\(B_o\)</span>, <span class="math inline">\(C_o\)</span>.</p></li>
+<li><p>Verify that <span class="math inline">\(A_o = A_c^\top\)</span>, <span class="math inline">\(B_o = C_c^\top\)</span>, <span class="math inline">\(C_o = B_c^\top\)</span>.</p></li>
 </ol></li>
-<li><p><strong>(Integral action — 2nd order)</strong> For the system in Problem 1 with <span class="math inline">\(C = \begin{bmatrix} 1 &amp; 0 \end{bmatrix}\)</span>:</p>
+<li><p><strong>(Pole-zero cancellation)</strong> Consider <span class="math display">\[A = \begin{bmatrix} -1 &amp; 0 \\ 0 &amp; -4 \end{bmatrix}, \quad B = \begin{bmatrix} 1 \\ 0 \end{bmatrix}, \quad C = \begin{bmatrix} 0 &amp; 1 \end{bmatrix}.\]</span></p>
 <ol>
-<li><p>Form the augmented system <span class="math inline">\((\bar{A}, \bar{B})\)</span> by adding the integral state.</p></li>
-<li><p>Verify that <span class="math inline">\((\bar{A}, \bar{B})\)</span> is controllable.</p></li>
-<li><p>Place the three closed-loop poles at <span class="math inline">\(s = -5 \pm j5\)</span> and <span class="math inline">\(s = -12\)</span>. Find <span class="math inline">\(K\)</span> and <span class="math inline">\(K_I\)</span>.</p></li>
-<li><p>Simulate the step response in MATLAB and verify <span class="math inline">\(y_{ss} = 1\)</span>.</p></li>
+<li><p>Find the eigenvalues of <span class="math inline">\(A\)</span>.</p></li>
+<li><p>Compute the transfer function <span class="math inline">\(G(s) = C(sI-A)^{-1}B\)</span>.</p></li>
+<li><p>Explain why both eigenvalues vanish from <span class="math inline">\(G(s)\)</span>. Is this system controllable? Observable?</p></li>
 </ol></li>
-<li><p><strong>(Uncontrollable system)</strong> Consider <span class="math display">\[A = \begin{bmatrix} -2 &amp; 0 \\ 0 &amp; -5 \end{bmatrix}, \quad B = \begin{bmatrix} 1 \\ 0 \end{bmatrix}.\]</span></p>
+<li><p><strong>(Third-order system)</strong> A system has <span class="math display">\[A = \begin{bmatrix} 0 &amp; 1 &amp; 0 \\ 0 &amp; 0 &amp; 1 \\ -6 &amp; -11 &amp; -6 \end{bmatrix}, \quad B = \begin{bmatrix} 0 \\ 0 \\ 1 \end{bmatrix}, \quad C = \begin{bmatrix} 6 &amp; 0 &amp; 0 \end{bmatrix}.\]</span></p>
 <ol>
-<li><p>Show that the system is not controllable.</p></li>
-<li><p>Try to place both poles at <span class="math inline">\(s = -10\)</span>. What happens?</p></li>
-<li><p>Which pole can be moved by state feedback? Which cannot?</p></li>
+<li><p>Verify that this is in CCF. What is the corresponding transfer function?</p></li>
+<li><p>Check controllability and observability using the rank test.</p></li>
+<li><p>Find the diagonal form using partial fraction expansion of <span class="math inline">\(G(s)\)</span>. (The denominator factors into three distinct real roots.)</p></li>
 </ol></li>
-<li><p><strong>(Robustness of integral action)</strong> For the system <span class="math inline">\(A = \begin{bmatrix} 0 &amp; 1 \\ -2 &amp; -3 \end{bmatrix}\)</span>, <span class="math inline">\(B = \begin{bmatrix} 0 \\ 1 \end{bmatrix}\)</span>, <span class="math inline">\(C = \begin{bmatrix} 1 &amp; 0 \end{bmatrix}\)</span>:</p>
+<li><p><strong>(Mass-spring-damper revisited)</strong> A mass-spring-damper with <span class="math inline">\(m=1\)</span>, <span class="math inline">\(c=3\)</span>, <span class="math inline">\(k=2\)</span> has state-space matrices <span class="math display">\[A = \begin{bmatrix} 0 &amp; 1 \\ -2 &amp; -3 \end{bmatrix}, \quad B = \begin{bmatrix} 0 \\ 1 \end{bmatrix}.\]</span></p>
 <ol>
-<li><p>Design state feedback with integral action (place poles at <span class="math inline">\(-3.5 \pm j3.57\)</span> and <span class="math inline">\(-8\)</span>).</p></li>
-<li><p>Simulate with the nominal plant. Verify <span class="math inline">\(y_{ss} = 1\)</span>.</p></li>
-<li><p>Now change the plant to <span class="math inline">\(A_{\text{true}} = \begin{bmatrix} 0 &amp; 1 \\ -2.5 &amp; -3.5 \end{bmatrix}\)</span> (a <span class="math inline">\(25\%\)</span> parameter error) but keep the same controller. Simulate again. Does <span class="math inline">\(y_{ss}\)</span> still equal <span class="math inline">\(1\)</span>?</p></li>
-<li><p>Repeat part (c) but without integral action (use state feedback with a fixed gain only). Compare.</p></li>
+<li><p>Show the system is controllable. Then, with <span class="math inline">\(C = \begin{bmatrix} 1 &amp; 0 \end{bmatrix}\)</span> (position output), determine whether it is observable.</p></li>
+<li><p>Repeat the observability check for <span class="math inline">\(C = \begin{bmatrix} 0 &amp; 1 \end{bmatrix}\)</span> (velocity output).</p></li>
+<li><p>Can we design both a state feedback controller and an observer using position measurement only? Justify.</p></li>
 </ol></li>
-<li><p><strong>(MATLAB — complete design)</strong> A system has <span class="math display">\[A = \begin{bmatrix} 0 &amp; 1 &amp; 0 \\ 0 &amp; 0 &amp; 1 \\ -10 &amp; -17 &amp; -8 \end{bmatrix}, \quad B = \begin{bmatrix} 0 \\ 0 \\ 1 \end{bmatrix}, \quad C = \begin{bmatrix} 1 &amp; 0 &amp; 0 \end{bmatrix}.\]</span></p>
+<li><p><strong>(MATLAB)</strong> For the system <span class="math display">\[G(s) = \frac{s + 3}{s^3 + 6s^2 + 11s + 6}\]</span></p>
 <ol>
-<li><p>Check controllability of the original and augmented systems.</p></li>
-<li><p>Design state feedback with integral action. Place the original poles at <span class="math inline">\(s = -6 \pm j4\)</span> and <span class="math inline">\(s = -8\)</span>, and the integral pole at <span class="math inline">\(s = -15\)</span>.</p></li>
-<li><p>Simulate the step response and verify zero steady-state error.</p></li>
-<li><p>Add a step disturbance of magnitude <span class="math inline">\(0.5\)</span> at <span class="math inline">\(t = 5\)</span> s (entering at the plant input). Show that the integral action rejects it.</p></li>
+<li><p>Use MATLAB to obtain the CCF (<code>tf2ss</code>) and the modal form (<code>canon</code>).</p></li>
+<li><p>Use <code>ctrb()</code>, <code>obsv()</code>, and <code>rank()</code> to check controllability and observability of each form.</p></li>
+<li><p>Factor the denominator and find the partial fraction expansion using <code>residue()</code>. Verify that the modal form matches.</p></li>
+</ol></li>
+</ol>
+<h3 class="unnumbered" id="problems-on-the-optional-section">Problems on the Optional Section</h3>
+<p>Problems 9 to 15 use the material of Section <a class="xref" href="#sec:ch10_further">11.7</a>.</p>
+<ol>
+<li><p><strong>(PBH test)</strong> Given <span class="math display">\[A = \begin{bmatrix} 0 &amp; 1 \\ -6 &amp; -5 \end{bmatrix}, \quad B = \begin{bmatrix} 1 \\ -2 \end{bmatrix}.\]</span></p>
+<ol>
+<li><p>Find the eigenvalues of <span class="math inline">\(A\)</span>. Compute <span class="math inline">\(AB\)</span> and show that the system is not controllable.</p></li>
+<li><p>Apply the PBH test at each eigenvalue. Which mode is uncontrollable?</p></li>
+<li><p>Find a row vector <span class="math inline">\(w\)</span> with <span class="math inline">\(wA = \lambda w\)</span> and <span class="math inline">\(wB = 0\)</span> for the uncontrollable eigenvalue <span class="math inline">\(\lambda\)</span>. Which combination of <span class="math inline">\(x_1\)</span> and <span class="math inline">\(x_2\)</span> can the input not influence, and how does it behave in time?</p></li>
+</ol></li>
+<li><p><strong>(Stabilisability)</strong> Let <span class="math inline">\(A = \mathrm{diag}(2, -1)\)</span>.</p>
+<ol>
+<li><p>With <span class="math inline">\(B = [1\;\;0]^\top\)</span>, show that the system is not controllable. Use the PBH test at <span class="math inline">\(\lambda = 2\)</span> to decide whether it is stabilisable.</p></li>
+<li><p>Repeat part (a) with <span class="math inline">\(B = [0\;\;1]^\top\)</span>.</p></li>
+<li><p>For the <span class="math inline">\(B\)</span> of part (a), find all gains <span class="math inline">\(K = [k_1\;\;k_2]\)</span> that place the closed-loop poles at <span class="math inline">\(-3\)</span> and <span class="math inline">\(-1\)</span>. Why is <span class="math inline">\(k_2\)</span> not fixed by the design?</p></li>
+</ol></li>
+<li><p><strong>(Detectability)</strong> Return to the cart of Example <a class="xref" href="#ex:ch10_cart">11.16</a>, with only the speed sensor.</p>
+<ol>
+<li><p>The PBH matrix of Example <a class="xref" href="#ex:ch10_cart">11.16</a> loses rank at <span class="math inline">\(\lambda = 0\)</span>. Find a non-zero column vector <span class="math inline">\(v\)</span> with <span class="math display">\[\begin{bmatrix} \lambda I - A \\ C \end{bmatrix} v = 0 \quad \text{at } \lambda = 0 .\]</span> Use it to show that two carts that start at rest at different positions give the same speed measurement for any force.</p></li>
+<li><p>Is the pair <span class="math inline">\((A, C)\)</span> detectable? Explain the answer in physical terms.</p></li>
+<li><p>A navigation system estimates the position by integrating the measured speed. The speed sensor has a constant bias of <span class="math inline">\(0.01\)</span> m/s. Show that after 10 minutes the position estimate is wrong by 6 m, and explain why adding a position sensor removes this problem.</p></li>
+</ol></li>
+<li><p><strong>(Sensor choice with a spring)</strong> The shaft of the DC motor in Example <a class="xref" href="#ex:ch10_motor_sensors">11.19</a> is now held to the frame by a torsional spring of stiffness <span class="math inline">\(k_g = 0.01\)</span> N m/rad, so the mechanical equation becomes <span class="math inline">\(J\dot{\omega} = -k_g\theta - b\omega + k_t i_a\)</span>.</p>
+<ol>
+<li><p>Write the new matrix <span class="math inline">\(A\)</span>. Show that its <span class="math inline">\((2,1)\)</span> entry is <span class="math inline">\(-k_g/J = -80\)</span>.</p></li>
+<li><p>Show that the system is observable from the tachometer alone (<span class="math inline">\(\det(\mathcal{O}) \approx -2.05\times10^{7}\)</span>), and also from the current sensor alone.</p></li>
+<li><p>The eigenvalues are now <span class="math inline">\(-2.43 \pm 8.62j\)</span> and <span class="math inline">\(-1709.5\)</span>. Explain why the eigenvalue at <span class="math inline">\(s = 0\)</span> has gone, and why the angle can now be worked out from the speed.</p></li>
+</ol></li>
+<li><p><strong>(Two masses, MATLAB)</strong> Two masses <span class="math inline">\(m_1 = m_2 = 1\)</span> kg slide on a frictionless surface between two walls. Each mass is joined to its wall by a spring of stiffness 1 N/m, and the masses are joined to each other by a spring of stiffness 2 N/m and a damper of <span class="math inline">\(0.5\)</span> N s/m. With states <span class="math inline">\(x = [x_1\;\;v_1\;\;x_2\;\;v_2]^\top\)</span> (positions and velocities), <span class="math display">\[A = \begin{bmatrix} 0 &amp; 1 &amp; 0 &amp; 0 \\ -3 &amp; -0.5 &amp; 2 &amp; 0.5 \\ 0 &amp; 0 &amp; 0 &amp; 1 \\ 2 &amp; 0.5 &amp; -3 &amp; -0.5 \end{bmatrix}.\]</span> The eigenvalues are <span class="math inline">\(\pm j\)</span> (the masses move together, so the damper is not stretched and this motion is not damped) and <span class="math inline">\(-0.5 \pm 2.18j\)</span> (the masses move in opposite directions). Use <code>ctrb</code>, <code>obsv</code> and <code>rank</code> for the <span class="math inline">\(4 \times 4\)</span> rank tests.</p>
+<p><em>Hint for the transfer functions:</em> add and subtract the two equations of motion. With a force <span class="math inline">\(u\)</span> on <span class="math inline">\(m_1\)</span> only, the sum <span class="math inline">\(x_1 + x_2\)</span> and the difference <span class="math inline">\(x_1 - x_2\)</span> obey <span class="math display">\[\ddot{x}_1 + \ddot{x}_2 = -(x_1 + x_2) + u, \qquad \ddot{x}_1 - \ddot{x}_2 = -(\dot{x}_1 - \dot{x}_2) - 5(x_1 - x_2) + u .\]</span> Each sensor below sees one or both of these second-order motions; for example <span class="math inline">\(x_1 = \tfrac{1}{2}(x_1 + x_2) + \tfrac{1}{2}(x_1 - x_2)\)</span>.</p>
+<ol>
+<li><p>A force acts on <span class="math inline">\(m_1\)</span> only, <span class="math inline">\(B = [0\;\;1\;\;0\;\;0]^\top\)</span>. Show that the system is controllable.</p></li>
+<li><p>A sensor measures the midpoint <span class="math inline">\((x_1 + x_2)/2\)</span>. Show that <span class="math inline">\(\mathrm{rank}(\mathcal{O}) = 2\)</span> and that <span class="math inline">\(G(s) = 0.5/(s^2+1)\)</span>. Which mode is lost? Is the pair detectable?</p></li>
+<li><p>Repeat for a sensor on <span class="math inline">\(x_1\)</span> alone.</p></li>
+<li><p>Repeat for a sensor that measures the stretch of the coupling spring, <span class="math inline">\(x_1 - x_2\)</span>. Show that <span class="math inline">\(G(s) = 1/(s^2 + s + 5)\)</span>. Is this pair detectable?</p></li>
+<li><p>Two equal forces act on the two masses, <span class="math inline">\(B = [0\;\;1\;\;0\;\;1]^\top\)</span>. Find the rank of <span class="math inline">\(\mathcal{C}\)</span>. Is the system stabilisable?</p></li>
+</ol></li>
+<li><p><strong>(Degree of controllability, MATLAB)</strong> Use the RC pair of Example <a class="xref" href="#ex:ch10_degree">11.20</a> with <span class="math inline">\(\tau_1 = 1\)</span> s and <span class="math inline">\(\tau_2 = 0.5\)</span>, <span class="math inline">\(0.8\)</span>, <span class="math inline">\(0.95\)</span> and <span class="math inline">\(0.99\)</span> s.</p>
+<ol>
+<li><p>Use <code>place</code> to find the gain that puts the closed-loop poles at <span class="math inline">\(-2\)</span> and <span class="math inline">\(-3\)</span>. Check that <span class="math inline">\(k_1 = 2\tau_2/(1-\tau_2)\)</span>.</p></li>
+<li><p>Plot the input <span class="math inline">\(u(t)\)</span> from <span class="math inline">\(x(0) = [1\;\;0]^\top\)</span> for each case, using <code>initial(ss(A-B*K, B, -K, 0), [1; 0])</code>.</p></li>
+<li><p>Use <code>gram</code> to compute <span class="math inline">\(W_c\)</span>, and then the minimum energy to reach <span class="math inline">\((1,0)\)</span> and <span class="math inline">\((1,1)\)</span>.</p></li>
+<li><p>The amplifier is limited to <span class="math inline">\(\pm 10\)</span> V. For which values of <span class="math inline">\(\tau_2\)</span> is this design practical? What could you change in the design if it is not?</p></li>
+</ol></li>
+<li><p><strong>(Feedback and observability)</strong> A plant has <span class="math display">\[G(s) = \frac{s+2}{(s+1)(s+3)}, \qquad A = \begin{bmatrix} 0 &amp; 1 \\ -3 &amp; -4 \end{bmatrix}, \quad B = \begin{bmatrix} 0 \\ 1 \end{bmatrix}, \quad C = \begin{bmatrix} 2 &amp; 1 \end{bmatrix}.\]</span></p>
+<ol>
+<li><p>Show that the open-loop system is observable.</p></li>
+<li><p>Find the state feedback gain <span class="math inline">\(K\)</span> that places the closed-loop poles at <span class="math inline">\(-2\)</span> and <span class="math inline">\(-5\)</span> with <span class="math inline">\(u = -Kx + r\)</span>. Show that <span class="math inline">\((A - BK, C)\)</span> is not observable.</p></li>
+<li><p>Find the closed-loop transfer function from <span class="math inline">\(r\)</span> to <span class="math inline">\(y\)</span>, and explain the result using the poles and the zero.</p></li>
+<li><p>Could output feedback <span class="math inline">\(u = -Fy + r\)</span> make this system unobservable? Explain using the argument of Section <a class="xref" href="#subsec:ch10_feedback_effects">11.7.7</a>.</p></li>
 </ol></li>
 </ol>

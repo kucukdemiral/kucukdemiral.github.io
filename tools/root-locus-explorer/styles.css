@@ -1,0 +1,320 @@
+:root {
+  --bg: #f4efe7;
+  --panel: rgba(255, 252, 247, 0.9);
+  --panel-solid: #fffcf7;
+  --ink: #1e2430;
+  --ink-light: #5a6270;
+  --ink-faint: #8c94a0;
+  --teal: #0f766e;
+  --blue: #2563eb;
+  --red: #dc2626;
+  --orange: #d97706;
+  --green: #16a34a;
+  --border: rgba(0, 0, 0, 0.09);
+  --radius: 6px;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body { height: 100%; overflow: hidden; }
+
+body {
+  font-family: 'Source Sans 3', system-ui, sans-serif;
+  font-size: 14px;
+  color: var(--ink);
+  background: var(--bg);
+}
+
+.page-shell {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 0.45rem 0.75rem;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.app-header .eyebrow {
+  font-size: 0.62rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--teal);
+}
+
+.app-header h1 {
+  font-family: 'Crimson Text', Georgia, serif;
+  font-size: clamp(1.1rem, 2.4vw, 1.45rem);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.tf-display {
+  font-family: 'Crimson Text', Georgia, serif;
+  font-size: 0.95rem;
+  font-style: italic;
+  color: var(--ink);
+  background: var(--panel-solid);
+  padding: 0.22rem 0.75rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 0.45rem 0.65rem;
+}
+
+.controls-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  flex: none;
+}
+
+.inputs-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.55rem 0.85rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+  min-width: 135px;
+  flex: 1 1 140px;
+}
+
+.field span {
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--ink-light);
+}
+
+.field input {
+  font-family: 'SF Mono', 'Consolas', monospace;
+  font-size: 0.82rem;
+  padding: 0.28rem 0.5rem;
+  border: 1px solid rgba(0, 0, 0, 0.16);
+  border-radius: 4px;
+  background: #fff;
+  color: var(--ink);
+}
+
+.field input:focus {
+  outline: 2px solid rgba(15, 118, 110, 0.28);
+  border-color: var(--teal);
+}
+
+.gain-control {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+  flex: 1.5 1 200px;
+}
+
+.gain-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.72rem;
+  color: var(--ink-light);
+}
+
+.gain-header input[type="number"] {
+  width: 78px;
+  font-family: 'SF Mono', 'Consolas', monospace;
+  font-size: 0.78rem;
+  padding: 0.12rem 0.35rem;
+  border: 1px solid rgba(0, 0, 0, 0.16);
+  border-radius: 4px;
+  background: #fff;
+  text-align: right;
+}
+
+.gain-control input[type="range"] {
+  width: 100%;
+  accent-color: var(--teal);
+  cursor: pointer;
+}
+
+.toggles {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  padding-bottom: 0.25rem;
+  flex-wrap: wrap;
+}
+
+.chk {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.74rem;
+  color: var(--ink-light);
+  cursor: pointer;
+  user-select: none;
+}
+
+.chk input { accent-color: var(--teal); }
+
+.presets-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.28rem;
+}
+
+.presets-label {
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--ink-faint);
+  margin-right: 0.2rem;
+}
+
+.preset-btn {
+  font-family: 'Source Sans 3', sans-serif;
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 0.18rem 0.55rem;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--panel-solid);
+  color: var(--ink-light);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.preset-btn:hover { border-color: var(--teal); color: var(--teal); }
+.preset-btn.active { background: var(--teal); border-color: var(--teal); color: #fff; }
+
+.msg-box {
+  font-size: 0.75rem;
+  color: var(--red);
+  min-height: 0;
+}
+.msg-box:empty { display: none; }
+
+.plots-row {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 0.45rem;
+  flex: 1;
+  min-height: 0;
+}
+
+.plot-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.panel-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.28rem;
+}
+
+.panel-header h2 {
+  font-family: 'Crimson Text', Georgia, serif;
+  font-size: 0.92rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.panel-header p {
+  font-size: 0.68rem;
+  color: var(--ink-light);
+}
+
+.hover-readout {
+  font-family: 'SF Mono', 'Consolas', monospace;
+  font-size: 0.68rem;
+  color: var(--teal);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.plot-container {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.plot-container canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+#rl-canvas { cursor: crosshair; }
+
+.metrics-panel { flex: none; }
+
+.metrics-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.metric {
+  flex: 1 1 90px;
+  text-align: center;
+  padding: 0.25rem 0.3rem;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(0, 0, 0, 0.04);
+  border-radius: 4px;
+}
+
+.metric-label {
+  display: block;
+  font-size: 0.58rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.35px;
+  color: var(--ink-faint);
+}
+
+.metric-value {
+  display: block;
+  font-family: 'Crimson Text', Georgia, serif;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.metric-value.stable { color: var(--green); }
+.metric-value.marginal { color: var(--orange); }
+.metric-value.unstable { color: var(--red); }
+
+@media (max-width: 820px) {
+  html, body { overflow: auto; }
+  .page-shell { height: auto; min-height: 100%; }
+  .plots-row { grid-template-columns: 1fr; }
+  .plot-container { height: 300px; }
+}

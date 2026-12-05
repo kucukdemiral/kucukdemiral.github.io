@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Root Locus Explorer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,400;0,600;0,700;1,400&family=Source+Sans+3:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<div class="page-shell">
+  <header class="app-header">
+    <div>
+      <p class="eyebrow">Interactive Control Tool &middot; Chapter 9</p>
+      <h1>Root Locus Explorer</h1>
+    </div>
+    <div class="header-right">
+      <span id="tf-display" class="tf-display">L(s) = 1 / (s^2 + 2s)</span>
+    </div>
+  </header>
+
+  <section class="panel controls-bar">
+    <div class="inputs-row">
+      <label class="field">
+        <span>Numerator N(s)</span>
+        <input id="num-input" type="text" value="1" autocomplete="off" spellcheck="false" aria-label="Numerator polynomial coefficients">
+      </label>
+      <label class="field">
+        <span>Denominator D(s)</span>
+        <input id="den-input" type="text" value="1 2 0" autocomplete="off" spellcheck="false" aria-label="Denominator polynomial coefficients">
+      </label>
+      <div class="gain-control">
+        <div class="gain-header">
+          <label for="k-slider">Gain <strong>K</strong></label>
+          <input id="k-number" type="number" min="0" step="0.1" value="2" aria-label="Gain K value">
+        </div>
+        <input id="k-slider" type="range" min="0" max="1000" value="420" aria-label="Gain K slider">
+      </div>
+      <div class="toggles">
+        <label class="chk"><input id="chk-asymptotes" type="checkbox" checked> Asymptotes</label>
+        <label class="chk"><input id="chk-zeta" type="checkbox" checked> &zeta; Grid</label>
+        <label class="chk"><input id="chk-breakaway" type="checkbox" checked> Breakaway</label>
+      </div>
+    </div>
+    <div class="presets-row">
+      <span class="presets-label">Chapter 9 presets:</span>
+      <button class="preset-btn active" type="button" data-num="1" data-den="1 2 0" data-k="2">DC Servo 1/[s(s+2)]</button>
+      <button class="preset-btn" type="button" data-num="1" data-den="1 5 4 0" data-k="6">3-Pole 1/[s(s+1)(s+4)]</button>
+      <button class="preset-btn" type="button" data-num="1 3" data-den="1 2 0" data-k="2">PD Servo (s+3)/[s(s+2)]</button>
+      <button class="preset-btn" type="button" data-num="1 2" data-den="1 7 6 0" data-k="10">Lead (s+2)/[s(s+1)(s+6)]</button>
+      <button class="preset-btn" type="button" data-num="1" data-den="1 2 5 0" data-k="2">Complex 1/[s(s&sup2;+2s+5)]</button>
+      <button class="preset-btn" type="button" data-num="-1 1" data-den="1 2 0" data-k="0.5">Non-Min Phase (1&minus;s)/[s(s+2)]</button>
+      <button class="preset-btn" type="button" data-num="1 1" data-den="1 4 0 0" data-k="4">Double Integrator</button>
+    </div>
+    <div id="msg-box" class="msg-box" aria-live="polite"></div>
+  </section>
+
+  <main class="plots-row">
+    <section class="panel plot-panel rl-panel">
+      <div class="panel-header">
+        <div>
+          <h2>Root Locus (s-Plane)</h2>
+          <p>Click anywhere near a branch to select K. &times; open-loop poles, &cir; zeros, &#9632; closed-loop poles at K.</p>
+        </div>
+        <span id="hover-readout" class="hover-readout"></span>
+      </div>
+      <div class="plot-container">
+        <canvas id="rl-canvas"></canvas>
+      </div>
+    </section>
+
+    <section class="panel plot-panel step-panel">
+      <div class="panel-header">
+        <div>
+          <h2>Closed-Loop Step Response</h2>
+          <p>Unity feedback T(s) = K&middot;N(s) / [D(s) + K&middot;N(s)]</p>
+        </div>
+        <span id="poles-readout" class="hover-readout"></span>
+      </div>
+      <div class="plot-container">
+        <canvas id="step-canvas"></canvas>
+      </div>
+    </section>
+  </main>
+
+  <section class="panel metrics-panel">
+    <div class="metrics-grid">
+      <div class="metric"><span class="metric-label">Gain K</span><span class="metric-value" id="m-k">2.00</span></div>
+      <div class="metric"><span class="metric-label">Stability</span><span class="metric-value" id="m-stable">Stable</span></div>
+      <div class="metric"><span class="metric-label">Dom. &zeta;</span><span class="metric-value" id="m-zeta">—</span></div>
+      <div class="metric"><span class="metric-label">Dom. &omega;<sub>n</sub></span><span class="metric-value" id="m-wn">—</span></div>
+      <div class="metric"><span class="metric-label">Overshoot</span><span class="metric-value" id="m-mp">—</span></div>
+      <div class="metric"><span class="metric-label">Settling (2%)</span><span class="metric-value" id="m-ts">—</span></div>
+      <div class="metric"><span class="metric-label">DC Gain T(0)</span><span class="metric-value" id="m-dc">—</span></div>
+      <div class="metric"><span class="metric-label">Centroid &sigma;<sub>a</sub></span><span class="metric-value" id="m-centroid">—</span></div>
+    </div>
+  </section>
+</div>
+</body>
+</html>

@@ -1,0 +1,755 @@
+<h1 id="chap:observers">Chapter 13: Observer Design and Observer-Based Control</h1>
+<p>State feedback requires measuring the full state vector <span class="math inline">\(x(t)\)</span>, but in practice this is rarely possible. A DC motor controller may measure shaft position but not armature current; a robot may measure joint angles but not velocities.</p>
+<p>The solution is an <em>observer</em> (state estimator): a dynamic system that runs in parallel with the plant and produces an estimate <span class="math inline">\(\hat{x}(t)\)</span> from the measured output <span class="math inline">\(y(t)\)</span> and known input <span class="math inline">\(u(t)\)</span>.</p>
+<div class="summarybox">
+<div class="box-badge box-badge-summary">Learning Objectives</div>
+<p>After completing this chapter, you should be able to:</p>
+<ul>
+<li><p>Explain why observers are needed and state the observability condition for their existence.</p></li>
+<li><p>Derive the Luenberger observer equation and its error dynamics.</p></li>
+<li><p>Compute the observer gain <span class="math inline">\(L\)</span> by pole placement using the duality with state feedback.</p></li>
+<li><p>Apply the separation principle to combine observer and state feedback independently.</p></li>
+<li><p>Design an observer-based controller with integral action for zero steady-state error.</p></li>
+<li><p>Implement and simulate the complete design in MATLAB and Simulink.</p></li>
+<li><p>(Optional) Design a reduced-order observer that estimates only the unmeasured states.</p></li>
+</ul>
+</div>
+<h2 id="sec:observer_problem">The Observer Problem</h2>
+<p>Consider a plant in state-space form: <span class="math display">\[\begin{equation*}
+
+    \dot{x}(t) = Ax(t) + Bu(t), \qquad y(t) = Cx(t).
+    
+ \tag{13.1}
+\end{equation*}\]</span></p>
+<p>We know the matrices <span class="math inline">\(A\)</span>, <span class="math inline">\(B\)</span>, <span class="math inline">\(C\)</span> (from our model) and we can measure <span class="math inline">\(u(t)\)</span> and <span class="math inline">\(y(t)\)</span>. We want to reconstruct <span class="math inline">\(x(t)\)</span>.</p>
+<h3 id="a-naive-approach-open-loop-simulation">A naive approach: open-loop simulation</h3>
+<p>The simplest idea is to build a copy of the plant and run it in parallel: <span class="math display">\[\begin{equation*}
+
+    \dot{\hat{x}}(t) = A\hat{x}(t) + Bu(t).
+    
+ \tag{13.2}
+\end{equation*}\]</span></p>
+<p>If we knew the exact initial condition <span class="math inline">\(\hat{x}(0) = x(0)\)</span> and the model were perfect, then <span class="math inline">\(\hat{x}(t) = x(t)\)</span> for all time.</p>
+<p>We never know the exact initial condition, and models are never perfect. Define the estimation error: <span class="math display">\[e(t) = x(t) - \hat{x}(t).\]</span> Subtracting <a class="xref" href="#eq:open_loop_estimator">(13.2)</a> from <a class="xref" href="#eq:plant_obs">(13.1)</a>: <span class="math display">\[\dot{e}(t) = Ae(t).\]</span></p>
+<p>The error follows the plant’s own dynamics. If the plant is stable, the error decays, but only as fast as the plant’s slowest pole. If the plant is unstable, the error grows without bound.</p>
+<div class="remark">
+<div class="env-label env-label-remark">Remark 13.1</div>
+<p>The open-loop estimator works only if the plant is stable and we are patient. In control engineering, we need the estimate to converge <em>fast</em>, much faster than the plant itself. This is what the Luenberger observer achieves.</p>
+</div>
+<h2 id="sec:luenberger">The Luenberger Observer</h2>
+<p>The observer is named after David G. Luenberger, whose early work helped establish the modern state-observer framework. In his 1964 paper, he showed how the full state vector of a linear system can be reconstructed from measured inputs and outputs; his 1971 survey then organised the main observer ideas in a form that became standard in control engineering <cite class="bib-cite" title="[48] David G. Luenberger. Observing the state of a linear system. \em IEEE Transactions on Military Electronics, 8(2):74–80, 1964. | [49] David G. Luenberger. An introduction to observers. \em IEEE Transactions on Automatic Control, 16(6):596–602, 1971.">[48, 49]</cite>.</p>
+<p>The idea is to use the measured output <span class="math inline">\(y(t)\)</span> to <em>correct</em> the estimate. At each instant, we compare the actual output <span class="math inline">\(y(t)\)</span> with the predicted output <span class="math inline">\(\hat{y}(t) = C\hat{x}(t)\)</span>. The difference <span class="math inline">\(y - \hat{y}\)</span> is a measure of the estimation error. We feed this correction back through a gain matrix <span class="math inline">\(L\)</span>:</p>
+<div class="definition" id="def:observer">
+<div class="env-label env-label-definition">Definition 13.1: Luenberger Observer</div>
+<p><span class="math display">\[\begin{equation*}
+
+        \dot{\hat{x}}(t) = A\hat{x}(t) + Bu(t) + L\bigl(y(t) - C\hat{x}(t)\bigr)
+        
+     \tag{13.3}
+\end{equation*}\]</span> where <span class="math inline">\(L \in \mathbb{R}^{n \times 1}\)</span> is the <em>observer gain vector</em>.</p>
+</div>
+<p>The observer equation has three terms:</p>
+<ul>
+<li><p><span class="math inline">\(A\hat{x} + Bu\)</span>: the model prediction (same as the open-loop estimator),</p></li>
+<li><p><span class="math inline">\(L(y - C\hat{x})\)</span>: the correction term, which pushes <span class="math inline">\(\hat{x}\)</span> towards <span class="math inline">\(x\)</span> whenever the output prediction is wrong.</p></li>
+</ul>
+<figure class="book-figure" id="fig:observer_block">
+<img src="figures/ch13_tikz_01.png" style="max-width:92%;" alt="Observer-based state feedback controller. The observer estimates $\hat{x}(t)$ from $u(t)$ and $y(t)$. The feedback gain $K$ uses $\hat{x}$ instead of $x$." loading="lazy" />
+<figcaption><strong>Figure 13.1:</strong> Observer-based state feedback controller. The observer estimates
+<span class="math inline">\(\hat{x}(t)\)</span> from <span
+class="math inline">\(u(t)\)</span> and <span
+class="math inline">\(y(t)\)</span>. The feedback gain <span
+class="math inline">\(K\)</span> uses <span
+class="math inline">\(\hat{x}\)</span> instead of <span
+class="math inline">\(x\)</span>.</figcaption>
+</figure>
+<h3 id="error-dynamics">Error dynamics</h3>
+<p>The estimation error <span class="math inline">\(e(t) = x(t) - \hat{x}(t)\)</span> satisfies: <span class="math display">\[\begin{align*}
+    \dot{e}(t) &amp;= \dot{x}(t) - \dot{\hat{x}}(t)  \\
+    &amp;= \bigl[Ax + Bu\bigr] - \bigl[A\hat{x} + Bu + L(Cx - C\hat{x})\bigr]  \\
+    &amp;= (A - LC)\,e(t).
+    \tag{13.4}
+\end{align*}\]</span></p>
+<p>The error dynamics are governed by the eigenvalues of <span class="math inline">\(A - LC\)</span>, which determine how fast the estimation error decays.</p>
+<div class="result" id="res:obs_convergence">
+<div class="env-label env-label-result">Result 13.1: Observer Error Convergence</div>
+<p>If the eigenvalues of <span class="math inline">\(A - LC\)</span> all have negative real parts, then <span class="math inline">\(e(t) \to 0\)</span> as <span class="math inline">\(t \to \infty\)</span>, regardless of the initial error <span class="math inline">\(e(0) = x(0) - \hat{x}(0)\)</span>.</p>
+</div>
+<h3 id="choosing-the-observer-gain-l">Choosing the observer gain <span class="math inline">\(L\)</span></h3>
+<p>Choose <span class="math inline">\(L\)</span> so that <span class="math inline">\(A - LC\)</span> has eigenvalues at desired locations, which is the same type of pole placement problem we solved for <span class="math inline">\(K\)</span> in Chapter <a class="xref" href="#ch12" onclick="loadChapter('ch12'); return false;">12</a>.</p>
+<p>Recall from Chapter <a class="xref" href="#ch11" onclick="loadChapter('ch11'); return false;">11</a> that a system is observable if and only if the observability matrix <span class="math display">\[\mathcal{O} = \begin{bmatrix} C \\ CA \\ CA^2 \\ \vdots \\ CA^{n-1} \end{bmatrix}\]</span> has full rank. The following result is the observer counterpart of the controllability condition for pole placement:</p>
+<div class="result" id="res:obs_pole_placement">
+<div class="env-label env-label-result">Result 13.2: Observer Pole Placement</div>
+<p>The eigenvalues of <span class="math inline">\(A - LC\)</span> can be placed at arbitrary locations if and only if the pair <span class="math inline">\((A, C)\)</span> is observable.</p>
+</div>
+<div class="remark">
+<div class="env-label env-label-remark">Remark 13.2</div>
+<p>Compare with state feedback: <span class="math inline">\(K\)</span> places eigenvalues of <span class="math inline">\(A - BK\)</span> (requires controllability of <span class="math inline">\((A,B)\)</span>), while <span class="math inline">\(L\)</span> places eigenvalues of <span class="math inline">\(A - LC\)</span> (requires observability of <span class="math inline">\((A,C)\)</span>). The duality between controllability and observability (Chapter <a class="xref" href="#ch11" onclick="loadChapter('ch11'); return false;">11</a>) is at work here.</p>
+</div>
+<h3 id="how-fast-should-the-observer-be">How fast should the observer be?</h3>
+<p>A practical rule of thumb:</p>
+<div class="alertbox">
+<div class="box-badge box-badge-alert">Observer pole placement guideline</div>
+<p>Place the observer poles <span class="math inline">\(3\)</span> to <span class="math inline">\(5\)</span> times faster (further left in the <span class="math inline">\(s\)</span>-plane) than the controller poles.</p>
+</div>
+<p>The observer must converge before the controller can act effectively. Too slow, and the controller acts on a poor estimate. Too fast, and the large gains in <span class="math inline">\(L\)</span> amplify sensor noise.</p>
+<h2 id="sec:computing_L">Computing the Observer Gain</h2>
+<h3 id="direct-comparison-method">Direct comparison method</h3>
+<ol>
+<li><p>Choose the desired observer poles <span class="math inline">\(\lambda_1, \lambda_2, \dots, \lambda_n\)</span>.</p></li>
+<li><p>Form the desired characteristic polynomial: <span class="math inline">\(\alpha_d(s) = (s - \lambda_1)(s - \lambda_2)\cdots(s - \lambda_n)\)</span>.</p></li>
+<li><p>Compute <span class="math inline">\(\det(sI - A + LC)\)</span> symbolically in terms of the unknown entries of <span class="math inline">\(L\)</span>.</p></li>
+<li><p>Match coefficients with <span class="math inline">\(\alpha_d(s)\)</span> and solve for <span class="math inline">\(L\)</span>.</p></li>
+</ol>
+<h3 id="using-duality">Using duality</h3>
+<p>By duality (Chapter <a class="xref" href="#ch11" onclick="loadChapter('ch11'); return false;">11</a>), <span class="math inline">\((A, C)\)</span> observable means <span class="math inline">\((A^\top, C^\top)\)</span> is controllable, so we can compute <span class="math inline">\(L\)</span> via: <span class="math display">\[L = \texttt{place}(A^\top, C^\top, p_{\text{obs}})^\top\]</span> where <span class="math inline">\(p_{\text{obs}}\)</span> is the vector of desired observer poles.</p>
+<h3 id="matlab-implementation">MATLAB implementation</h3>
+<p>Listing <a class="xref" href="#lst:observer_gain">13.1</a> shows how to compute the observer gain using duality.</p>
+
+<div class="code-listing-block" id="lst:observer_gain" data-listing-seq="1">
+<p class="listing-caption"><strong>Listing 13.1:</strong> Computing the observer gain in MATLAB</p>
+<div class="pyodide-runner">
+<pre><code>import numpy as np
+import control as ctrl
+
+A = np.array([[0, 1], [-2, -3]])
+B = np.array([[0], [1]])
+C = np.array([[1, 0]])
+
+# Controller poles (desired closed-loop)
+pc = [-3.5+3.57j, -3.5-3.57j]
+K = ctrl.place(A, B, pc)
+
+# Observer poles (3-5x faster)
+po = [-15, -16]
+L = ctrl.place(A.T, C.T, po).T
+
+# Verify eigenvalues
+print("Observer eigenvalues:", np.linalg.eigvals(A - L @ C))</code></pre>
+</div>
+<pre class="matlab"><code>% Plant matrices
+A = [0 1; -2 -3];
+B = [0; 1];
+C = [1 0];
+
+% Controller poles (desired closed-loop)
+pc = [-3.5+3.57j, -3.5-3.57j];
+K = place(A, B, pc);
+
+% Observer poles (3-5x faster)
+po = [-15, -16];
+L = place(A', C', po)';
+
+% Verify eigenvalues
+eig(A - L*C)</code></pre>
+</div>
+
+<h2 id="sec:obs_example">Worked Example: Observer Design for a Second-Order System</h2>
+<div class="examplebox">
+<div class="box-badge box-badge-example">Example 13.1: Luenberger observer for a mass-spring-damper</div>
+<p>Consider the mass-spring-damper system from Chapter <a class="xref" href="#ch12" onclick="loadChapter('ch12'); return false;">12</a>: <span class="math display">\[A = \begin{bmatrix} 0 &amp; 1 \\ -2 &amp; -3 \end{bmatrix}, \quad
+B = \begin{bmatrix} 0 \\ 1 \end{bmatrix}, \quad
+C = \begin{bmatrix} 1 &amp; 0 \end{bmatrix}.\]</span></p>
+<p>Only the position <span class="math inline">\(y = x_1\)</span> is measured. The velocity <span class="math inline">\(x_2\)</span> is not directly available.</p>
+<p><strong>Step 1: Check observability.</strong> <span class="math display">\[\mathcal{O} = \begin{bmatrix} C \\ CA \end{bmatrix} = \begin{bmatrix} 1 &amp; 0 \\ 0 &amp; 1 \end{bmatrix}, \qquad \text{rank}(\mathcal{O}) = 2 = n. \quad \checkmark\]</span></p>
+<p><strong>Step 2: Choose observer poles.</strong> Suppose the controller poles are at <span class="math inline">\(s = -3.5 \pm j3.57\)</span> (from Chapter <a class="xref" href="#ch12" onclick="loadChapter('ch12'); return false;">12</a>). We choose observer poles <span class="math inline">\(4\times\)</span> faster: <span class="math display">\[\lambda_{1,2} = -15, \; -16.\]</span></p>
+<p><strong>Step 3: Compute <span class="math inline">\(L\)</span>.</strong> The characteristic polynomial of <span class="math inline">\(A - LC\)</span> is: <span class="math display">\[\det(sI - A + LC) = s^2 + (3 + l_1)s + (2 + l_2 + 3l_1).\]</span> The desired polynomial is: <span class="math display">\[(s + 15)(s + 16) = s^2 + 31s + 240.\]</span> Matching coefficients: <span class="math display">\[3 + l_1 = 31 \implies l_1 = 28, \qquad 2 + l_2 + 3 \times 28 = 240 \implies l_2 = 154.\]</span> Therefore: <span class="math display">\[L = \begin{bmatrix} 28 \\ 154 \end{bmatrix}.\]</span></p>
+<p><strong>Step 4: Verify.</strong> <span class="math display">\[A - LC = \begin{bmatrix} 0 &amp; 1 \\ -2 &amp; -3 \end{bmatrix} - \begin{bmatrix} 28 \\ 154 \end{bmatrix}\begin{bmatrix} 1 &amp; 0 \end{bmatrix} = \begin{bmatrix} -28 &amp; 1 \\ -156 &amp; -3 \end{bmatrix}.\]</span> Eigenvalues: <span class="math inline">\(-15\)</span> and <span class="math inline">\(-16\)</span>. <span class="math inline">\(\checkmark\)</span></p>
+</div>
+<h2 id="sec:separation">The Separation Principle</h2>
+<p>Can we simply replace <span class="math inline">\(x\)</span> with <span class="math inline">\(\hat{x}\)</span> in the feedback law <span class="math inline">\(u = -Kx + r\)</span>?</p>
+<p><span class="math display">\[\begin{equation*}
+
+    u(t) = -K\hat{x}(t) + r(t)
+    
+ \tag{13.5}
+\end{equation*}\]</span></p>
+<p>Yes, and this is guaranteed by the <em>separation principle</em>:</p>
+<div class="theorem" id="thm:separation">
+<div class="env-label env-label-theorem">Theorem 13.1: The Separation Principle</div>
+<p>When the observer-based control law <a class="xref" href="#eq:output_feedback">(13.5)</a> is applied to the plant <a class="xref" href="#eq:plant_obs">(13.1)</a>, the closed-loop characteristic polynomial is: <span class="math display">\[\det(sI - A + BK) \cdot \det(sI - A + LC).\]</span> The closed-loop poles are the union of the controller poles and the observer poles. The two designs do not interact.</p>
+</div>
+<p><strong>Proof sketch.</strong> Define <span class="math inline">\(e = x - \hat{x}\)</span>. The closed-loop system in the coordinates <span class="math inline">\((x, e)\)</span> is: <span class="math display">\[\begin{bmatrix} \dot{x} \\ \dot{e} \end{bmatrix}
+=
+\underbrace{\begin{bmatrix} A - BK &amp; BK \\ 0 &amp; A - LC \end{bmatrix}}_{\text{block upper-triangular}}
+\begin{bmatrix} x \\ e \end{bmatrix}
++
+\begin{bmatrix} B \\ 0 \end{bmatrix} r.\]</span></p>
+<p>Because the matrix is block upper-triangular, its eigenvalues are those of <span class="math inline">\(A - BK\)</span> together with those of <span class="math inline">\(A - LC\)</span>. The controller poles and observer poles are completely decoupled.</p>
+<div class="remark">
+<div class="env-label env-label-remark">Remark 13.3</div>
+<p>The separation principle means we can design the controller and observer independently, and the combined system will have exactly the poles we intended.</p>
+</div>
+<div class="interpretation" id="int:sep_physical">
+<div class="env-label env-label-interpretation">Interpretation 13.1: What does the separation principle mean physically?</div>
+<p>The observer error <span class="math inline">\(e(t)\)</span> converges to zero with its own dynamics (<span class="math inline">\(A - LC\)</span>). Once <span class="math inline">\(\hat{x} \approx x\)</span>, the controller behaves as if it had full state measurement. The transient caused by the initial estimation error affects performance briefly, but the steady-state behaviour is identical to the full-state-feedback case.</p>
+</div>
+<h2 id="sec:obs_design_procedure">Observer-Based Controller: A Complete Design Procedure</h2>
+<p>The complete design procedure is:</p>
+<ol>
+<li><p><em>Model</em>: obtain the state-space model <span class="math inline">\((A, B, C)\)</span>.</p></li>
+<li><p><em>Check controllability</em>: verify <span class="math inline">\(\text{rank}(\mathcal{C}) = n\)</span>.</p></li>
+<li><p><em>Check observability</em>: verify <span class="math inline">\(\text{rank}(\mathcal{O}) = n\)</span>.</p></li>
+<li><p><em>Design state feedback</em>: choose desired controller poles <span class="math inline">\(p_c\)</span>, then compute the gain <span class="math display">\[K=\operatorname{place}(A,B,p_c).\]</span></p></li>
+<li><p><em>Design observer</em>: choose desired observer poles <span class="math inline">\(p_o\)</span> (<span class="math inline">\(3\)</span> to <span class="math inline">\(5\times\)</span> faster than <span class="math inline">\(p_c\)</span>) and compute <span class="math inline">\(L = \texttt{place}(A&#39;, C&#39;, p_o)&#39;\)</span>.</p></li>
+<li><p><em>Combine</em>: implement the control law <span class="math inline">\(u = -K\hat{x} + r\)</span> with the observer running in parallel.</p></li>
+<li><p><em>Simulate and verify</em>.</p></li>
+</ol>
+<div class="examplebox">
+<div class="box-badge box-badge-example">Example 13.2: Complete observer-based controller for the mass-spring-damper</div>
+<p>Consider the mass-spring-damper from Chapter <a class="xref" href="#ch12" onclick="loadChapter('ch12'); return false;">12</a> with the transfer function <span class="math inline">\(G(s) = \dfrac{1}{s^2 + 3s + 2}\)</span>.</p>
+<p>State-space form (controllable canonical form): <span class="math display">\[A = \begin{bmatrix} 0 &amp; 1 \\ -2 &amp; -3 \end{bmatrix}, \quad
+B = \begin{bmatrix} 0 \\ 1 \end{bmatrix}, \quad
+C = \begin{bmatrix} 1 &amp; 0 \end{bmatrix}.\]</span></p>
+<p><strong>Specifications</strong>: settling time <span class="math inline">\(t_s \leq 2\)</span> s, overshoot <span class="math inline">\(\leq 10\%\)</span>.</p>
+<p>From Chapter <a class="xref" href="#ch06" onclick="loadChapter('ch06'); return false;">6</a>, these translate to <span class="math inline">\(\zeta \geq 0.59\)</span> and <span class="math inline">\(\sigma \geq 2\)</span>. We choose controller poles at <span class="math inline">\(s = -3 \pm j3\)</span> (giving <span class="math inline">\(\zeta = 0.71\)</span>, <span class="math inline">\(\sigma = 3\)</span>).</p>
+<div class="solution-sep">Solution</div>
+<p><strong>Controller gain:</strong> <span class="math display">\[K = \texttt{place}(A, B, [-3+3j,\; -3-3j]) = \begin{bmatrix} 16 &amp; 3 \end{bmatrix}.\]</span></p>
+<p><strong>Observer gain</strong> (poles <span class="math inline">\(4\times\)</span> faster, at <span class="math inline">\(-12\)</span> and <span class="math inline">\(-13\)</span>): <span class="math display">\[L = \texttt{place}(A&#39;, C&#39;, [-12, -13])&#39; = \begin{bmatrix} 22 \\ 88 \end{bmatrix}.\]</span></p>
+<p><strong>MATLAB simulation:</strong> Listing <a class="xref" href="#lst:ch12_obs_sf_sim">13.2</a> builds the composite closed-loop system and plots the step response.</p>
+
+<div class="code-listing-block" id="lst:ch12_obs_sf_sim" data-listing-seq="2">
+<p class="listing-caption"><strong>Listing 13.2:</strong> Observer-based state feedback: closed-loop simulation</p>
+<div class="pyodide-runner">
+<pre><code>import numpy as np
+import matplotlib.pyplot as plt
+import control as ctrl
+
+A = np.array([[0, 1], [-2, -3]]);  B = np.array([[0], [1]]);  C = np.array([[1, 0]]);  D = 0
+
+K  = ctrl.place(A, B, [-3+3j, -3-3j])
+L  = ctrl.place(A.T, C.T, [-12, -13]).T
+
+# Closed-loop system with observer
+Acl = np.block([[A - B @ K, B @ K], [np.zeros((2, 2)), A - L @ C]])
+Bcl = np.vstack([B, np.zeros((2, 1))])
+Ccl = np.hstack([C, np.zeros((1, 2))])
+
+sys_cl = ctrl.ss(Acl, Bcl, Ccl, 0)
+_resp = ctrl.step_response(sys_cl)
+
+t, y = _resp.time, _resp.outputs
+plt.plot(t, y)
+plt.title('Observer-based state feedback')
+plt.grid(True)</code></pre>
+</div>
+<pre class="matlab"><code>A = [0 1; -2 -3];  B = [0; 1];  C = [1 0];  D = 0;
+
+K  = place(A, B, [-3+3j, -3-3j]);
+L  = place(A', C', [-12, -13])';
+
+% Closed-loop system with observer
+Acl = [A-B*K, B*K; zeros(2), A-L*C];
+Bcl = [B; zeros(2,1)];
+Ccl = [C, zeros(1,2)];
+
+sys_cl = ss(Acl, Bcl, Ccl, 0);
+step(sys_cl);
+title('Observer-based state feedback');</code></pre>
+</div>
+
+</div>
+<h2 id="sec:obs_integral">Observer-Based Controller with Integral Action</h2>
+<p>Without an integrator in the loop, the observer-based controller does not guarantee zero steady-state error for step references. The solution combines three ingredients:</p>
+<ol>
+<li><p><em>Observer</em>: estimates the state <span class="math inline">\(\hat{x}\)</span> from <span class="math inline">\(y\)</span> and <span class="math inline">\(u\)</span>.</p></li>
+<li><p><em>State feedback</em>: stabilises the system and shapes the transient response.</p></li>
+<li><p><em>Integral action</em>: eliminates steady-state error.</p></li>
+</ol>
+<h3 id="the-augmented-observer-based-controller">The augmented observer-based controller</h3>
+<p>Recall from Chapter <a class="xref" href="#ch12" onclick="loadChapter('ch12'); return false;">12</a> that integral action introduces an additional state: <span class="math display">\[\dot{x}_I(t) = r(t) - y(t) = r(t) - Cx(t).\]</span></p>
+<p>The control law is: <span class="math display">\[\begin{equation*}
+
+    u(t) = -K\hat{x}(t) + K_I\, x_I(t)
+    
+ \tag{13.7.1}
+\end{equation*}\]</span> where <span class="math inline">\(\hat{x}\)</span> comes from the observer and <span class="math inline">\(x_I\)</span> is computed directly from the measured output (no estimation is needed, because <span class="math inline">\(y\)</span> is measured).</p>
+<figure class="book-figure" id="fig:obs_integral_block">
+<img src="figures/ch13_tikz_02.png" style="max-width:92%;" alt="Observer-based state feedback with integral action. The integrator accumulates the tracking error $r - y$, the observer estimates $\hat{x}$, and both signals are combined to form the control input $u$." loading="lazy" />
+<figcaption><strong>Figure 13.2:</strong> Observer-based state feedback with integral action. The integrator
+accumulates the tracking error <span class="math inline">\(r -
+y\)</span>, the observer estimates <span
+class="math inline">\(\hat{x}\)</span>, and both signals are combined to
+form the control input <span class="math inline">\(u\)</span>.</figcaption>
+</figure>
+<h3 id="design-procedure">Design procedure</h3>
+<ol>
+<li><p><em>Design the augmented state feedback</em> (as in Chapter <a class="xref" href="#ch12" onclick="loadChapter('ch12'); return false;">12</a>):</p>
+<ul>
+<li><p>Form the augmented system with states <span class="math inline">\(\bar{x} = [x^\top \;\; x_I]^\top\)</span>.</p></li>
+<li><p>Choose <span class="math inline">\(n+1\)</span> desired controller poles.</p></li>
+<li><p>Compute <span class="math inline">\(\bar{K} = [K \;\; {-K_I}]\)</span> using <code>place()</code> on the augmented system.</p></li>
+</ul></li>
+<li><p><em>Design the observer</em> (on the original, non-augmented system):</p>
+<ul>
+<li><p>Choose <span class="math inline">\(n\)</span> observer poles (<span class="math inline">\(3\)</span> to <span class="math inline">\(5\times\)</span> faster).</p></li>
+<li><p>Compute <span class="math inline">\(L = \texttt{place}(A&#39;, C&#39;, p_o)&#39;\)</span>.</p></li>
+</ul></li>
+<li><p><em>Implement</em>: the observer estimates <span class="math inline">\(\hat{x}\)</span>; the integrator uses the measured <span class="math inline">\(y\)</span> directly; the control law is <span class="math inline">\(u = -K\hat{x} + K_I x_I\)</span>.</p></li>
+</ol>
+<div class="remark">
+<div class="env-label env-label-remark">Remark 13.4</div>
+<p>The integral state <span class="math inline">\(x_I\)</span> does not need to be estimated: it is computed from the measured output <span class="math inline">\(y(t)\)</span>. Therefore, the observer is designed for the original <span class="math inline">\(n\)</span>-state system, not the augmented <span class="math inline">\((n+1)\)</span>-state system.</p>
+</div>
+<div class="examplebox">
+<div class="box-badge box-badge-example">Example 13.3: Observer-based controller with integral action</div>
+<p>Continuing the mass-spring-damper example with <span class="math inline">\(A = \left[\begin{smallmatrix} 0 &amp; 1 \\ -2 &amp; -3 \end{smallmatrix}\right]\)</span>, <span class="math inline">\(B = \left[\begin{smallmatrix} 0 \\ 1 \end{smallmatrix}\right]\)</span>, <span class="math inline">\(C = \left[\begin{smallmatrix} 1 &amp; 0 \end{smallmatrix}\right]\)</span>.</p>
+<p><strong>Augmented system</strong> (from Chapter <a class="xref" href="#ch12" onclick="loadChapter('ch12'); return false;">12</a>): <span class="math display">\[\bar{A} = \begin{bmatrix} 0 &amp; 1 &amp; 0 \\ -2 &amp; -3 &amp; 0 \\ -1 &amp; 0 &amp; 0 \end{bmatrix}, \quad
+\bar{B} = \begin{bmatrix} 0 \\ 1 \\ 0 \end{bmatrix}.\]</span></p>
+<p><strong>Controller poles</strong>: <span class="math inline">\(-3 \pm j3\)</span> and <span class="math inline">\(-5\)</span> (the extra pole for the integrator state). <span class="math display">\[\bar{K} = \texttt{place}(\bar{A}, \bar{B}, [-3+3j,\; -3-3j,\; -5]) = \begin{bmatrix} K_1 &amp; K_2 &amp; -K_I \end{bmatrix}.\]</span> Numerically, this gives <span class="math inline">\(\bar{K} = \begin{bmatrix} 46 &amp; 8 &amp; -90 \end{bmatrix}\)</span>, so <span class="math inline">\(K = \begin{bmatrix} 46 &amp; 8 \end{bmatrix}\)</span> and <span class="math inline">\(K_I = 90\)</span>.</p>
+<p><strong>Observer poles</strong>: <span class="math inline">\(-12\)</span> and <span class="math inline">\(-13\)</span> (same as before, because the observer estimates only the two plant states). <span class="math display">\[L = \texttt{place}(A&#39;, C&#39;, [-12,\; -13])&#39; = \begin{bmatrix} 22 \\ 88 \end{bmatrix}.\]</span></p>
+<p><strong>MATLAB code:</strong> Listing <a class="xref" href="#lst:ch12_integral_gains">13.3</a> computes the state feedback, integral, and observer gains.</p>
+
+<div class="code-listing-block" id="lst:ch12_integral_gains" data-listing-seq="3">
+<p class="listing-caption"><strong>Listing 13.3:</strong> Computing gains for observer-based control with integral action</p>
+<div class="pyodide-runner">
+<pre><code>import numpy as np
+import control as ctrl
+
+A = np.array([[0, 1], [-2, -3]]);  B = np.array([[0], [1]]);  C = np.array([[1, 0]])
+n = A.shape[0]
+
+# Augmented system for integral action
+Abar = np.block([[A, np.zeros((n, 1))], [-C, np.zeros((1, 1))]])
+Bbar = np.vstack([B, np.array([[0]])])
+
+# Controller poles (n+1 = 3 poles)
+pc = [-3+3j, -3-3j, -5]
+Kbar = ctrl.place(Abar, Bbar, pc)
+K  = Kbar[0, 0:n]        # state feedback gains
+KI = -Kbar[0, n]          # integral gain
+
+# Observer poles (n = 2 poles)
+po = [-12, -13]
+L = ctrl.place(A.T, C.T, po).T
+
+print("K  = [%.2f  %.2f]" % (K[0], K[1]))
+print("KI = %.2f" % KI)
+print("L  = [%.2f; %.2f]" % (L[0, 0], L[1, 0]))</code></pre>
+</div>
+<pre class="matlab"><code>A = [0 1; -2 -3];  B = [0; 1];  C = [1 0];
+n = size(A,1);
+
+% Augmented system for integral action
+Abar = [A, zeros(n,1); -C, 0];
+Bbar = [B; 0];
+
+% Controller poles (n+1 = 3 poles)
+pc = [-3+3j, -3-3j, -5];
+Kbar = place(Abar, Bbar, pc);
+K  = Kbar(1:n);        % state feedback gains
+KI = -Kbar(n+1);       % integral gain
+
+% Observer poles (n = 2 poles)
+po = [-12, -13];
+L = place(A', C', po)';
+
+fprintf('K  = [%.2f  %.2f]\n', K);
+fprintf('KI = %.2f\n', KI);
+fprintf('L  = [%.2f; %.2f]\n', L);</code></pre>
+</div>
+
+</div>
+<div class="examplebox">
+<div class="box-badge box-badge-example">Example 13.4: MATLAB: Simulating the complete observer-based controller</div>
+<p>We now simulate the full closed-loop system with observer, state feedback, and integral action for the mass-spring-damper. The closed-loop state vector is <span class="math inline">\(\begin{bmatrix} x^\top &amp; \hat{x}^\top &amp; x_I \end{bmatrix}^\top\)</span> (5 states in total). Listing <a class="xref" href="#lst:ch12_composite_sim">13.4</a> builds the composite system matrices and uses <code>step()</code> to verify the response.</p>
+
+<div class="code-listing-block" id="lst:ch12_composite_sim" data-listing-seq="4">
+<p class="listing-caption"><strong>Listing 13.4:</strong> Full simulation of observer-based control with integral action</p>
+<div class="pyodide-runner">
+<pre><code>import numpy as np
+import matplotlib.pyplot as plt
+import control as ctrl
+
+A = np.array([[0, 1], [-2, -3]]);  B = np.array([[0], [1]]);  C = np.array([[1, 0]]);  D = 0
+n = A.shape[0]
+
+# Augmented system for integral action
+Abar = np.block([[A, np.zeros((n, 1))], [-C, np.zeros((1, 1))]])
+Bbar = np.vstack([B, np.array([[0]])])
+
+# State feedback + integral gain (3 controller poles)
+pc = [-3+3j, -3-3j, -5]
+Kbar = ctrl.place(Abar, Bbar, pc)
+K  = Kbar[0:1, 0:n]          # K = [46  8]
+KI = -Kbar[0, n]              # KI = 90
+
+# Observer gain (2 observer poles, 4x faster)
+po = [-12, -13]
+L  = ctrl.place(A.T, C.T, po).T   # L = [22; 88]
+
+# Closed-loop in coordinates [x; xhat; xI]
+#   dx    = A*x  + B*u,         u = -K*xhat + KI*xI
+#   dxhat = (A-LC)*xhat + B*u + L*C*x
+#   dxI   = r - C*x
+Acl = np.block([
+    [A,           -B @ K,             B * KI],       # dx/dt
+    [L @ C,       A - L @ C - B @ K,  B * KI],       # dxhat/dt
+    [-C,          np.zeros((1, n)),   np.zeros((1, 1))]  # dxI/dt
+])
+Bcl = np.vstack([np.zeros((n, 1)), np.zeros((n, 1)), np.array([[1]])])   # input = r
+Ccl = np.hstack([C, np.zeros((1, n)), np.zeros((1, 1))])                 # output = y = C*x
+Dcl = 0
+
+sys_cl = ctrl.ss(Acl, Bcl, Ccl, Dcl)
+print('Closed-loop poles:'); print(np.linalg.eigvals(Acl))
+
+# Step response
+T = np.linspace(0, 5, 500)
+_resp = ctrl.forced_response(sys_cl, T=T, U=np.ones_like(T), return_x=True)
+t, y, xall = _resp.time, _resp.outputs, _resp.states
+plt.subplot(2, 1, 1)
+plt.plot(t, y.flatten(), 'b', linewidth=1.5)
+plt.axhline(1, color='k', linestyle='--')
+plt.ylabel('Output y(t)')
+plt.title('Observer-based control with integral action')
+plt.grid(True)
+
+# True vs estimated states
+plt.subplot(2, 1, 2)
+plt.plot(t, xall[0, :], 'b', t, xall[2, :], 'r--', linewidth=1.5)
+plt.plot(t, xall[1, :], 'b:', t, xall[3, :], 'r:', linewidth=1.5)
+plt.legend(['x_1 (true)', 'xhat_1', 'x_2 (true)', 'xhat_2'])
+plt.ylabel('States'); plt.xlabel('Time (s)')
+plt.title('True vs estimated states')
+plt.grid(True)</code></pre>
+</div>
+<pre class="matlab"><code>%% Full simulation: observer + state feedback + integral action
+A = [0 1; -2 -3];  B = [0; 1];  C = [1 0];  D = 0;
+n = size(A,1);
+
+% Augmented system for integral action
+Abar = [A, zeros(n,1); -C, 0];
+Bbar = [B; 0];
+
+% State feedback + integral gain (3 controller poles)
+pc = [-3+3j, -3-3j, -5];
+Kbar = place(Abar, Bbar, pc);
+K  = Kbar(1:n);          % K = [46  8]
+KI = -Kbar(n+1);         % KI = 90
+
+% Observer gain (2 observer poles, 4x faster)
+po = [-12, -13];
+L  = place(A', C', po)';  % L = [22; 88]
+
+% Closed-loop in coordinates [x; xhat; xI]
+%   dx    = A*x  + B*u,         u = -K*xhat + KI*xI
+%   dxhat = (A-LC)*xhat + B*u + L*C*x
+%   dxI   = r - C*x
+Acl = [A,       -B*K,     B*KI;       % dx/dt
+       L*C,  A-L*C-B*K,   B*KI;       % dxhat/dt
+      -C,    zeros(1,n),     0];       % dxI/dt
+Bcl = [zeros(n,1); zeros(n,1); 1];    % input = r
+Ccl = [C, zeros(1,n), 0];             % output = y = C*x
+Dcl = 0;
+
+sys_cl = ss(Acl, Bcl, Ccl, Dcl);
+disp('Closed-loop poles:'); disp(eig(Acl));
+
+% Step response
+figure;
+[y,t,xall] = step(sys_cl, 5);
+subplot(2,1,1);
+plot(t, y, 'b', 'LineWidth', 1.5); hold on;
+yline(1, 'k--'); ylabel('Output y(t)');
+title('Observer-based control with integral action');
+
+% True vs estimated states
+subplot(2,1,2);
+plot(t, xall(:,1), 'b', t, xall(:,3), 'r--', 'LineWidth', 1.5);
+hold on;
+plot(t, xall(:,2), 'b:', t, xall(:,4), 'r:', 'LineWidth', 1.5);
+legend('x_1 (true)','xhat_1','x_2 (true)','xhat_2');
+ylabel('States'); xlabel('Time (s)');
+title('True vs estimated states');</code></pre>
+</div>
+
+<p>Running this code produces a step response that settles with zero steady-state error (thanks to integral action). In the lower plot the estimates lie on top of the true states. This is expected: <code>step()</code> starts every state at zero, so the estimation error <span class="math inline">\(e = x - \hat{x}\)</span> is zero at <span class="math inline">\(t = 0\)</span>, and the reference does not enter the error equation <span class="math inline">\(\dot{e} = (A - LC)e\)</span>, so <span class="math inline">\(e\)</span> stays at zero. To see the observer converge, the simulation must start it from an estimate that differs from the true state, as in the Simulink simulation of Section <a class="xref" href="#sec:simulink_obs">13.8</a> (Figures <a class="xref" href="#fig:simulink_obs_response">13.4</a> and <a class="xref" href="#fig:simulink_obs_states">13.5</a>). You should see that the five closed-loop poles are exactly <span class="math inline">\(\{-3 \pm j3,\; -5,\; -12,\; -13\}\)</span>, which confirms the separation principle.</p>
+</div>
+<h2 id="sec:simulink_obs">Simulink Implementation</h2>
+<p>Figure <a class="xref" href="#fig:simulink_obs_block">13.3</a> shows the Simulink model of the control loop for this design. The key components are:</p>
+<ol>
+<li><p><em>Plant</em>: a State-Space block with matrices <span class="math inline">\(A\)</span>, <span class="math inline">\(B\)</span>, <span class="math inline">\(C\)</span>, <span class="math inline">\(D\)</span>, driven by the control signal <span class="math inline">\(u\)</span>.</p></li>
+<li><p><em>Observer</em>: a State-Space block with matrices <span class="math inline">\(A_{\text{obs}}\)</span>, <span class="math inline">\(B_{\text{obs}}\)</span>, <span class="math inline">\(C_{\text{obs}}\)</span>, <span class="math inline">\(D_{\text{obs}}\)</span> derived below, fed by a Mux that stacks <span class="math inline">\(u\)</span> and <span class="math inline">\(y\)</span> into the single input vector the block expects. Its output is the state estimate <span class="math inline">\(\hat{x}\)</span>.</p></li>
+<li><p><em>Gain <span class="math inline">\(-K\)</span></em>: multiplies <span class="math inline">\(\hat{x}\)</span> by <span class="math inline">\(-K\)</span>.</p></li>
+<li><p><em>Integrator and gain <span class="math inline">\(K_I\)</span></em>: integrate <span class="math inline">\(r - y\)</span> to form <span class="math inline">\(x_I\)</span>, then multiply by <span class="math inline">\(K_I\)</span>.</p></li>
+<li><p>Two summing junctions: the first forms <span class="math inline">\(r - y\)</span> to drive the integrator; the second adds the integral term <span class="math inline">\(K_I x_I\)</span> to <span class="math inline">\(-K\hat{x}\)</span> to form the control signal <span class="math inline">\(u\)</span> that drives the plant.</p></li>
+</ol>
+<p>To plot the true state <span class="math inline">\(x(t)\)</span> next to its estimate <span class="math inline">\(\hat{x}(t)\)</span> in Figures <a class="xref" href="#fig:simulink_obs_response">13.4</a> and <a class="xref" href="#fig:simulink_obs_states">13.5</a>, the simulated model also contains a second copy of the plant with <span class="math inline">\(C = I\)</span> and <span class="math inline">\(D = 0\)</span>, driven by the same <span class="math inline">\(u\)</span>, and a few <code>To Workspace</code> blocks that record <span class="math inline">\(u\)</span>, <span class="math inline">\(y\)</span>, <span class="math inline">\(\hat{x}\)</span> and the time. These blocks only record signals and take no part in the feedback loop, so they are not drawn in Figure <a class="xref" href="#fig:simulink_obs_block">13.3</a>.</p>
+<figure class="book-figure" id="fig:simulink_obs_block">
+<img src="figures/simulink_obs_integral_diagram.png" alt="Simulink block diagram of the observer-based controller with integral action. The reference r enters the first summing junction against the fed-back output $y$; the error $e$ is integrated to give $x_I$, scaled by KI and combined at the second summing junction with $-K\hat{x}$ to form the control signal $u$ that drives the Plant. A Mux stacks $u$ and $y$ for the Observer block, whose output $\hat{x}$ passes through gain -K back to the second summing junction. The icon -K*u on the gain block is Simulink's notation for the matrix product of $-K$ with the block's input, here $\hat{x}$." loading="lazy" />
+<figcaption><strong>Figure 13.3:</strong> Simulink block diagram of the observer-based controller with integral
+action. The reference <code>r</code> enters the first summing junction
+against the fed-back output <span class="math inline">\(y\)</span>; the
+error <span class="math inline">\(e\)</span> is integrated to give <span
+class="math inline">\(x_I\)</span>, scaled by <code>KI</code> and
+combined at the second summing junction with <span
+class="math inline">\(-K\hat{x}\)</span> to form the control signal
+<span class="math inline">\(u\)</span> that drives the
+<code>Plant</code>. A <code>Mux</code> stacks <span
+class="math inline">\(u\)</span> and <span
+class="math inline">\(y\)</span> for the <code>Observer</code> block,
+whose output <span class="math inline">\(\hat{x}\)</span> passes through
+gain <code>-K</code> back to the second summing junction. The icon
+<code>-K*u</code> on the gain block is Simulink’s notation for the
+matrix product of <span class="math inline">\(-K\)</span> with the
+block’s input, here <span class="math inline">\(\hat{x}\)</span>.</figcaption>
+</figure>
+<p>A Simulink State-Space block accepts a single input vector and computes <span class="math inline">\(\dot{\hat x} = A_{\text{obs}}\hat x + B_{\text{obs}}\,(\text{input})\)</span>, so the observer equation <a class="xref" href="#eq:luenberger">(13.3)</a> must first be rearranged into that form. Expanding the correction term groups every term that multiplies <span class="math inline">\(\hat x\)</span> on the right: <span class="math display">\[\dot{\hat{x}} = A\hat{x} + Bu + L(y - C\hat{x}) = (A - LC)\hat{x} + Bu + Ly.\]</span> Stacking <span class="math inline">\(u\)</span> and <span class="math inline">\(y\)</span> into one input vector combines the two remaining terms, <span class="math inline">\(Bu\)</span> and <span class="math inline">\(Ly\)</span>, into a single matrix multiplying that stacked input: <span class="math display">\[\dot{\hat{x}} = (A - LC)\,\hat{x} + \begin{bmatrix} B &amp; L \end{bmatrix}\begin{bmatrix} u \\ y \end{bmatrix}.\]</span> Matching this to the block’s standard form <span class="math inline">\(\dot{\hat x} = A_{\text{obs}}\hat x + B_{\text{obs}}\begin{bmatrix} u \\ y \end{bmatrix}\)</span>, <span class="math inline">\(\;y_{\text{obs}} = C_{\text{obs}}\hat x + D_{\text{obs}}\begin{bmatrix} u \\ y \end{bmatrix}\)</span> gives the observer state-space block: <span class="math display">\[A_{\text{obs}} = A - LC, \quad B_{\text{obs}} = \begin{bmatrix} B &amp; L \end{bmatrix}, \quad C_{\text{obs}} = I_n, \quad D_{\text{obs}} = 0.\]</span> The block’s input is the stacked vector <span class="math inline">\(\begin{bmatrix} u \\ y \end{bmatrix}\)</span>; its output is the state estimate <span class="math inline">\(\hat{x}\)</span> itself, so <span class="math inline">\(C_{\text{obs}} = I_n\)</span> passes every estimated state through unchanged, and <span class="math inline">\(D_{\text{obs}} = 0\)</span> because <span class="math inline">\(\hat{x}\)</span> is a state, not an algebraic function of the current input. Listing <a class="xref" href="#lst:observer_simulink">13.5</a> sets up these matrices in MATLAB.</p>
+
+<div class="code-listing-block" id="lst:observer_simulink" data-listing-seq="5">
+<p class="listing-caption"><strong>Listing 13.5:</strong> Setting up the observer block in MATLAB for Simulink</p>
+<div class="pyodide-runner">
+<pre><code>import numpy as np
+
+A = np.array([[0, 1], [-2, -3]])
+B = np.array([[0], [1]])
+C = np.array([[1, 0]])
+L = np.array([[22], [88]])
+n = A.shape[0]
+
+A_obs = A - L @ C
+B_obs = np.hstack([B, L])       # inputs: [u; y]
+C_obs = np.eye(n)               # output: full estimated state
+D_obs = np.zeros((n, 2))
+
+# These matrices define the observer state-space block
+print("A_obs ="); print(A_obs)
+print("B_obs ="); print(B_obs)
+print("C_obs ="); print(C_obs)
+print("D_obs ="); print(D_obs)</code></pre>
+</div>
+<pre class="matlab"><code>% Observer as a state-space system
+A_obs = A - L*C;
+B_obs = [B, L];       % inputs: [u; y]
+C_obs = eye(n);        % output: full estimated state
+D_obs = zeros(n, 2);
+
+% Use these in a Simulink State-Space block</code></pre>
+</div>
+
+<p>For the mass-spring-damper design from the previous section, the Simulink model uses <span class="math display">\[K = \begin{bmatrix} 46 &amp; 8 \end{bmatrix}, \qquad K_I = 90, \qquad
+    L = \begin{bmatrix} 22 \\ 88 \end{bmatrix}.\]</span> With a unit-step reference and a nonzero initial observer error, this Simulink model produces the responses in Figures <a class="xref" href="#fig:simulink_obs_response">13.4</a> and <a class="xref" href="#fig:simulink_obs_states">13.5</a>.</p>
+<figure class="book-figure" id="fig:simulink_obs_response">
+<img src="figures/observer_simulink_response.png" style="max-width:90%;" alt="Closed-loop response for the observer-based controller with integral action. The top plot shows output tracking, the middle plot shows the control signal, and the bottom plot shows the decay of the estimation-error norm." loading="lazy" />
+<figcaption><strong>Figure 13.4:</strong> Closed-loop response for the observer-based controller with integral
+action. The top plot shows output tracking, the middle plot shows the
+control signal, and the bottom plot shows the decay of the
+estimation-error norm.</figcaption>
+</figure>
+<figure class="book-figure" id="fig:simulink_obs_states">
+<img src="figures/observer_simulink_states.png" style="max-width:90%;" alt="True and estimated states for the same simulation. The observer states converge rapidly to the plant states despite the large initial estimation error." loading="lazy" />
+<figcaption><strong>Figure 13.5:</strong> True and estimated states for the same simulation. The observer
+states converge rapidly to the plant states despite the large initial
+estimation error.</figcaption>
+</figure>
+<h2 id="sec:obs_robustness">Robustness: What Happens When the Model is Not Perfect?</h2>
+<p>What happens when the observer matrices differ from the true plant?</p>
+<ul>
+<li><p>The estimation error <span class="math inline">\(e(t)\)</span> no longer converges to exactly zero; a small residual error remains.</p></li>
+<li><p>If integral action is included, the steady-state tracking error is still zero for step references, because the integrator compensates for the model mismatch.</p></li>
+<li><p>The transient performance degrades, but the system remains stable provided the model errors are not too large.</p></li>
+</ul>
+<div class="remark">
+<div class="env-label env-label-remark">Remark 13.5</div>
+<p>This is another reason why integral action is essential in practice. Without it, any model error leads to a permanent steady-state offset. With it, the integrator absorbs the mismatch.</p>
+</div>
+<h2 id="sec:reduced_observer">Reduced-Order Observers (Optional)</h2>
+<div class="notebox">
+<div class="box-badge box-badge-note">An Optional Section</div>
+<p>This section can be skipped. Nothing later in the book depends on it. Problem 9 at the end of the chapter practises it.</p>
+</div>
+<p>The Luenberger observer of Section <a class="xref" href="#sec:luenberger">13.2</a> estimates all <span class="math inline">\(n\)</span> states, including those that are measured directly. In the mass-spring-damper of Section <a class="xref" href="#sec:obs_design_procedure">13.6</a> the sensor gives the position <span class="math inline">\(x_1 = y\)</span>, yet the observer still produces its own estimate <span class="math inline">\(\hat{x}_1\)</span>, which differs from the measured value while the estimation error decays. A <em>reduced-order observer</em> uses the measurements as they are and estimates only the states that are not measured. With one sensor on a second-order plant it has a single state instead of two.</p>
+<h3 id="splitting-the-state">Splitting the state</h3>
+<p>Suppose the first <span class="math inline">\(p\)</span> states are measured and the remaining <span class="math inline">\(n - p\)</span> are not. (If the sensors measure combinations of the states, a change of state variables brings the model to this form first.) We write <span class="math display">\[x = \begin{bmatrix} x_a \\ x_b \end{bmatrix}, \qquad y = x_a, \qquad C = \begin{bmatrix} I &amp; 0 \end{bmatrix},\]</span> where <span class="math inline">\(x_a\)</span> holds the <span class="math inline">\(p\)</span> measured states and <span class="math inline">\(x_b\)</span> the <span class="math inline">\(n - p\)</span> unmeasured ones, and partition the model to match: <span class="math display">\[\begin{equation*}
+
+    \begin{bmatrix} \dot{x}_a \\ \dot{x}_b \end{bmatrix}
+    =
+    \begin{bmatrix} A_{aa} &amp; A_{ab} \\ A_{ba} &amp; A_{bb} \end{bmatrix}
+    \begin{bmatrix} x_a \\ x_b \end{bmatrix}
+    +
+    \begin{bmatrix} B_a \\ B_b \end{bmatrix} u .
+    
+ \tag{13.10.1}
+\end{equation*}\]</span> Since <span class="math inline">\(x_a = y\)</span>, the two block rows can be read differently. The second row is a model for the unknown part, <span class="math display">\[\begin{equation*}
+
+    \dot{x}_b = A_{bb}\,x_b + \underbrace{A_{ba}\,y + B_b\,u}_{\text{known}},
+    
+ \tag{13.6}
+\end{equation*}\]</span> driven by signals we know. The first row contains no unknown derivative; rearranged, it gives a quantity that can be computed from measured signals and that depends on <span class="math inline">\(x_b\)</span>: <span class="math display">\[\begin{equation*}
+
+    \underbrace{\dot{y} - A_{aa}\,y - B_a\,u}_{\text{known}} = A_{ab}\,x_b .
+    
+ \tag{13.7}
+\end{equation*}\]</span> Equation <a class="xref" href="#eq:red_meas">(13.7)</a> plays the role that <span class="math inline">\(y = Cx\)</span> plays for the full observer: it is the “measurement” of <span class="math inline">\(x_b\)</span>.</p>
+<h3 id="the-observer-and-its-error">The observer and its error</h3>
+<p>Following the Luenberger idea, run a copy of <a class="xref" href="#eq:red_xb">(13.6)</a> and correct it with the difference between the measurement <a class="xref" href="#eq:red_meas">(13.7)</a> and its prediction <span class="math inline">\(A_{ab}\hat{x}_b\)</span>: <span class="math display">\[\begin{equation*}
+
+    \dot{\hat{x}}_b = A_{bb}\,\hat{x}_b + A_{ba}\,y + B_b\,u + L_r\bigl(\dot{y} - A_{aa}\,y - B_a\,u - A_{ab}\,\hat{x}_b\bigr),
+    
+ \tag{13.8}
+\end{equation*}\]</span> where <span class="math inline">\(L_r\)</span> is the gain of the reduced-order observer. With <span class="math inline">\(e_b = x_b - \hat{x}_b\)</span>, subtracting <a class="xref" href="#eq:red_obs">(13.8)</a> from <a class="xref" href="#eq:red_xb">(13.6)</a> and using <a class="xref" href="#eq:red_meas">(13.7)</a> cancels every known signal: <span class="math display">\[\begin{equation*}
+
+    \dot{e}_b = \bigl(A_{bb} - L_r A_{ab}\bigr)\, e_b .
+    
+ \tag{13.9}
+\end{equation*}\]</span> This has the same form as the full-order error equation <a class="xref" href="#eq:error_dynamics">(13.4)</a>, with <span class="math inline">\(A_{bb}\)</span> in place of <span class="math inline">\(A\)</span> and <span class="math inline">\(A_{ab}\)</span> in place of <span class="math inline">\(C\)</span>. The gain is therefore found in the same way, by duality: <span class="math display">\[L_r = \texttt{place}(A_{bb}&#39;,\, A_{ab}&#39;,\, p_r)&#39;,\]</span> where <span class="math inline">\(p_r\)</span> holds the <span class="math inline">\(n - p\)</span> desired observer poles. These poles can be placed freely if and only if <span class="math inline">\((A_{bb}, A_{ab})\)</span> is observable, and this holds exactly when <span class="math inline">\((A, C)\)</span> is observable (a short argument with the PBH test of Section <a class="xref" href="#ch11" onclick="loadChapter('ch11'); return false;">11.7.1</a> shows it). So no new condition is needed.</p>
+<h3 id="removing-the-derivative-of-y">Removing the derivative of <span class="math inline">\(y\)</span></h3>
+<p>Equation <a class="xref" href="#eq:red_obs">(13.8)</a> contains <span class="math inline">\(\dot{y}\)</span>, and differentiating a measured signal amplifies its noise. The derivative is removed by a change of variable. Define <span class="math display">\[z = \hat{x}_b - L_r\, y .\]</span> Then <span class="math inline">\(\dot{z} = \dot{\hat{x}}_b - L_r\dot{y}\)</span>, and the term <span class="math inline">\(L_r\dot{y}\)</span> in <a class="xref" href="#eq:red_obs">(13.8)</a> cancels. Substituting <span class="math inline">\(\hat{x}_b = z + L_r y\)</span> in the remaining terms gives <span class="math display">\[\begin{equation*}
+
+    \dot{z} = \bigl(A_{bb} - L_r A_{ab}\bigr) z
+    + \bigl[(A_{bb} - L_r A_{ab}) L_r + A_{ba} - L_r A_{aa}\bigr] y
+    + \bigl(B_b - L_r B_a\bigr) u,
+    \qquad
+    \hat{x}_b = z + L_r\, y .
+    
+ \tag{13.10}
+\end{equation*}\]</span> This is the form that is implemented. It needs only <span class="math inline">\(u\)</span> and <span class="math inline">\(y\)</span>, and it has <span class="math inline">\(n - p\)</span> states. The full estimate is assembled from the measurement and the observer output: <span class="math display">\[\hat{x} = \begin{bmatrix} y \\ z + L_r\, y \end{bmatrix}.\]</span></p>
+<h3 id="separation-still-holds">Separation still holds</h3>
+<p>With the control law <span class="math inline">\(u = -K\hat{x} + r\)</span>, the measured part of the state is used exactly, so <span class="math display">\[x - \hat{x} = \begin{bmatrix} 0 \\ e_b \end{bmatrix}, \qquad u = -Kx + K_b\, e_b + r,\]</span> where <span class="math inline">\(K = \begin{bmatrix} K_a &amp; K_b \end{bmatrix}\)</span> is partitioned like the state. In the coordinates <span class="math inline">\((x, e_b)\)</span> the closed loop is <span class="math display">\[\begin{bmatrix} \dot{x} \\ \dot{e}_b \end{bmatrix}
+=
+\begin{bmatrix} A - BK &amp; B K_b \\ 0 &amp; A_{bb} - L_r A_{ab} \end{bmatrix}
+\begin{bmatrix} x \\ e_b \end{bmatrix}
++
+\begin{bmatrix} B \\ 0 \end{bmatrix} r ,\]</span> which is block upper-triangular, as in Section <a class="xref" href="#sec:separation">13.5</a>. The closed-loop poles are the eigenvalues of <span class="math inline">\(A - BK\)</span> together with those of <span class="math inline">\(A_{bb} - L_r A_{ab}\)</span>, so <span class="math inline">\(K\)</span> and <span class="math inline">\(L_r\)</span> are designed independently.</p>
+<div class="examplebox">
+<div class="box-badge box-badge-example">Example 13.5: Reduced-order observer for the mass-spring-damper</div>
+<p>Take the plant and controller of Section <a class="xref" href="#sec:obs_design_procedure">13.6</a>: <span class="math display">\[A = \begin{bmatrix} 0 &amp; 1 \\ -2 &amp; -3 \end{bmatrix}, \quad
+B = \begin{bmatrix} 0 \\ 1 \end{bmatrix}, \quad
+C = \begin{bmatrix} 1 &amp; 0 \end{bmatrix}, \quad
+K = \begin{bmatrix} 16 &amp; 3 \end{bmatrix}.\]</span> The position <span class="math inline">\(y = x_1\)</span> is measured, the velocity <span class="math inline">\(x_2\)</span> is not, and the control law is the observer-based state feedback <span class="math inline">\(u = -K\hat{x} + r\)</span> of Section <a class="xref" href="#sec:separation">13.5</a>. Design a reduced-order observer with its pole at <span class="math inline">\(-12\)</span>, the faster of the two full-order observer poles.</p>
+<div class="solution-sep">Solution</div>
+<p><strong>Step 1: Partition.</strong> With <span class="math inline">\(x_a = x_1\)</span> and <span class="math inline">\(x_b = x_2\)</span>: <span class="math display">\[A_{aa} = 0, \quad A_{ab} = 1, \quad A_{ba} = -2, \quad A_{bb} = -3, \quad B_a = 0, \quad B_b = 1 .\]</span> The measurement equation <a class="xref" href="#eq:red_meas">(13.7)</a> becomes <span class="math inline">\(\dot{y} = x_2\)</span>: the velocity is the derivative of the measured position, as expected.</p>
+<p><strong>Step 2: Observer gain.</strong> The error equation <a class="xref" href="#eq:red_error">(13.9)</a> is scalar, <span class="math inline">\(\dot{e}_b = (-3 - L_r)\, e_b\)</span>. A pole at <span class="math inline">\(-12\)</span> requires <span class="math inline">\(-3 - L_r = -12\)</span>, so <span class="math display">\[L_r = 9 .\]</span></p>
+<p><strong>Step 3: Observer without <span class="math inline">\(\dot{y}\)</span>.</strong> From <a class="xref" href="#eq:red_obs_z">(13.10)</a>, <span class="math inline">\(A_{bb} - L_r A_{ab} = -12\)</span>, the coefficient of <span class="math inline">\(y\)</span> is <span class="math inline">\((-12)(9) + (-2) - 9 \cdot 0 = -110\)</span>, and the coefficient of <span class="math inline">\(u\)</span> is <span class="math inline">\(1 - 9 \cdot 0 = 1\)</span>: <span class="math display">\[\dot{z} = -12\,z - 110\,y + u, \qquad \hat{x}_2 = z + 9\,y .\]</span></p>
+<p><strong>Step 4: Check.</strong> Taking Laplace transforms with zero initial conditions, <span class="math display">\[\hat{X}_2(s) = \frac{9s - 2}{s + 12}\, Y(s) + \frac{1}{s + 12}\, U(s).\]</span> For this plant <span class="math inline">\(U(s) = (s^2 + 3s + 2)\, Y(s)\)</span>, and substituting gives <span class="math display">\[\hat{X}_2(s) = \frac{9s - 2 + s^2 + 3s + 2}{s + 12}\, Y(s) = \frac{s(s + 12)}{s + 12}\, Y(s) = s\, Y(s).\]</span> Once the initial error has decayed, the estimate equals the derivative of the position, which is the true velocity, yet no derivative of <span class="math inline">\(y\)</span> is taken.</p>
+<p><strong>Step 5: Controller.</strong> The control law is <span class="math inline">\(u = -16\,y - 3\,\hat{x}_2 + r = -(16 + 3 \cdot 9)\,y - 3\,z + r = -43\,y - 3\,z + r\)</span>. The closed loop has three states (<span class="math inline">\(x_1\)</span>, <span class="math inline">\(x_2\)</span>, <span class="math inline">\(z\)</span>) instead of four, and its poles are <span class="math inline">\(-3 \pm j3\)</span> from <span class="math inline">\(A - BK\)</span> and <span class="math inline">\(-12\)</span> from the observer. The transfer function from <span class="math inline">\(r\)</span> to <span class="math inline">\(y\)</span> is <span class="math inline">\(1/(s^2 + 6s + 18)\)</span>, the same as with full state feedback and with the full-order observer: the observer pole cancels from it, because <span class="math inline">\(r\)</span> does not drive the estimation error. Listing <a class="xref" href="#lst:ch12_reduced_observer">13.6</a> repeats the design in MATLAB.</p>
+
+<div class="code-listing-block" id="lst:ch12_reduced_observer" data-listing-seq="6">
+<p class="listing-caption"><strong>Listing 13.6:</strong> Reduced-order observer and closed loop for the mass-spring-damper</p>
+
+<pre class="matlab"><code>A = [0 1; -2 -3];  B = [0; 1];  C = [1 0];
+K = place(A, B, [-3+3j, -3-3j]);       % [16 3], as in the full-order design
+
+% Measured state x1 = y, unmeasured state x2
+Aaa = A(1,1);  Aab = A(1,2);  Ba = B(1);
+Aba = A(2,1);  Abb = A(2,2);  Bb = B(2);
+
+Lr = place(Abb', Aab', -12)'           % observer gain: 9
+F  = Abb - Lr*Aab                      % -12
+Gy = F*Lr + Aba - Lr*Aaa               % -110
+H  = Bb - Lr*Ba                        % 1
+
+% Closed loop, states [x1; x2; z], with u = -K*[y; z + Lr*y] + r
+Ku  = K(1) + K(2)*Lr;                  % total gain on y: 43
+Acl = [A - B*[Ku 0], -B*K(2);
+       Gy - H*Ku, 0, F - H*K(2)];
+eig(Acl)                               % -3+3j, -3-3j and -12
+T = minreal(tf(ss(Acl, [B; H], [C 0], 0)))   % 1/(s^2 + 6s + 18)</code></pre>
+</div>
+
+</div>
+<figure class="book-figure" id="fig:ch12_reduced_observer">
+<img src="figures/ch12_reduced_observer.png" alt="Velocity estimates of the full-order observer (poles $-12$, $-13$) and the reduced-order observer (pole $-12$) for the mass-spring-damper. (a) The mass starts at $x_1 = 0$ with velocity $1$m/s, no input and no sensor noise; both observers start from zero. (b) Unit step input from rest, with white noise of standard deviation $0.002$m on the position measurement, sampled every millisecond." loading="lazy" />
+<figcaption><strong>Figure 13.6:</strong> Velocity estimates of the full-order observer (poles <span
+class="math inline">\(-12\)</span>, <span
+class="math inline">\(-13\)</span>) and the reduced-order observer (pole
+<span class="math inline">\(-12\)</span>) for the mass-spring-damper.
+(a) The mass starts at <span class="math inline">\(x_1 = 0\)</span> with
+velocity <span class="math inline">\(1\)</span> m/s, no input and no
+sensor noise; both observers start from zero. (b) Unit step input from
+rest, with white noise of standard deviation <span
+class="math inline">\(0.002\)</span> m on the position measurement,
+sampled every millisecond.</figcaption>
+</figure>
+<p>Figure <a class="xref" href="#fig:ch12_reduced_observer">13.6</a> compares the two observers on the plant alone (no feedback), so that only the estimates differ. In panel (a) the initial velocity is unknown. The reduced-order error is exactly <span class="math inline">\(e^{-12t}\)</span>; at <span class="math inline">\(t = 0.1\)</span> s it is <span class="math inline">\(0.30\)</span> m/s against <span class="math inline">\(0.56\)</span> m/s for the full-order observer, and it falls below 2 % of its initial value by <span class="math inline">\(0.33\)</span> s against <span class="math inline">\(0.45\)</span> s. The full-order observer is slower at first because it learns about the velocity error only through the position error <span class="math inline">\(y - \hat{x}_1\)</span>, which has to build up before the correction acts. Its position estimate is wrong by up to <span class="math inline">\(0.029\)</span> m during the transient, even though the position is measured.</p>
+<p>Panel (b) shows the price. In <a class="xref" href="#eq:red_obs_z">(13.10)</a> the term <span class="math inline">\(L_r\, y\)</span> passes the measurement straight into the estimate, so the gain from <span class="math inline">\(y\)</span> to <span class="math inline">\(\hat{x}_2\)</span> does not fall at high frequency: it approaches <span class="math inline">\(L_r = 9\)</span>. In the full-order observer the measurement enters only through the integrators of the observer, so this gain falls towards zero at high frequency and the noise is filtered. In this simulation the RMS velocity error is <span class="math inline">\(0.018\)</span> m/s for the reduced-order observer against <span class="math inline">\(0.0008\)</span> m/s for the full-order one. The size of the difference depends on the noise: the more high-frequency content it has, the larger the advantage of the full-order observer. A reduced-order observer is therefore a good choice when the measured states are clean, for example a position from an optical encoder; with a noisy sensor the full-order observer is usually preferred.</p>
+<h2 id="sec:ch11_summary">Summary</h2>
+<div class="summarybox">
+<div class="box-badge box-badge-summary">Chapter Summary</div>
+<ul>
+<li><p>An observer (Luenberger observer) estimates the unmeasured states from the known input <span class="math inline">\(u\)</span> and measured output <span class="math inline">\(y\)</span>.</p></li>
+<li><p>The observer equation is <span class="math inline">\(\dot{\hat{x}} = A\hat{x} + Bu + L(y - C\hat{x})\)</span>.</p></li>
+<li><p>The estimation error decays according to <span class="math inline">\(\dot{e} = (A - LC)e\)</span>. The gain <span class="math inline">\(L\)</span> is chosen to place the eigenvalues of <span class="math inline">\(A - LC\)</span> at desired locations.</p></li>
+<li><p>Observer design requires observability of <span class="math inline">\((A, C)\)</span>.</p></li>
+<li><p>Observer poles are typically placed <span class="math inline">\(3\)</span> to <span class="math inline">\(5\times\)</span> faster than the controller poles.</p></li>
+<li><p>The separation principle guarantees that the controller <span class="math inline">\((K)\)</span> and observer <span class="math inline">\((L)\)</span> can be designed independently. The closed-loop poles are the union of both sets.</p></li>
+<li><p>For zero steady-state error, add integral action: <span class="math inline">\(u = -K\hat{x} + K_I x_I\)</span>, where <span class="math inline">\(\dot{x}_I = r - y\)</span>.</p></li>
+<li><p>MATLAB: <code>L = place(A’, C’, po)’</code> for the observer gain.</p></li>
+<li><p>Optional (Section <a class="xref" href="#sec:reduced_observer">13.10</a>): a reduced-order observer estimates only the unmeasured states. It has fewer states and uses the measurements directly, but it passes sensor noise straight into the estimate.</p></li>
+<li><p>Choosing <span class="math inline">\(K\)</span> and <span class="math inline">\(L\)</span> by minimising a cost instead of placing poles is the subject of the optional Chapter <a class="xref" href="#ch14" onclick="loadChapter('ch14'); return false;">14</a>.</p></li>
+</ul>
+</div>
+<h2 class="unnumbered" id="end-of-chapter-problems">End-of-Chapter Problems</h2>
+<ol>
+<li><p><strong>Open-loop vs closed-loop observer.</strong> Consider <span class="math inline">\(A = \left[\begin{smallmatrix} 0 &amp; 1 \\ -5 &amp; -6 \end{smallmatrix}\right]\)</span>, <span class="math inline">\(C = \left[\begin{smallmatrix} 1 &amp; 0 \end{smallmatrix}\right]\)</span>.</p>
+<ol>
+<li><p>Write the error dynamics for the open-loop estimator (no correction term). What are the eigenvalues?</p></li>
+<li><p>Now design a Luenberger observer with poles at <span class="math inline">\(-20\)</span> and <span class="math inline">\(-25\)</span>. Find <span class="math inline">\(L\)</span>.</p></li>
+<li><p>Compare the convergence speed of both approaches.</p></li>
+</ol></li>
+<li><p><strong>Observability check.</strong> For each system, determine whether an observer can be designed:</p>
+<ol>
+<li><p><span class="math inline">\(A = \left[\begin{smallmatrix} -1 &amp; 0 \\ 0 &amp; -2 \end{smallmatrix}\right]\)</span>, <span class="math inline">\(C = \left[\begin{smallmatrix} 1 &amp; 1 \end{smallmatrix}\right]\)</span>.</p></li>
+<li><p><span class="math inline">\(A = \left[\begin{smallmatrix} -1 &amp; 0 \\ 0 &amp; -2 \end{smallmatrix}\right]\)</span>, <span class="math inline">\(C = \left[\begin{smallmatrix} 1 &amp; 0 \end{smallmatrix}\right]\)</span>.</p></li>
+<li><p><span class="math inline">\(A = \left[\begin{smallmatrix} 0 &amp; 1 \\ -6 &amp; -5 \end{smallmatrix}\right]\)</span>, <span class="math inline">\(C = \left[\begin{smallmatrix} 0 &amp; 1 \end{smallmatrix}\right]\)</span>.</p></li>
+</ol></li>
+<li><p><strong>Observer gain computation.</strong> Given <span class="math inline">\(A = \left[\begin{smallmatrix} 0 &amp; 1 \\ -10 &amp; -7 \end{smallmatrix}\right]\)</span>, <span class="math inline">\(B = \left[\begin{smallmatrix} 0 \\ 1 \end{smallmatrix}\right]\)</span>, <span class="math inline">\(C = \left[\begin{smallmatrix} 1 &amp; 0 \end{smallmatrix}\right]\)</span>:</p>
+<ol>
+<li><p>Verify observability.</p></li>
+<li><p>Compute <span class="math inline">\(L\)</span> so that the observer poles are at <span class="math inline">\(-30\)</span> and <span class="math inline">\(-35\)</span>.</p></li>
+<li><p>Verify using MATLAB: <code>L = place(A’, C’, [-30, -35])’</code>.</p></li>
+</ol></li>
+<li><p><strong>Separation principle verification.</strong> Using the system from Problem 3:</p>
+<ol>
+<li><p>Design <span class="math inline">\(K\)</span> to place the controller poles at <span class="math inline">\(-5 \pm j5\)</span>.</p></li>
+<li><p>Design <span class="math inline">\(L\)</span> to place the observer poles at <span class="math inline">\(-25\)</span> and <span class="math inline">\(-30\)</span>.</p></li>
+<li><p>Write the <span class="math inline">\(4 \times 4\)</span> closed-loop system matrix in coordinates <span class="math inline">\((x, e)\)</span>.</p></li>
+<li><p>Verify that the eigenvalues are exactly <span class="math inline">\(\{-5+5j,\; -5-5j,\; -25,\; -30\}\)</span>.</p></li>
+</ol></li>
+<li><p><strong>Observer-based controller with integral action.</strong> For the system <span class="math inline">\(A = \left[\begin{smallmatrix} 0 &amp; 1 \\ -4 &amp; -5 \end{smallmatrix}\right]\)</span>, <span class="math inline">\(B = \left[\begin{smallmatrix} 0 \\ 1 \end{smallmatrix}\right]\)</span>, <span class="math inline">\(C = \left[\begin{smallmatrix} 1 &amp; 0 \end{smallmatrix}\right]\)</span>:</p>
+<ol>
+<li><p>Form the augmented system for integral action.</p></li>
+<li><p>Compute <span class="math inline">\(\bar{K} = [K \;\; {-K_I}]\)</span> with controller poles at <span class="math inline">\(-4 \pm j4\)</span> and <span class="math inline">\(-6\)</span>.</p></li>
+<li><p>Compute <span class="math inline">\(L\)</span> with observer poles at <span class="math inline">\(-20\)</span> and <span class="math inline">\(-25\)</span>.</p></li>
+<li><p>Simulate the step response in MATLAB. Verify zero steady-state error.</p></li>
+</ol></li>
+<li><p><strong>Effect of observer speed.</strong> Using the system and controller from Problem 5:</p>
+<ol>
+<li><p>Simulate with observer poles at <span class="math inline">\(-8\)</span> and <span class="math inline">\(-10\)</span> (slow observer).</p></li>
+<li><p>Simulate with observer poles at <span class="math inline">\(-40\)</span> and <span class="math inline">\(-50\)</span> (fast observer).</p></li>
+<li><p>Compare the transient responses. What do you observe about the initial transient?</p></li>
+<li><p>Discuss the trade-off between convergence speed and noise sensitivity.</p></li>
+</ol></li>
+<li><p><strong>Robustness test.</strong> Using the design from Problem 5, suppose the true plant has <span class="math inline">\(A_{true} = \left[\begin{smallmatrix} 0 &amp; 1 \\ -5 &amp; -6 \end{smallmatrix}\right]\)</span> (a <span class="math inline">\(25\%\)</span> parameter error).</p>
+<ol>
+<li><p>Simulate the step response with the controller designed for the nominal plant.</p></li>
+<li><p>Is the system still stable?</p></li>
+<li><p>What happens to the steady-state error? Explain why integral action helps.</p></li>
+</ol></li>
+<li><p><strong>MATLAB comprehensive exercise.</strong> Consider the third-order system: <span class="math display">\[A = \begin{bmatrix} 0 &amp; 1 &amp; 0 \\ 0 &amp; 0 &amp; 1 \\ -6 &amp; -11 &amp; -6 \end{bmatrix}, \quad
+    B = \begin{bmatrix} 0 \\ 0 \\ 1 \end{bmatrix}, \quad
+    C = \begin{bmatrix} 1 &amp; 0 &amp; 0 \end{bmatrix}.\]</span></p>
+<ol>
+<li><p>Verify controllability and observability.</p></li>
+<li><p>Design state feedback with poles at <span class="math inline">\(-4\)</span>, <span class="math inline">\(-5\)</span>, <span class="math inline">\(-6\)</span>.</p></li>
+<li><p>Design an observer with poles at <span class="math inline">\(-20\)</span>, <span class="math inline">\(-25\)</span>, <span class="math inline">\(-30\)</span>.</p></li>
+<li><p>Add integral action with an additional pole at <span class="math inline">\(-8\)</span>.</p></li>
+<li><p>Simulate the complete observer-based controller with integral action for a unit step reference.</p></li>
+<li><p>Plot the true state <span class="math inline">\(x(t)\)</span> and estimated state <span class="math inline">\(\hat{x}(t)\)</span> on the same graph. Verify that the estimation error converges quickly.</p></li>
+</ol></li>
+</ol>
+<h3 class="unnumbered" id="problems-on-the-optional-section">Problems on the Optional Section</h3>
+<p>Problem 9 uses the material of Section <a class="xref" href="#sec:reduced_observer">13.10</a>.</p>
+<ol>
+<li><p><strong>Reduced-order observer.</strong> Take the system of Problem 3, <span class="math display">\[A = \begin{bmatrix} 0 &amp; 1 \\ -10 &amp; -7 \end{bmatrix}, \quad
+    B = \begin{bmatrix} 0 \\ 1 \end{bmatrix}, \quad
+    C = \begin{bmatrix} 1 &amp; 0 \end{bmatrix},\]</span> where <span class="math inline">\(x_1 = y\)</span> is measured and <span class="math inline">\(x_2\)</span> is not.</p>
+<ol>
+<li><p>Write down <span class="math inline">\(A_{aa}\)</span>, <span class="math inline">\(A_{ab}\)</span>, <span class="math inline">\(A_{ba}\)</span>, <span class="math inline">\(A_{bb}\)</span>, <span class="math inline">\(B_a\)</span> and <span class="math inline">\(B_b\)</span>.</p></li>
+<li><p>Find the gain <span class="math inline">\(L_r\)</span> that places the reduced-order observer pole at <span class="math inline">\(-30\)</span>. Check your answer with <code>place(Abb’, Aab’, -30)’</code>.</p></li>
+<li><p>Write the observer in the form <a class="xref" href="#eq:red_obs_z">(13.10)</a>, without <span class="math inline">\(\dot{y}\)</span>.</p></li>
+<li><p>Using <span class="math inline">\(U(s) = (s^2 + 7s + 10)\,Y(s)\)</span>, show that <span class="math inline">\(\hat{X}_2(s) = s\,Y(s)\)</span> once the initial error has decayed.</p></li>
+<li><p>Compare this observer with the full-order observer of Problem 3: the number of states, and the gain from <span class="math inline">\(y\)</span> to <span class="math inline">\(\hat{x}_2\)</span> at high frequency. Which would you choose for a position sensor with significant noise, and why?</p></li>
+</ol></li>
+</ol>

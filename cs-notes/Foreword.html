@@ -1,0 +1,63 @@
+<h1>Foreword &amp; Course Guide</h1>
+<p>This book grew out of lecture notes that we have developed and refined over several years of teaching Control Engineering 3 and Control Engineering 4 at Glasgow Caledonian University. These modules serve Year 3 and Year 4 students in Mechanical and Electrical/Electronic Engineering, and the material reflects the scope, pace, and emphasis that we have found most effective in the classroom. Parts of the material also draw on the first author’s earlier experience teaching Control Systems, Design of Control Systems, and Multivariable Control Systems at Y<span>ı</span>ld<span>ı</span>z Technical University, Istanbul.</p>
+<p>We assume that readers arrive with a grounding in university-level calculus (differentiation, integration, and ordinary differential equations) and introductory physics (Newton’s laws, Kirchhoff’s circuit laws, and basic energy concepts). No prior exposure to control theory is required. The book begins from first principles and follows a practical path in which time-domain intuition, worked numerical examples, and MATLAB/Simulink verification appear throughout. The fourteen chapters progress from feedback fundamentals and modelling (Chapters 1 to 5), through time-response analysis and stability (Chapters 6 and 7), to controller design by PID (Chapter 8), root locus (Chapter 9), and frequency-domain methods including Bode, Nyquist, compensation, and loop shaping (Chapter 10), before developing state-space analysis, single-input and multi-input state feedback, observer-based control (Chapters 11 to 13), and optimal control and estimation via LQR and the Kalman-Bucy filter (Chapter 14). Each chapter includes worked examples, verified MATLAB/Simulink scripts, and end-of-chapter problems.</p>
+<h4 class="unnumbered" id="guide-for-instructors-and-readers.">Guide for instructors and readers.</h4>
+<p>Because the book contains fourteen chapters and over five hundred pages, it is intended to be taught selectively rather than at a rigid pace of one chapter per week. In particular, Chapter 10 spans Bode analysis, stability margins, Nyquist theory, classical compensation, and loop shaping, and normally warrants two to three weeks on its own. Structurally, Chapters 1 to 3 and 5 to 8 form a common core, followed by three largely independent branches: root locus (Chapter 9), frequency-domain analysis and loop shaping (Chapter 10), and state-space and optimal control (Chapter 4 together with Chapters 11 to 14). Chapters 9 and 10 do not depend on each other, and neither is required for Chapters 11 to 14, which build only on Chapter 4, Chapter 6, and the eigenvalue stability results of Chapter 7. Chapter 14 is an optional capstone and no earlier chapter depends on it.</p>
+<p>The following table outlines four representative delivery plans for different term lengths and weekly lecture allocations.</p>
+<div class="center">
+<table>
+<thead>
+<tr>
+<th style="text-align: left;"><strong>Delivery format</strong></th>
+<th style="text-align: left;"><strong>Emphasis</strong></th>
+<th style="text-align: left;"><strong>Recommended coverage</strong></th>
+<th style="text-align: left;"><strong>Omit or defer</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">11 weeks<br />
+(2 h lecture/week)</td>
+<td style="text-align: left;">Time-domain and state-space</td>
+<td style="text-align: left;">Chapters 1 to 8, then Chapters 11 to 13 (pair controllability in Chapter 11 with Chapter 12, and observability with Chapter 13)</td>
+<td style="text-align: left;">Chapters 9, 10, and 14</td>
+</tr>
+<tr>
+<td style="text-align: left;">12 to 14 weeks<br />
+(2 to 3 h/week)</td>
+<td style="text-align: left;">Classical single-input control</td>
+<td style="text-align: left;">Chapters 1 to 3 and 5 to 10 (allocate 2 to 3 weeks to Chapter 10)</td>
+<td style="text-align: left;">Chapter 4, Section 7.9, and Chapters 11 to 14</td>
+</tr>
+<tr>
+<td style="text-align: left;">13 to 14 weeks<br />
+(3 h lecture/week)</td>
+<td style="text-align: left;">Broad single-term survey</td>
+<td style="text-align: left;">Chapters 1 to 8; Chapter 9 (or Sections 10.1 to 10.7 and 10.12); Chapters 11 and 12</td>
+<td style="text-align: left;">Unselected classical chapter, Chapters 13 and 14</td>
+</tr>
+<tr>
+<td style="text-align: left;">Two semesters<br />
+(22 to 28 weeks)</td>
+<td style="text-align: left;">Complete sequence</td>
+<td style="text-align: left;">First term: Chapters 1 to 3 and 5 to 10. Second term: Chapter 4 and Chapters 11 to 14</td>
+<td style="text-align: left;">None (all 14 chapters covered in full)</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h4 class="unnumbered" id="selecting-topics-within-chapters-and-self-study.">Selecting topics within chapters and self-study.</h4>
+<p>Several sections are self-contained and may be omitted on tight schedules without breaking continuity:</p>
+<ul>
+<li><p><em>Chapters 1 and 2:</em> Sections 1.4 (cross-disciplinary examples), 1.6 (historical context), 2.8 (convolution), and 2.9 (periodic signals) can be assigned as background reading.</p></li>
+<li><p><em>Chapter 3:</em> Sections 3.7 to 3.14 cover electrical circuits, operational amplifiers, translational and rotational mechanics, gears, thermal systems, and DC motors; instructors may select two or three physical domains suited to their cohort and leave the rest for independent study, while treating Section 3.5 (linearisation) conceptually when time is short.</p></li>
+<li><p><em>Chapter 8:</em> Sections 8.3 (op-amp PID), 8.7 (Åström’s relay auto-tuning), and 8.10 (industrial PLC implementation) are modular practical topics.</p></li>
+<li><p><em>Chapter 10:</em> Frequency-domain material splits naturally into analysis and margins (Sections 10.1 to 10.7, 10.9, and 10.10) and stability, compensation, and loop shaping (Sections 10.8, 10.11, and 10.12).</p></li>
+<li><p><em>Chapters 11 to 14:</em> Sections 11.7 (further controllability and observability topics), 12.12 (multi-input state feedback), and 13.10 (reduced-order observers), as well as all of Chapter 14, are optional extensions.</p></li>
+</ul>
+<p>Readers using this book for self-study or professional reference who are already comfortable with Laplace transforms and system modelling can turn directly to Chapter 8 for practical PID tuning and implementation, Chapter 10 for frequency-domain design and loop shaping, or Chapter 4 and Chapters 11 to 14 for state-space control, observers, and optimal estimation.</p>
+<h4 class="unnumbered" id="errors-feedback-and-acknowledgements.">Errors, feedback, and acknowledgements.</h4>
+<p>Although every derivation, worked example, and MATLAB/Simulink script has been checked with care, any errors, omissions, or ambiguities that remain in this text are solely the responsibility of the authors. Corrections, suggestions, and comments from students, practising engineers, and instructors are warmly welcomed and will be valuable in shaping future revisions and the final form of this book.</p>
+<p>We are grateful to our students, whose questions and feedback have shaped every chapter, and to our colleagues at Glasgow Caledonian University for their support and encouragement.</p>
+<p>İbrahim Küçükdemiral and Geraint Bevan<br />
+Glasgow, 2026</p>

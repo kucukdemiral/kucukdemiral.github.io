@@ -1,0 +1,327 @@
+<h1>Glossary of Terms</h1>
+<p>Key definitions and notation used across all fourteen chapters of <em>Feedback Control: Modelling, Analysis, and Design with MATLAB/Simulink</em>.</p>
+<div class="glossary-search-wrap"><input type="search" id="glossary-filter" class="glossary-filter" placeholder="Filter glossary terms..." oninput="filterGlossary(this.value)" aria-label="Filter glossary terms" /></div>
+<dl class="glossary-list" id="glossary-list">
+<div class="glossary-item" id="gls-ackermann"><dt>Ackermann's formula</dt><dd>A closed-form expression that computes the state feedback gain <span
+class="math inline">\(K\)</span> directly from the controllability
+matrix and the desired characteristic polynomial</dd></div>
+<div class="glossary-item" id="gls-actuator"><dt>Actuator</dt><dd>The physical device that converts the controller’s command into a
+physical action (force, torque, voltage) applied to the plant</dd></div>
+<div class="glossary-item" id="gls-antiwindup"><dt>Anti-windup</dt><dd>A strategy to prevent integral windup by limiting or resetting the
+integrator when the actuator saturates</dd></div>
+<div class="glossary-item" id="gls-asymptotic-stability"><dt>Asymptotic stability</dt><dd>A system property where every natural response decays to zero as
+<span class="math inline">\(t\to\infty\)</span>; equivalently, all poles
+lie in the open left-half <span
+class="math inline">\(s\)</span>-plane</dd></div>
+<div class="glossary-item" id="gls-augmented-system"><dt>Augmented system</dt><dd>A state-space model extended with an integral-of-error state to
+enable integral action within state feedback</dd></div>
+<div class="glossary-item" id="gls-bandwidth"><dt>Bandwidth</dt><dd>The frequency range over which the closed-loop system responds
+effectively, approximately the <span
+class="math inline">\(-3\)</span> dB frequency of the closed-loop
+magnitude</dd></div>
+<div class="glossary-item" id="gls-bibo"><dt>BIBO stability</dt><dd>Bounded-input bounded-output stability: every bounded input produces
+a bounded output</dd></div>
+<div class="glossary-item" id="gls-block-diagram"><dt>Block diagram</dt><dd>A graphical representation of a control system showing subsystems as
+blocks with signals flowing through summing junctions and pick-off
+points</dd></div>
+<div class="glossary-item" id="gls-block-reduction"><dt>Block diagram reduction</dt><dd>Simplifying a block diagram by combining series, parallel, and
+feedback connections into a single equivalent transfer function</dd></div>
+<div class="glossary-item" id="gls-bode-plot"><dt>Bode plot</dt><dd>Magnitude (dB) and phase (degrees) of <span
+class="math inline">\(G(j\omega)\)</span> plotted against logarithmic
+frequency</dd></div>
+<div class="glossary-item" id="gls-break-frequency"><dt>Break frequency</dt><dd>The frequency at which the asymptotic magnitude slope changes on a
+Bode plot; for <span class="math inline">\(1/(s/a+1)\)</span>, the break
+is at <span class="math inline">\(\omega=a\)</span></dd></div>
+<div class="glossary-item" id="gls-breakaway-point"><dt>Breakaway point</dt><dd>A point on the real axis where two branches of the root locus meet
+and leave the axis as a complex pair; found from <span
+class="math inline">\(dK/ds=0\)</span></dd></div>
+<div class="glossary-item" id="gls-causality"><dt>Causality</dt><dd>The requirement that a system cannot respond to future inputs; the
+transfer function must be proper (<span class="math inline">\(m\le
+n\)</span>)</dd></div>
+<div class="glossary-item" id="gls-characteristic-equation"><dt>Characteristic equation</dt><dd>The equation <span class="math inline">\(\det(sI-A)=0\)</span> whose
+roots are the poles that determine stability</dd></div>
+<div class="glossary-item" id="gls-closed-loop"><dt>Closed-loop control</dt><dd>A system in which the output is measured and fed back for comparison
+with the reference, allowing automatic error correction</dd></div>
+<div class="glossary-item" id="gls-cltf"><dt>Closed-loop transfer function</dt><dd>The transfer function from reference to output; for unity feedback
+with loop gain <span class="math inline">\(L(s)\)</span>: <span
+class="math inline">\(T(s)=L(s)/(1+L(s))\)</span></dd></div>
+<div class="glossary-item" id="gls-controllability"><dt>Controllability</dt><dd>The property that any initial state can be driven to any final state
+in finite time by a suitable input; tested by <span
+class="math inline">\(\mathrm{rank}(\mathcal{C})=n\)</span></dd></div>
+<div class="glossary-item" id="gls-controllability-matrix"><dt>Controllability matrix</dt><dd><span class="math inline">\(\mathcal{C}=[B\;\; AB\;\;
+A^2B\;\;\cdots\;\; A^{n-1}B]\)</span>; its rank determines whether <span
+class="math inline">\((A,B)\)</span> is controllable</dd></div>
+<div class="glossary-item" id="gls-ccf"><dt>Controllable canonical form</dt><dd>A state-space realisation where the transfer function denominator
+coefficients appear in the last row of <span
+class="math inline">\(A\)</span> and the system is guaranteed
+controllable</dd></div>
+<div class="glossary-item" id="gls-controller"><dt>Controller</dt><dd>The component that processes the error signal and determines the
+control effort applied to the plant</dd></div>
+<div class="glossary-item" id="gls-convolution"><dt>Convolution</dt><dd><span class="math inline">\(y(t)=\int_0^t
+g(t-\tau)x(\tau)\,d\tau\)</span>; computes the output of an LTI system
+from its impulse response and input; corresponds to multiplication in
+the Laplace domain</dd></div>
+<div class="glossary-item" id="gls-damped-freq"><dt>Damped natural frequency</dt><dd><span
+class="math inline">\(\omega_d=\omega_n\sqrt{1-\zeta^2}\)</span>; the
+frequency at which an underdamped second-order system oscillates</dd></div>
+<div class="glossary-item" id="gls-damping-ratio"><dt>Damping ratio</dt><dd>The parameter <span class="math inline">\(\zeta\)</span> determining
+whether a second-order response is underdamped (<span
+class="math inline">\(0&lt;\zeta&lt;1\)</span>), critically damped
+(<span class="math inline">\(\zeta=1\)</span>), or overdamped (<span
+class="math inline">\(\zeta&gt;1\)</span>)</dd></div>
+<div class="glossary-item" id="gls-decibel"><dt>Decibel (dB)</dt><dd>Logarithmic unit: <span
+class="math inline">\(20\log_{10}|G(j\omega)|\)</span>; converts
+multiplicative gains into additive quantities on Bode plots</dd></div>
+<div class="glossary-item" id="gls-derivative-action"><dt>Derivative action</dt><dd>The D term of a PID controller; responds to the rate of change of the
+error, adding damping and improving transient response</dd></div>
+<div class="glossary-item" id="gls-derivative-kick"><dt>Derivative kick</dt><dd>A transient spike in the control signal caused by the D term acting
+on a step reference change; mitigated by differentiating only the
+output</dd></div>
+<div class="glossary-item" id="gls-disturbance"><dt>Disturbance</dt><dd>An unwanted external signal acting on the plant that pushes the
+output away from its desired value</dd></div>
+<div class="glossary-item" id="gls-dominant-poles"><dt>Dominant poles</dt><dd>The closed-loop poles closest to the imaginary axis; when they are
+well separated from the others, the response is close to that of a
+second-order system with these poles</dd></div>
+<div class="glossary-item" id="gls-duality"><dt>Duality</dt><dd><span class="math inline">\((A,B)\)</span> is controllable if and
+only if <span class="math inline">\((A^\top,B^\top)\)</span> is
+observable; links the two structural properties through
+transposition</dd></div>
+<div class="glossary-item" id="gls-error-signal"><dt>Error signal</dt><dd>The difference between the reference input and the measured feedback
+signal. For unity feedback, <span
+class="math inline">\(e(t)=r(t)-y(t)\)</span></dd></div>
+<div class="glossary-item" id="gls-feedthrough"><dt>Feedthrough matrix</dt><dd>The matrix <span class="math inline">\(D\)</span> in <span
+class="math inline">\(y=Cx+Du\)</span>; when <span
+class="math inline">\(D\ne 0\)</span> the output depends instantaneously
+on the input</dd></div>
+<div class="glossary-item" id="gls-fvt"><dt>Final value theorem</dt><dd><span class="math inline">\(\lim_{t\to\infty}f(t)=\lim_{s\to
+0}sF(s)\)</span>, valid when all poles of <span
+class="math inline">\(sF(s)\)</span> lie in the open left-half plane</dd></div>
+<div class="glossary-item" id="gls-first-order"><dt>First-order system</dt><dd><span class="math inline">\(G(s)=K/(\tau s+1)\)</span>; characterised
+by DC gain <span class="math inline">\(K\)</span> and time constant
+<span class="math inline">\(\tau\)</span>; step response is a rising
+exponential</dd></div>
+<div class="glossary-item" id="gls-freq-response"><dt>Frequency response</dt><dd><span class="math inline">\(G(j\omega)\)</span>: describes how the
+system modifies the amplitude and phase of sinusoids at each
+frequency</dd></div>
+<div class="glossary-item" id="gls-gain-crossover"><dt>Gain crossover frequency</dt><dd><span class="math inline">\(\omega_{gc}\)</span>: the frequency where
+<span class="math inline">\(|L(j\omega)|=1\)</span> (0 dB); used to
+compute phase margin</dd></div>
+<div class="glossary-item" id="gls-gain-margin"><dt>Gain margin</dt><dd>The factor by which open-loop gain can increase before instability,
+measured at the phase crossover frequency</dd></div>
+<div class="glossary-item" id="gls-hysteresis"><dt>Hysteresis</dt><dd>A dead band in on-off control to prevent rapid switching near the set
+point</dd></div>
+<div class="glossary-item" id="gls-impedance"><dt>Impedance</dt><dd><span class="math inline">\(Z(s)=V(s)/I(s)\)</span> for a circuit
+element; replaces components with algebraic expressions (<span
+class="math inline">\(R\)</span>, <span
+class="math inline">\(sL\)</span>, <span
+class="math inline">\(1/sC\)</span>) for Laplace-domain analysis</dd></div>
+<div class="glossary-item" id="gls-impulse-response"><dt>Impulse response</dt><dd><span class="math inline">\(g(t)=\mathcal{L}^{-1}\{G(s)\}\)</span>;
+the output when the input is <span
+class="math inline">\(\delta(t)\)</span>; fully characterises an LTI
+system</dd></div>
+<div class="glossary-item" id="gls-ivt"><dt>Initial value theorem</dt><dd><span class="math inline">\(f(0^+)=\lim_{s\to\infty}sF(s)\)</span>;
+determines the initial value without computing the full inverse
+transform</dd></div>
+<div class="glossary-item" id="gls-integral-action"><dt>Integral action</dt><dd>The I term of a PID controller; accumulates past error, eliminating
+steady-state error for step references</dd></div>
+<div class="glossary-item" id="gls-integral-windup"><dt>Integral windup</dt><dd>Excessive integrator accumulation during actuator saturation, causing
+sluggish recovery</dd></div>
+<div class="glossary-item" id="gls-inverse-laplace"><dt>Inverse Laplace transform</dt><dd><span class="math inline">\(f(t)=\mathcal{L}^{-1}\{F(s)\}\)</span>;
+recovers the time-domain signal, typically via partial fraction
+expansion</dd></div>
+<div class="glossary-item" id="gls-kalman-filter"><dt>Kalman-Bucy filter</dt><dd>The observer <span
+class="math inline">\(\dot{\hat{x}}=A\hat{x}+Bu+L(y-C\hat{x})\)</span>
+whose gain <span class="math inline">\(L=PC^\top R_v^{-1}\)</span>
+minimises the variance of the estimation error when the plant and the
+measurement are subject to noise; the dual of the LQR</dd></div>
+<div class="glossary-item" id="gls-lag-compensator"><dt>Lag compensator</dt><dd><span class="math inline">\(C(s)=K_c(Ts+1)/(\beta Ts+1)\)</span> with
+<span class="math inline">\(\beta&gt;1\)</span>; boosts low-frequency
+gain for better steady-state accuracy</dd></div>
+<div class="glossary-item" id="gls-laplace"><dt>Laplace transform</dt><dd><span class="math inline">\(F(s)=\int_0^\infty
+f(t)e^{-st}\,dt\)</span>; converts time-domain signals to functions of
+<span class="math inline">\(s\)</span>, turning differential equations
+into algebraic ones</dd></div>
+<div class="glossary-item" id="gls-lead-compensator"><dt>Lead compensator</dt><dd><span class="math inline">\(C(s)=K_c(Ts+1)/(\alpha Ts+1)\)</span>
+with <span class="math inline">\(\alpha&lt;1\)</span>; adds positive
+phase near crossover to improve phase margin and speed</dd></div>
+<div class="glossary-item" id="gls-lti"><dt>Linear time-invariant (LTI) system</dt><dd>A system with constant-coefficient linear dynamics where
+superposition holds and the transfer function is independent of time</dd></div>
+<div class="glossary-item" id="gls-loop-tf"><dt>Loop transfer function</dt><dd><span class="math inline">\(L(s)=C(s)G(s)H(s)\)</span>; the product
+of all transfer functions around the feedback loop</dd></div>
+<div class="glossary-item" id="gls-lqg"><dt>LQG</dt><dd>Linear quadratic Gaussian control: an LQR gain applied to the state
+estimate of a Kalman-Bucy filter; its poles are those of the two
+designs, but the margins of the LQR loop are not guaranteed</dd></div>
+<div class="glossary-item" id="gls-lqr"><dt>LQR</dt><dd>Linear quadratic regulator: state feedback <span
+class="math inline">\(u=-Kx\)</span> with <span
+class="math inline">\(K=R^{-1}B^\top P\)</span> chosen to minimise <span
+class="math inline">\(\int_0^\infty (x^\top Qx+u^\top Ru)\,dt\)</span>;
+<span class="math inline">\(P\)</span> solves the algebraic Riccati
+equation</dd></div>
+<div class="glossary-item" id="gls-luenberger"><dt>Luenberger observer</dt><dd><span
+class="math inline">\(\dot{\hat{x}}=A\hat{x}+Bu+L(y-C\hat{x})\)</span>;
+estimates unmeasured states from known inputs and measured outputs</dd></div>
+<div class="glossary-item" id="gls-marginal-stability"><dt>Marginal stability</dt><dd>Bounded but non-decaying response; occurs with simple imaginary-axis
+poles and all other poles in the left-half plane</dd></div>
+<div class="glossary-item" id="gls-mason"><dt>Mason's gain formula</dt><dd>Computes a transfer function from a signal-flow graph using forward
+paths, loop gains, and non-touching loop products</dd></div>
+<div class="glossary-item" id="gls-matrix-exp"><dt>Matrix exponential</dt><dd><span class="math inline">\(e^{At}=I+At+(At)^2/2!+\cdots\)</span>;
+the state transition matrix mapping <span
+class="math inline">\(x(0)\)</span> to <span
+class="math inline">\(x(t)\)</span></dd></div>
+<div class="glossary-item" id="gls-natural-freq"><dt>Natural frequency</dt><dd><span class="math inline">\(\omega_n\)</span> in <span
+class="math inline">\(\omega_n^2/(s^2+2\zeta\omega_n
+s+\omega_n^2)\)</span>; the oscillation frequency with zero damping</dd></div>
+<div class="glossary-item" id="gls-noise-intensity"><dt>Noise intensity</dt><dd>The strength of white noise, whose variance is infinite; a sensor
+read every <span class="math inline">\(T_s\)</span> seconds with
+variance <span class="math inline">\(\sigma^2\)</span> has intensity
+<span class="math inline">\(r_v\approx\sigma^2T_s\)</span></dd></div>
+<div class="glossary-item" id="gls-nyquist-criterion"><dt>Nyquist criterion</dt><dd>Stability test that gives the number of closed-loop poles in the
+right half-plane as <span class="math inline">\(Z=N+P\)</span>, where
+<span class="math inline">\(N\)</span> is the number of clockwise
+encirclements of <span class="math inline">\(-1\)</span> by the Nyquist
+plot and <span class="math inline">\(P\)</span> the number of open-loop
+poles in the right half-plane</dd></div>
+<div class="glossary-item" id="gls-nyquist-plot"><dt>Nyquist plot</dt><dd>Polar plot of the open-loop frequency response <span
+class="math inline">\(L(j\omega)\)</span> in the complex plane, drawn
+for positive frequencies together with its mirror image for negative
+frequencies</dd></div>
+<div class="glossary-item" id="gls-observability"><dt>Observability</dt><dd>The property that the initial state can be uniquely determined from
+the input and output over a finite interval; tested by <span
+class="math inline">\(\mathrm{rank}(\mathcal{O})=n\)</span></dd></div>
+<div class="glossary-item" id="gls-observability-matrix"><dt>Observability matrix</dt><dd><span
+class="math inline">\(\mathcal{O}=[C;\;CA;\;CA^2;\;\cdots;\;CA^{n-1}]\)</span>;
+its rank determines whether <span class="math inline">\((A,C)\)</span>
+is observable</dd></div>
+<div class="glossary-item" id="gls-ocf"><dt>Observable canonical form</dt><dd>The transpose of CCF; guaranteed observable, with denominator
+coefficients in the first column of <span
+class="math inline">\(A\)</span></dd></div>
+<div class="glossary-item" id="gls-observer-controller"><dt>Observer-based controller</dt><dd>Combines state feedback with a Luenberger observer, using <span
+class="math inline">\(\hat{x}\)</span> when not all states are
+measured</dd></div>
+<div class="glossary-item" id="gls-onoff"><dt>On-off control</dt><dd>The actuator is either fully on or fully off; also called bang-bang
+control</dd></div>
+<div class="glossary-item" id="gls-open-loop"><dt>Open-loop control</dt><dd>Control without output measurement; performance depends entirely on
+calibration</dd></div>
+<div class="glossary-item" id="gls-pfe"><dt>Partial fraction expansion</dt><dd>Decomposing a rational <span class="math inline">\(F(s)\)</span> into
+simpler fractions matching known inverse-transform pairs</dd></div>
+<div class="glossary-item" id="gls-peak-time"><dt>Peak time</dt><dd><span class="math inline">\(t_p=\pi/\omega_d\)</span>; time for an
+underdamped second-order step response to reach its first maximum</dd></div>
+<div class="glossary-item" id="gls-overshoot"><dt>Percentage overshoot</dt><dd><span
+class="math inline">\(M_p=100\,e^{-\pi\zeta/\sqrt{1-\zeta^2}}\%\)</span>;
+the amount the step response exceeds its final value</dd></div>
+<div class="glossary-item" id="gls-phase-crossover"><dt>Phase crossover frequency</dt><dd><span class="math inline">\(\omega_{pc}\)</span>: frequency where the
+open-loop phase reaches <span class="math inline">\(-180^\circ\)</span>;
+used to compute gain margin</dd></div>
+<div class="glossary-item" id="gls-phase-margin"><dt>Phase margin</dt><dd><span class="math inline">\(PM=180^\circ+\angle
+L(j\omega_{gc})\)</span>; the phase lag that would bring the system to
+the stability boundary</dd></div>
+<div class="glossary-item" id="gls-pid"><dt>PID controller</dt><dd><span class="math inline">\(C(s)=K_p+K_I/s+K_Ds\)</span>; the sum of
+proportional, integral, and derivative actions; the most widely used
+industrial controller</dd></div>
+<div class="glossary-item" id="gls-plant"><dt>Plant</dt><dd>The physical system being controlled (motor, heat exchanger, vehicle,
+etc.)</dd></div>
+<div class="glossary-item" id="gls-pole-placement"><dt>Pole placement</dt><dd>Choosing <span class="math inline">\(K\)</span> so that the
+eigenvalues of <span class="math inline">\(A-BK\)</span> match desired
+closed-loop pole locations</dd></div>
+<div class="glossary-item" id="gls-poles"><dt>Poles</dt><dd>Values of <span class="math inline">\(s\)</span> making the transfer
+function denominator zero; they determine the natural modes, speed, and
+stability of the response</dd></div>
+<div class="glossary-item" id="gls-proper-tf"><dt>Proper transfer function</dt><dd>Numerator degree <span class="math inline">\(\le\)</span> denominator
+degree (<span class="math inline">\(m\le n\)</span>); strictly proper
+when <span class="math inline">\(m&lt;n\)</span></dd></div>
+<div class="glossary-item" id="gls-proportional-action"><dt>Proportional action</dt><dd>The P term of a PID controller; output proportional to the current
+error; provides immediate response but usually leaves steady-state
+error</dd></div>
+<div class="glossary-item" id="gls-reference"><dt>Reference signal</dt><dd>The desired value or set point <span
+class="math inline">\(r(t)\)</span> that the controller aims to
+track</dd></div>
+<div class="glossary-item" id="gls-resonant-peak"><dt>Resonant peak</dt><dd>A rise in <span class="math inline">\(|G(j\omega)|\)</span> near a
+lightly damped pole, corresponding to overshoot in the time domain</dd></div>
+<div class="glossary-item" id="gls-riccati"><dt>Riccati equation</dt><dd>The algebraic Riccati equation: a quadratic matrix equation whose
+positive semi-definite solution <span class="math inline">\(P\)</span>
+gives the LQR gain (through <span class="math inline">\(K=R^{-1}B^\top
+P\)</span>) or the Kalman-Bucy gain (through <span
+class="math inline">\(L=PC^\top R_v^{-1}\)</span>)</dd></div>
+<div class="glossary-item" id="gls-rise-time"><dt>Rise time</dt><dd>Time for the step response to go from 10% to 90% of its final
+value</dd></div>
+<div class="glossary-item" id="gls-root-locus"><dt>Root locus</dt><dd>The paths followed by the closed-loop poles in the <span
+class="math inline">\(s\)</span>-plane as a loop gain <span
+class="math inline">\(K\)</span> increases from zero to infinity</dd></div>
+<div class="glossary-item" id="gls-routh-array"><dt>Routh array</dt><dd>The table of coefficients in the Routh-Hurwitz test; sign changes in
+the first column equal the number of unstable roots</dd></div>
+<div class="glossary-item" id="gls-routh-hurwitz"><dt>Routh-Hurwitz criterion</dt><dd>An algebraic test determining the number of right-half-plane roots of
+a polynomial from its coefficients, without computing the roots</dd></div>
+<div class="glossary-item" id="gls-second-order"><dt>Second-order system</dt><dd><span class="math inline">\(G(s)=K\omega_n^2/(s^2+2\zeta\omega_n
+s+\omega_n^2)\)</span>; the standard model for transient-response
+analysis</dd></div>
+<div class="glossary-item" id="gls-sensitivity-function"><dt>Sensitivity function</dt><dd><span class="math inline">\(S(s)=1/(1+L(s))\)</span>, the transfer
+function from the reference to the tracking error and from an output
+disturbance to the output; its peak <span
+class="math inline">\(M_s\)</span> is the reciprocal of the shortest
+distance from the Nyquist plot to <span
+class="math inline">\(-1\)</span></dd></div>
+<div class="glossary-item" id="gls-sensor"><dt>Sensor</dt><dd>The measurement device that closes the feedback loop by converting
+the physical output into a signal for comparison with the reference</dd></div>
+<div class="glossary-item" id="gls-separation-principle"><dt>Separation principle</dt><dd>State feedback gain <span class="math inline">\(K\)</span> and
+observer gain <span class="math inline">\(L\)</span> can be designed
+independently; the closed-loop poles are the union of the controller and
+observer poles</dd></div>
+<div class="glossary-item" id="gls-settling-time"><dt>Settling time</dt><dd>Time for the step response to stay within a specified band (commonly
+2%) of the final value; approximately <span
+class="math inline">\(4/(\zeta\omega_n)\)</span></dd></div>
+<div class="glossary-item" id="gls-state-equation"><dt>State equation</dt><dd><span class="math inline">\(\dot{x}(t)=Ax(t)+Bu(t)\)</span>;
+describes how the internal state of an LTI system evolves</dd></div>
+<div class="glossary-item" id="gls-state-feedback"><dt>State feedback</dt><dd><span class="math inline">\(u=-Kx+r\)</span>; every state variable is
+fed back through a gain vector, enabling placement of all <span
+class="math inline">\(n\)</span> closed-loop poles when controllable</dd></div>
+<div class="glossary-item" id="gls-state-matrix"><dt>State matrix</dt><dd>The matrix <span class="math inline">\(A\)</span> in <span
+class="math inline">\(\dot{x}=Ax+Bu\)</span>; its eigenvalues determine
+the system’s natural modes and stability</dd></div>
+<div class="glossary-item" id="gls-state-transition"><dt>State transition matrix</dt><dd><span class="math inline">\(\Phi(t)=e^{At}\)</span>; maps <span
+class="math inline">\(x(0)\)</span> to <span
+class="math inline">\(x(t)\)</span> for the unforced system</dd></div>
+<div class="glossary-item" id="gls-state-variable"><dt>State variable</dt><dd>A variable in the minimum set needed to describe a system’s internal
+condition; together with future inputs, determines the future
+response</dd></div>
+<div class="glossary-item" id="gls-state-vector"><dt>State vector</dt><dd><span
+class="math inline">\(x(t)=[x_1(t),\ldots,x_n(t)]^\top\)</span>; its
+dimension <span class="math inline">\(n\)</span> is the system order</dd></div>
+<div class="glossary-item" id="gls-state-space"><dt>State-space representation</dt><dd><span class="math inline">\(\dot{x}=Ax+Bu\)</span>, <span
+class="math inline">\(y=Cx+Du\)</span>; a model expressed through
+matrices <span class="math inline">\(A\)</span>, <span
+class="math inline">\(B\)</span>, <span
+class="math inline">\(C\)</span>, <span
+class="math inline">\(D\)</span></dd></div>
+<div class="glossary-item" id="gls-static-error-constants"><dt>Static error constants</dt><dd><span class="math inline">\(K_p\)</span>, <span
+class="math inline">\(K_v\)</span>, <span
+class="math inline">\(K_a\)</span>: position, velocity, and acceleration
+error constants relating system type to steady-state error</dd></div>
+<div class="glossary-item" id="gls-sse"><dt>Steady-state error</dt><dd><span class="math inline">\(\lim_{t\to\infty}e(t)\)</span>; measures
+how accurately the output tracks the reference after transients
+decay</dd></div>
+<div class="glossary-item" id="gls-summing-junction"><dt>Summing junction</dt><dd>A point in a block diagram where signals are combined algebraically.
+In a standard negative-feedback loop it forms the difference between the
+reference and the measured feedback signal; for unity feedback, <span
+class="math inline">\(e(t)=r(t)-y(t)\)</span></dd></div>
+<div class="glossary-item" id="gls-system-type"><dt>System type</dt><dd>The number of free integrators (poles at <span
+class="math inline">\(s=0\)</span>) in the open-loop transfer function;
+determines which reference inputs can be tracked with zero steady-state
+error</dd></div>
+<div class="glossary-item" id="gls-time-constant"><dt>Time constant</dt><dd><span class="math inline">\(\tau\)</span> of a first-order system;
+the step response reaches 63.2% at <span
+class="math inline">\(t=\tau\)</span> and is practically complete by
+<span class="math inline">\(4\tau\)</span> to <span
+class="math inline">\(5\tau\)</span></dd></div>
+<div class="glossary-item" id="gls-transfer-function"><dt>Transfer function</dt><dd><span class="math inline">\(G(s)=Y(s)/U(s)\)</span> under zero
+initial conditions; characterises the input-output dynamics of an LTI
+system</dd></div>
+<div class="glossary-item" id="gls-unity-feedback"><dt>Unity feedback</dt><dd>Feedback with <span class="math inline">\(H(s)=1\)</span>; the output
+is compared directly with the reference</dd></div>
+<div class="glossary-item" id="gls-zeros"><dt>Zeros</dt><dd>Values of <span class="math inline">\(s\)</span> making the transfer
+function numerator zero; they shape the transient response but do not
+determine stability alone</dd></div>
+<div class="glossary-item" id="gls-ziegler-nichols"><dt>Ziegler-Nichols tuning</dt><dd>Two empirical PID tuning methods: the reaction curve method
+(open-loop step response) and the sustained oscillation method (ultimate
+gain <span class="math inline">\(K_u\)</span> and period <span
+class="math inline">\(P_u\)</span>)</dd></div>
+</dl>

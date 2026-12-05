@@ -1,594 +1,1459 @@
-<h1 id="chap:observers">Observer Design and Observer-Based Control</h1>
-<blockquote>
-<p><em>“You cannot control what you cannot see — but you can build a system that sees for you.”</em></p>
-</blockquote>
-<p>State feedback requires measuring the full state vector <span class="math inline">\(x(t)\)</span>, but in practice this is rarely possible. A DC motor controller may measure shaft position but not armature current; a robot may measure joint angles but not velocities.</p>
-<p>The solution is an <strong>observer</strong> (state estimator): a dynamic system that runs in parallel with the plant and produces an estimate <span class="math inline">\(\hat{x}(t)\)</span> from the measured output <span class="math inline">\(y(t)\)</span> and known input <span class="math inline">\(u(t)\)</span>.</p>
-
+<h1 id="chap:state_feedback">Chapter 12: State Feedback Control</h1>
+<p>Instead of feeding back only the output error, state feedback feeds back the <em>entire state vector</em> <span class="math inline">\(x(t)\)</span>. This gives <span class="math inline">\(n\)</span> gains to choose (one per state variable), which is exactly enough to place all <span class="math inline">\(n\)</span> closed-loop poles at any desired locations, provided the system is <em>controllable</em> (Chapter <a class="xref" href="#ch11" onclick="loadChapter('ch11'); return false;">11</a>).</p>
 <div class="summarybox">
-<p><span>Learning Objectives</span> After completing this chapter, you should be able to:</p>
+<div class="box-badge box-badge-summary">Learning Objectives</div>
+<p>After completing this chapter, you should be able to:</p>
 <ul>
-<li><p>Explain why observers are needed and state the observability condition for their existence.</p></li>
-<li><p>Derive the Luenberger observer equation and its error dynamics.</p></li>
-<li><p>Compute the observer gain <span class="math inline">\(L\)</span> by pole placement using the duality with state feedback.</p></li>
-<li><p>Apply the separation principle to combine observer and state feedback independently.</p></li>
-<li><p>Design an observer controller with integral action for zero steady-state error.</p></li>
-<li><p>Implement and simulate the complete design in MATLAB and Simulink.</p></li>
+<li><p>Explain the state feedback control law <span class="math inline">\(u = -Kx + r\)</span> and derive the closed-loop system matrix <span class="math inline">\(A - BK\)</span>.</p></li>
+<li><p>Translate time-domain specifications (settling time, overshoot) into desired pole locations.</p></li>
+<li><p>Compute the feedback gain <span class="math inline">\(K\)</span> by direct comparison of characteristic polynomials.</p></li>
+<li><p>Apply Ackermann’s formula to find <span class="math inline">\(K\)</span> for single-input systems.</p></li>
+<li><p>Use MATLAB’s <code>place()</code> and <code>acker()</code> commands for pole placement.</p></li>
+<li><p>Design state feedback with integral action to achieve zero steady-state tracking error.</p></li>
+<li><p>Recognise integral windup when the actuator saturates, and protect the design with back-calculation anti-windup.</p></li>
+<li><p>Extend state feedback and integral tracking to multi-input (MIMO) systems (<span class="math inline">\(K \in \mathbb{R}^{m \times n}\)</span>), explain why the gain matrix is no longer unique, and design multi-input gains using MATLAB’s <code>place()</code>.</p></li>
 </ul>
 </div>
-<h2 id="sec:observer_problem">The Observer Problem</h2>
-<p>Consider a plant in state-space form: <span class="math display">\[\begin{equation}
-    \dot{x}(t) = Ax(t) + Bu(t), \qquad y(t) = Cx(t).
-    \label{eq:plant_obs}
-\end{equation}\]</span></p>
-<p>We know the matrices <span class="math inline">\(A\)</span>, <span class="math inline">\(B\)</span>, <span class="math inline">\(C\)</span> (from our model) and we can measure <span class="math inline">\(u(t)\)</span> and <span class="math inline">\(y(t)\)</span>. We want to reconstruct <span class="math inline">\(x(t)\)</span>.</p>
-<h3 id="a-naive-approach-open-loop-simulation">A naive approach: open-loop simulation</h3>
-<p>The simplest idea is to build a copy of the plant and run it in parallel: <span class="math display">\[\begin{equation}
-    \dot{\hat{x}}(t) = A\hat{x}(t) + Bu(t).
-    \label{eq:open_loop_estimator}
-\end{equation}\]</span></p>
-<p>If we knew the exact initial condition <span class="math inline">\(\hat{x}(0) = x(0)\)</span> and the model were perfect, then <span class="math inline">\(\hat{x}(t) = x(t)\)</span> for all time.</p>
-<p>We never know the exact initial condition, and models are never perfect. Define the estimation error: <span class="math display">\[e(t) = x(t) - \hat{x}(t).\]</span> Subtracting the open-loop estimator equation from the plant equation gives: <span class="math display">\[\dot{e}(t) = Ae(t).\]</span></p>
-<p>The error follows the plant’s own dynamics. If the plant is stable, the error decays — but only as fast as the plant’s slowest pole. If the plant is unstable, the error grows without bound.</p>
-<div class="remark"><div class="env-label env-label-remark">Remark</div>
-<p>The open-loop estimator works only if the plant is stable and we are patient. In control engineering, we need the estimate to converge <em>fast</em> — much faster than the plant itself. This is what the luenberger achieves.</p>
-</div>
-<h2 id="sec:luenberger">The Luenberger Observer</h2>
-<div class="center">
-<div class="minipage">
-<p><img src="figures/David_Luenberger.png" alt="image" /><br />
-David G. Luenberger.<br />
-Photo: Stanford Engineering.</p>
-</div>
-</div>
-<p>The observer is named after David G. Luenberger, whose early work helped establish the modern state-observer framework. In his 1964 paper, he showed how the full state vector of a linear system can be reconstructed from measured inputs and outputs; his 1971 survey then organised the main observer ideas in a form that became standard in control engineering .</p>
-<p>The key insight is to use the measured output <span class="math inline">\(y(t)\)</span> to <em>correct</em> the estimate. At each instant, we compare the actual output <span class="math inline">\(y(t)\)</span> with the predicted output <span class="math inline">\(\hat{y}(t) = C\hat{x}(t)\)</span>. The difference <span class="math inline">\(y - \hat{y}\)</span> tells us how wrong our estimate is. We feed this correction back through a gain matrix <span class="math inline">\(L\)</span>:</p>
-<div class="definition"><div class="env-label env-label-definition">Definition: Luenberger Observer</div>
-<p><span class="math display">\[\begin{equation}
-        \dot{\hat{x}}(t) = A\hat{x}(t) + Bu(t) + L\bigl(y(t) - C\hat{x}(t)\bigr)
-        \label{eq:luenberger}
-\end{equation}\]</span> where <span class="math inline">\(L \in \mathbb{R}^{n \times 1}\)</span> is the <em>observer gain vector</em>.</p>
-</div>
-<p>The observer equation has three terms:</p>
-<ul>
-<li><p><span class="math inline">\(A\hat{x} + Bu\)</span>: the model prediction (same as the open-loop estimator),</p></li>
-<li><p><span class="math inline">\(L(y - C\hat{x})\)</span>: the correction term, which pushes <span class="math inline">\(\hat{x}\)</span> towards <span class="math inline">\(x\)</span> whenever the output prediction is wrong.</p></li>
-</ul>
-<figure id="fig:observer_block" data-latex-placement="htbp">
+<h2 id="sec:sf_law">The State Feedback Control Law</h2>
+<p>Consider a controllable system in state-space form: <span class="math display">\[\dot{x}(t) = Ax(t) + Bu(t), \qquad y(t) = Cx(t).\]</span></p>
+<p>The <em>state feedback</em> control law is:</p>
+<div class="definition" id="def:sf_law">
+<div class="env-label env-label-definition">Definition 12.1: State Feedback Control Law</div>
+<p><span class="math display">\[\begin{equation*}
 
-<img src="figures/ch12_tikz_01.png" style="max-width:85%;" />
-<figcaption>Observer-based state feedback controller. The observer estimates <span class="math inline">\(\hat{x}(t)\)</span> from <span class="math inline">\(u(t)\)</span> and <span class="math inline">\(y(t)\)</span>. The feedback gain <span class="math inline">\(K\)</span> uses <span class="math inline">\(\hat{x}\)</span> instead of <span class="math inline">\(x\)</span>.</figcaption>
+        u(t) = -Kx(t) + r(t)
+        
+     \tag{12.1}
+\end{equation*}\]</span> where <span class="math inline">\(K \in \mathbb{R}^{1\times n}\)</span> is the <em>feedback gain vector</em> for a single-input system (Section <a class="xref" href="#sec:mimo_state_feedback">12.12</a> extends this to a gain matrix <span class="math inline">\(K \in \mathbb{R}^{m\times n}\)</span> for multi-input systems) and <span class="math inline">\(r(t)\)</span> is the reference input.</p>
+</div>
+<p>Substituting into the state equation: <span class="math display">\[\dot{x} = Ax + B(-Kx + r) = (A - BK)x + Br.\]</span> The closed-loop system matrix is <span class="math inline">\(A_{cl} = A - BK\)</span>. The closed-loop poles are the eigenvalues of <span class="math inline">\(A - BK\)</span>.</p>
+<figure class="book-figure" id="fig:state_feedback_block">
+<img src="figures/ch12_tikz_01.png" style="max-width:92%;" alt="State feedback control: the full state vector $x(t)$ is fed back through gain $K$." loading="lazy" />
+<figcaption><strong>Figure 12.1:</strong> State feedback control: the full state vector <span
+class="math inline">\(x(t)\)</span> is fed back through gain <span
+class="math inline">\(K\)</span>.</figcaption>
 </figure>
-<h3 id="error-dynamics">Error dynamics</h3>
-<p>The estimation error <span class="math inline">\(e(t) = x(t) - \hat{x}(t)\)</span> satisfies: <span class="math display">\[\begin{align}
-    \dot{e}(t) &amp;= \dot{x}(t) - \dot{\hat{x}}(t) \notag \\
-    &amp;= \bigl[Ax + Bu\bigr] - \bigl[A\hat{x} + Bu + L(Cx - C\hat{x})\bigr] \notag \\
-    &amp;= (A - LC)\,e(t).
-    \label{eq:error_dynamics}
-\end{align}\]</span></p>
-<p>The error dynamics are governed by the eigenvalues of <span class="math inline">\(A - LC\)</span>, which determine how fast the estimation error decays.</p>
-<div class="result"><div class="env-label env-label-result">Result: Observer Error Convergence</div>
-<p>If the eigenvalues of <span class="math inline">\(A - LC\)</span> all have negative real parts, then <span class="math inline">\(e(t) \to 0\)</span> as <span class="math inline">\(t \to \infty\)</span>, regardless of the initial error <span class="math inline">\(e(0) = x(0) - \hat{x}(0)\)</span>.</p>
+<div class="remark">
+<div class="env-label env-label-remark">Remark 12.1</div>
+<p>The closed-loop characteristic polynomial is <span class="math display">\[\det(sI - A + BK) = 0.\]</span> By choosing <span class="math inline">\(K\)</span>, we can place the roots of this polynomial (the closed-loop poles) at any desired locations, if and only if <span class="math inline">\((A,B)\)</span> is controllable.</p>
 </div>
-<h3 id="choosing-the-observer-gain-l">Choosing the observer gain <span class="math inline">\(L\)</span></h3>
-<p>Choose <span class="math inline">\(L\)</span> so that <span class="math inline">\(A - LC\)</span> has eigenvalues at desired locations — the same type of pole placement problem we solved for <span class="math inline">\(K\)</span> in Chapter 11.</p>
-<p>Recall from Chapter 10 that a system is <strong>observable</strong> if and only if the observability matrix <span class="math display">\[\mathcal{O} = \begin{bmatrix} C \\ CA \\ CA^2 \\ \vdots \\ CA^{n-1} \end{bmatrix}\]</span> has full rank. The following result is the observer counterpart of the controllability condition for pole placement:</p>
-<div class="result"><div class="env-label env-label-result">Result: Observer Pole Placement</div>
-<p>The eigenvalues of <span class="math inline">\(A - LC\)</span> can be placed at arbitrary locations if and only if the pair <span class="math inline">\((A, C)\)</span> is <strong>observable</strong>.</p>
-</div>
-<div class="remark"><div class="env-label env-label-remark">Remark</div>
-<p>Compare with state feedback: <span class="math inline">\(K\)</span> places eigenvalues of <span class="math inline">\(A - BK\)</span> (requires controllability of <span class="math inline">\((A,B)\)</span>), while <span class="math inline">\(L\)</span> places eigenvalues of <span class="math inline">\(A - LC\)</span> (requires observability of <span class="math inline">\((A,C)\)</span>). The duality between controllability and observability from Chapter 10 is at work here.</p>
-</div>
-<h3 id="how-fast-should-the-observer-be">How fast should the observer be?</h3>
-<p>A practical rule of thumb:</p>
-<div class="alertbox">
-<p><span>Observer pole placement guideline</span> Place the observer poles <span class="math inline">\(3\)</span>–<span class="math inline">\(5\)</span> times faster (further left in the <span class="math inline">\(s\)</span>-plane) than the controller poles.</p>
-</div>
-<p>The observer must converge before the controller can act effectively. Too slow, and the controller acts on a poor estimate. Too fast, and the large gains in <span class="math inline">\(L\)</span> amplify sensor noise.</p>
-<h2 id="sec:computing_L">Computing the Observer Gain</h2>
-<h3 id="direct-comparison-method">Direct comparison method</h3>
+<h3 id="why-does-controllability-matter">Why does controllability matter?</h3>
+<p>If the system is not controllable, some modes cannot be influenced by the input. No choice of <span class="math inline">\(K\)</span> can move those poles. Controllability (Chapter <a class="xref" href="#ch11" onclick="loadChapter('ch11'); return false;">11</a>) is therefore a prerequisite for pole placement.</p>
+<h2 id="sec:direct_comparison">Pole Placement by Direct Comparison</h2>
+<p>The simplest method to find <span class="math inline">\(K\)</span> is to compare the closed-loop characteristic polynomial with the desired one.</p>
+<h3 id="design-procedure">Design procedure</h3>
 <ol>
-<li><p>Choose the desired observer poles <span class="math inline">\(\lambda_1, \lambda_2, \dots, \lambda_n\)</span>.</p></li>
-<li><p>Form the desired characteristic polynomial: <span class="math inline">\(\alpha_d(s) = (s - \lambda_1)(s - \lambda_2)\cdots(s - \lambda_n)\)</span>.</p></li>
-<li><p>Compute <span class="math inline">\(\det(sI - A + LC)\)</span> symbolically in terms of the unknown entries of <span class="math inline">\(L\)</span>.</p></li>
-<li><p>Match coefficients with <span class="math inline">\(\alpha_d(s)\)</span> and solve for <span class="math inline">\(L\)</span>.</p></li>
+<li><p><em>Choose desired poles</em> <span class="math inline">\(p_1, p_2, \ldots, p_n\)</span> based on performance specifications (settling time, damping, etc.).</p></li>
+<li><p><em>Form the desired characteristic polynomial:</em> <span class="math display">\[\alpha_d(s) = (s - p_1)(s - p_2)\cdots(s - p_n) = s^n + \alpha_1 s^{n-1} + \cdots + \alpha_n.\]</span></p></li>
+<li><p><em>Compute the closed-loop characteristic polynomial</em> <span class="math inline">\(\det(sI - A + BK)\)</span> symbolically in terms of <span class="math inline">\(K = [k_1 \; k_2 \; \cdots \; k_n]\)</span>.</p></li>
+<li><p><em>Match coefficients:</em> equate the coefficients of each power of <span class="math inline">\(s\)</span> to get <span class="math inline">\(n\)</span> equations in <span class="math inline">\(n\)</span> unknowns <span class="math inline">\(k_1, \ldots, k_n\)</span>.</p></li>
 </ol>
-<h3 id="using-duality">Using duality</h3>
-<p>By duality (Chapter 10), <span class="math inline">\((A, C)\)</span> observable means <span class="math inline">\((A^\top, C^\top)\)</span> is controllable, so we can compute <span class="math inline">\(L\)</span> via: <span class="math display">\[L = \texttt{place}(A^\top, C^\top, p_{\text{obs}})^\top\]</span> where <span class="math inline">\(p_{\text{obs}}\)</span> is the vector of desired observer poles.</p>
-<h3 id="matlab-implementation">MATLAB implementation</h3>
-<p>The following MATLAB code shows how to compute the observer gain using the duality trick.</p>
-<p style="font-size:0.85rem;font-weight:600;color:var(--navy);margin-bottom:0.5rem;">Computing the observer gain in MATLAB</p>
+<div class="example" id="ex:pp_2nd">
+<div class="env-label env-label-example">Example 12.1: Second-order pole placement</div>
+<p>Consider the mass-spring-damper from Chapter 3: <span class="math display">\[A = \begin{bmatrix} 0 &amp; 1 \\ -2 &amp; -3 \end{bmatrix}, \quad B = \begin{bmatrix} 0 \\ 1 \end{bmatrix}, \quad C = \begin{bmatrix} 1 &amp; 0 \end{bmatrix}.\]</span> The open-loop poles are the eigenvalues of <span class="math inline">\(A\)</span>: <span class="math display">\[\det(sI - A) = s^2 + 3s + 2 = (s+1)(s+2).\]</span> So the open-loop poles are at <span class="math inline">\(s = -1\)</span> and <span class="math inline">\(s = -2\)</span> (stable, but slow).</p>
+<p><strong>Specification:</strong> We want the closed-loop system to have <span class="math inline">\(\zeta = 0.7\)</span> and <span class="math inline">\(\omega_n = 5\)</span> rad/s. The desired poles are: <span class="math display">\[p_{1,2} = -\zeta\omega_n \pm j\omega_n\sqrt{1-\zeta^2} = -3.5 \pm j3.57.\]</span> The desired characteristic polynomial is: <span class="math display">\[\alpha_d(s) = s^2 + 2\zeta\omega_n\, s + \omega_n^2 = s^2 + 7s + 25.\]</span></p>
+<p><strong>Find <span class="math inline">\(K\)</span>:</strong> Let <span class="math inline">\(K = [k_1 \; k_2]\)</span>. Then <span class="math display">\[A - BK = \begin{bmatrix} 0 &amp; 1 \\ -2 &amp; -3 \end{bmatrix} - \begin{bmatrix} 0 \\ 1 \end{bmatrix}\begin{bmatrix} k_1 &amp; k_2 \end{bmatrix} = \begin{bmatrix} 0 &amp; 1 \\ -2-k_1 &amp; -3-k_2 \end{bmatrix}.\]</span> The closed-loop characteristic polynomial is: <span class="math display">\[\det(sI - A + BK) = s^2 + (3+k_2)s + (2+k_1).\]</span> Matching with <span class="math inline">\(s^2 + 7s + 25\)</span>: <span class="math display">\[\begin{align*}
+        3 + k_2 &amp;= 7 \quad \Rightarrow \quad k_2 = 4, \\
+        2 + k_1 &amp;= 25 \quad \Rightarrow \quad k_1 = 23.
+\end{align*}\]</span> Therefore <span class="math inline">\(K = \begin{bmatrix} 23 &amp; 4 \end{bmatrix}\)</span>.</p>
+<p><strong>Verification:</strong> <span class="math display">\[A_{cl} = A - BK = \begin{bmatrix} 0 &amp; 1 \\ -25 &amp; -7 \end{bmatrix}.\]</span> Eigenvalues: <span class="math inline">\(s^2 + 7s + 25 = 0\)</span> gives <span class="math inline">\(s = -3.5 \pm j3.57\)</span>. <span class="math inline">\(\checkmark\)</span></p>
+</div>
+<h3 id="choosing-desired-poles-from-specifications">Choosing desired poles from specifications</h3>
+<p>How do we translate time-domain specifications into pole locations? For a dominant second-order system:</p>
+<div class="summarybox">
+<div class="box-badge box-badge-summary">Pole Location from Specifications</div>
+<ul>
+<li><p><em>Settling time</em> (<span class="math inline">\(2\%\)</span> criterion): <span class="math inline">\(t_s \approx \dfrac{4}{\zeta\omega_n}\)</span> <span class="math inline">\(\Rightarrow\)</span> <span class="math inline">\(\sigma = \zeta\omega_n \approx \dfrac{4}{t_s}\)</span></p></li>
+<li><p><em>Overshoot:</em> <span class="math inline">\(M_p = e^{-\pi\zeta/\sqrt{1-\zeta^2}} \times 100\%\)</span> <span class="math inline">\(\Rightarrow\)</span> <span class="math inline">\(\zeta = \dfrac{-\ln(M_p/100)}{\sqrt{\pi^2 + \ln^2(M_p/100)}}\)</span></p></li>
+<li><p><em>Desired poles:</em> <span class="math inline">\(p_{1,2} = -\sigma \pm j\omega_d\)</span> where <span class="math inline">\(\omega_d = \sigma\dfrac{\sqrt{1-\zeta^2}}{\zeta}\)</span></p></li>
+</ul>
+</div>
+<div class="example" id="ex:pp_specs">
+<div class="env-label env-label-example">Example 12.2: Design from specifications</div>
+<p>A system has <span class="math display">\[A = \begin{bmatrix} 0 &amp; 1 \\ -1 &amp; -1 \end{bmatrix}, \quad B = \begin{bmatrix} 0 \\ 1 \end{bmatrix}.\]</span> <strong>Specification:</strong> settling time <span class="math inline">\(t_s \leq 1\)</span> s, overshoot <span class="math inline">\(M_p \leq 10\%\)</span>.</p>
+<p>From <span class="math inline">\(M_p = 10\%\)</span>: <span class="math inline">\(\zeta = \dfrac{-\ln(0.1)}{\sqrt{\pi^2 + \ln^2(0.1)}} \approx 0.59\)</span>.</p>
+<p>From <span class="math inline">\(t_s = 1\)</span> s: <span class="math inline">\(\sigma = 4/1 = 4\)</span>, so <span class="math inline">\(\omega_n = \sigma/\zeta = 4/0.59 \approx 6.78\)</span> rad/s.</p>
+<p>Desired poles: <span class="math inline">\(p_{1,2} = -4 \pm j5.47\)</span>.</p>
+<p>Desired characteristic polynomial: <span class="math inline">\(s^2 + 8s + 46\)</span>.</p>
+<p>With <span class="math inline">\(K = [k_1\; k_2]\)</span>: <span class="math display">\[\det(sI - A + BK) = s^2 + (1+k_2)s + (1+k_1).\]</span> Matching: <span class="math inline">\(k_2 = 7\)</span>, <span class="math inline">\(k_1 = 45\)</span>. So <span class="math inline">\(K = [45\; 7]\)</span>.</p>
+</div>
+<h2 id="sec:pp_ccf">Pole Placement Using Controllable Canonical Form</h2>
+<p>When the system is already in controllable canonical form (CCF), the gain computation becomes trivial. Recall from Chapter <a class="xref" href="#ch11" onclick="loadChapter('ch11'); return false;">11</a> that the CCF has <span class="math display">\[A_c = \begin{bmatrix} 0 &amp; 1 &amp; \cdots &amp; 0 \\ \vdots &amp; &amp; \ddots &amp; \vdots \\ 0 &amp; 0 &amp; \cdots &amp; 1 \\ -a_n &amp; -a_{n-1} &amp; \cdots &amp; -a_1 \end{bmatrix}, \quad B_c = \begin{bmatrix} 0 \\ \vdots \\ 0 \\ 1 \end{bmatrix}.\]</span></p>
+<p>With <span class="math inline">\(K_c = [k_1 \; k_2 \; \cdots \; k_n]\)</span>, only the last row of <span class="math inline">\(A_c\)</span> changes: <span class="math display">\[A_c - B_c K_c = \begin{bmatrix} 0 &amp; 1 &amp; \cdots &amp; 0 \\ \vdots &amp; &amp; \ddots &amp; \vdots \\ -a_n - k_1 &amp; -a_{n-1} - k_2 &amp; \cdots &amp; -a_1 - k_n \end{bmatrix}.\]</span></p>
+<p>The closed-loop characteristic polynomial is <span class="math display">\[s^n + (a_1 + k_n)s^{n-1} + \cdots + (a_n + k_1).\]</span></p>
+<p>Comparing with the desired polynomial <span class="math inline">\(s^n + \alpha_1 s^{n-1} + \cdots + \alpha_n\)</span>, each gain is simply:</p>
+<div class="remark">
+<div class="env-label env-label-remark">Remark 12.2</div>
+<p>In controllable canonical form, the feedback gains are <span class="math display">\[k_i = \alpha_{n+1-i} - a_{n+1-i}, \qquad i = 1, \ldots, n.\]</span> In other words, subtract the original coefficients from the desired ones.</p>
+</div>
+<div class="example" id="ex:pp_ccf_3rd">
+<div class="env-label env-label-example">Example 12.3: Third-order system in CCF</div>
+<p>A system in CCF has <span class="math display">\[A_c = \begin{bmatrix} 0 &amp; 1 &amp; 0 \\ 0 &amp; 0 &amp; 1 \\ -6 &amp; -11 &amp; -6 \end{bmatrix}, \quad B_c = \begin{bmatrix} 0 \\ 0 \\ 1 \end{bmatrix}.\]</span> The open-loop characteristic polynomial is <span class="math inline">\(s^3 + 6s^2 + 11s + 6 = (s+1)(s+2)(s+3)\)</span>.</p>
+<p><strong>Desired poles:</strong> <span class="math inline">\(s = -5, -5, -5\)</span> (all poles at <span class="math inline">\(-5\)</span> for fast decay).</p>
+<p>Desired polynomial: <span class="math inline">\((s+5)^3 = s^3 + 15s^2 + 75s + 125\)</span>.</p>
+<p>The gains are: <span class="math display">\[\begin{align*}
+        k_1 &amp;= 125 - 6 = 119, \\
+        k_2 &amp;= 75 - 11 = 64, \\
+        k_3 &amp;= 15 - 6 = 9.
+\end{align*}\]</span> So <span class="math inline">\(K_c = \begin{bmatrix} 119 &amp; 64 &amp; 9 \end{bmatrix}\)</span>.</p>
+</div>
+<p>For systems not in CCF, you can first transform to CCF, find <span class="math inline">\(K_c\)</span> there, and then transform <span class="math inline">\(K_c\)</span> back to the original coordinates. However, Ackermann’s formula (next section) does this automatically.</p>
+<h2 id="sec:ackermann">Ackermann’s Formula</h2>
+<p>For a single-input system, Ackermann’s formula gives the feedback gain directly, without needing to transform to CCF:</p>
+<div class="definition" id="def:ackermann">
+<div class="env-label env-label-definition">Definition 12.2: Ackermann's Formula</div>
+<p><span class="math display">\[\begin{equation*}
+
+        K = \begin{bmatrix} 0 &amp; 0 &amp; \cdots &amp; 0 &amp; 1 \end{bmatrix} \mathcal{C}^{-1}\, \alpha_d(A)
+        
+     \tag{12.4}
+\end{equation*}\]</span> where <span class="math inline">\(\mathcal{C} = [B \; AB \; \cdots \; A^{n-1}B]\)</span> is the controllability matrix and <span class="math display">\[\alpha_d(A) = A^n + \alpha_1 A^{n-1} + \cdots + \alpha_n I\]</span> is the desired characteristic polynomial evaluated at the matrix <span class="math inline">\(A\)</span>.</p>
+</div>
+<p>The formula requires <span class="math inline">\(\mathcal{C}\)</span> to be invertible, which is guaranteed if and only if the system is controllable.</p>
+<div class="example" id="ex:acker_2nd">
+<div class="env-label env-label-example">Example 12.4: Ackermann's formula for 2nd-order system</div>
+<p>Revisit Example <a class="xref" href="#ex:pp_2nd">12.1</a>: <span class="math inline">\(A = \begin{bmatrix} 0 &amp; 1 \\ -2 &amp; -3 \end{bmatrix}\)</span>, <span class="math inline">\(B = \begin{bmatrix} 0 \\ 1 \end{bmatrix}\)</span>, desired polynomial <span class="math inline">\(\alpha_d(s) = s^2 + 7s + 25\)</span>.</p>
+<p><strong>Step 1:</strong> Controllability matrix: <span class="math display">\[\mathcal{C} = \begin{bmatrix} 0 &amp; 1 \\ 1 &amp; -3 \end{bmatrix}, \quad \mathcal{C}^{-1} = \begin{bmatrix} 3 &amp; 1 \\ 1 &amp; 0 \end{bmatrix}.\]</span></p>
+<p><strong>Step 2:</strong> Evaluate <span class="math inline">\(\alpha_d(A)\)</span>: <span class="math display">\[\alpha_d(A) = A^2 + 7A + 25I = \begin{bmatrix} -2 &amp; -3 \\ 6 &amp; 7 \end{bmatrix} + \begin{bmatrix} 0 &amp; 7 \\ -14 &amp; -21 \end{bmatrix} + \begin{bmatrix} 25 &amp; 0 \\ 0 &amp; 25 \end{bmatrix} = \begin{bmatrix} 23 &amp; 4 \\ -8 &amp; 11 \end{bmatrix}.\]</span></p>
+<p><strong>Step 3:</strong> Apply the formula: <span class="math display">\[K = \begin{bmatrix} 0 &amp; 1 \end{bmatrix} \begin{bmatrix} 3 &amp; 1 \\ 1 &amp; 0 \end{bmatrix} \begin{bmatrix} 23 &amp; 4 \\ -8 &amp; 11 \end{bmatrix} = \begin{bmatrix} 0 &amp; 1 \end{bmatrix} \begin{bmatrix} 61 &amp; 23 \\ 23 &amp; 4 \end{bmatrix} = \begin{bmatrix} 23 &amp; 4 \end{bmatrix}.\]</span> This matches the result from direct comparison. <span class="math inline">\(\checkmark\)</span></p>
+</div>
+<h2 id="sec:sf_matlab">MATLAB Implementation</h2>
+<p>MATLAB provides two commands for pole placement, as shown in Listing <a class="xref" href="#lst:ch11_pole_placement">12.1</a>.</p>
+
+<div class="code-listing-block" id="lst:ch11_pole_placement" data-listing-seq="1">
+<p class="listing-caption"><strong>Listing 12.1:</strong> Pole placement in MATLAB</p>
 <div class="pyodide-runner">
 <pre><code>import numpy as np
 import control as ctrl
 
 A = np.array([[0, 1], [-2, -3]])
 B = np.array([[0], [1]])
-C = np.array([[1, 0]])
 
-# Controller poles (desired closed-loop)
-pc = [-3.5+3.57j, -3.5-3.57j]
-K = ctrl.place(A, B, pc)
+# Desired poles
+p = [-3.5+3.57j, -3.5-3.57j]
 
-# Observer poles (3-5x faster)
-po = [-15, -16]
-L = ctrl.place(A.T, C.T, po).T
+# Method 1: place() - robust, works for repeated poles (approximately)
+K = ctrl.place(A, B, p)
+print("K (place) = [%.4f  %.4f]" % (K[0,0], K[0,1]))
 
-# Verify eigenvalues
-print("Observer eigenvalues:", np.linalg.eigvals(A - L @ C))</code></pre>
+# Method 2: acker() - Ackermann's formula, exact for SISO
+K2 = ctrl.acker(A, B, p)
+print("K (acker) = [%.4f  %.4f]" % (K2[0,0], K2[0,1]))
+
+# Verify closed-loop poles
+A_cl = A - B @ K
+print("Closed-loop poles:"); print(np.linalg.eigvals(A_cl))</code></pre>
 </div>
 <pre class="matlab"><code>A = [0 1; -2 -3];
 B = [0; 1];
-C = [1 0];
 
-% Controller poles (desired closed-loop)
-pc = [-3.5+3.57j, -3.5-3.57j];
-K = place(A, B, pc);
+% Desired poles: zeta = 0.7, wn = 5 (exact imaginary part, not 3.57)
+wd = sqrt(25 - 3.5^2);           % 3.5707
+p = [-3.5+1j*wd, -3.5-1j*wd];
 
-% Observer poles (3-5x faster)
-po = [-15, -16];
-L = place(A', C', po)';
+% Method 1: place() - robust, works for repeated poles (approximately)
+K = place(A, B, p);
+fprintf('K (place) = [%.4f  %.4f]\n', K);
 
-% Verify eigenvalues
-eig(A - L*C)</code></pre>
-<h2 id="sec:obs_example">Worked Example: Observer Design for a Second-Order System</h2>
-<div class="examplebox">
-<p><span>Luenberger observer for a mass–spring–damper</span></p>
-<p>Consider the mass–spring–damper system from Chapter 11: <span class="math display">\[A = \begin{bmatrix} 0 &amp; 1 \\ -2 &amp; -3 \end{bmatrix}, \quad
-B = \begin{bmatrix} 0 \\ 1 \end{bmatrix}, \quad
-C = \begin{bmatrix} 1 &amp; 0 \end{bmatrix}.\]</span></p>
-<p>Only the position <span class="math inline">\(y = x_1\)</span> is measured. The velocity <span class="math inline">\(x_2\)</span> is not directly available.</p>
-<p><strong>Step 1: Check observability.</strong> <span class="math display">\[\mathcal{O} = \begin{bmatrix} C \\ CA \end{bmatrix} = \begin{bmatrix} 1 &amp; 0 \\ 0 &amp; 1 \end{bmatrix}, \qquad \text{rank}(\mathcal{O}) = 2 = n. \quad \checkmark\]</span></p>
-<p><strong>Step 2: Choose observer poles.</strong> Suppose the controller poles are at <span class="math inline">\(s = -3.5 \pm j3.57\)</span> (from Chapter 11). We choose observer poles <span class="math inline">\(4\times\)</span> faster: <span class="math display">\[\lambda_{1,2} = -15, \; -16.\]</span></p>
-<p><strong>Step 3: Compute <span class="math inline">\(L\)</span>.</strong> The characteristic polynomial of <span class="math inline">\(A - LC\)</span> is: <span class="math display">\[\det(sI - A + LC) = s^2 + (3 + l_1)s + (2 + l_2 + 3l_1).\]</span> The desired polynomial is: <span class="math display">\[(s + 15)(s + 16) = s^2 + 31s + 240.\]</span> Matching coefficients: <span class="math display">\[3 + l_1 = 31 \implies l_1 = 28, \qquad 2 + l_2 + 3 \times 28 = 240 \implies l_2 = 154.\]</span> Therefore: <span class="math display">\[L = \begin{bmatrix} 28 \\ 154 \end{bmatrix}.\]</span></p>
-<p><strong>Step 4: Verify.</strong> <span class="math display">\[A - LC = \begin{bmatrix} 0 &amp; 1 \\ -2 &amp; -3 \end{bmatrix} - \begin{bmatrix} 28 \\ 154 \end{bmatrix}\begin{bmatrix} 1 &amp; 0 \end{bmatrix} = \begin{bmatrix} -28 &amp; 1 \\ -156 &amp; -3 \end{bmatrix}.\]</span> Eigenvalues: <span class="math inline">\(-15\)</span> and <span class="math inline">\(-16\)</span>. <span class="math inline">\(\checkmark\)</span></p>
+% Method 2: acker() - Ackermann's formula, exact for SISO
+K2 = acker(A, B, p);
+fprintf('K (acker) = [%.4f  %.4f]\n', K2);
+
+% Verify closed-loop poles
+A_cl = A - B*K;
+fprintf('Closed-loop poles: '); disp(eig(A_cl)');</code></pre>
 </div>
-<h2 id="sec:separation">The Separation Principle</h2>
-<p>Can we simply replace <span class="math inline">\(x\)</span> with <span class="math inline">\(\hat{x}\)</span> in the feedback law <span class="math inline">\(u = -Kx + r\)</span>?</p>
-<p><span class="math display">\[\begin{equation}
-    u(t) = -K\hat{x}(t) + r(t)
-    \label{eq:output_feedback}
-\end{equation}\]</span></p>
-<p>Yes, and this is guaranteed by the <strong>separation principle</strong>:</p>
-<div class="theorem"><div class="env-label env-label-theorem">Theorem: The Separation Principle</div>
-<p>When the observer-based control law is applied to the plant, the closed-loop characteristic polynomial is: <span class="math display">\[\det(sI - A + BK) \cdot \det(sI - A + LC).\]</span> The closed-loop poles are the union of the controller poles and the observer poles. The two designs do not interact.</p>
+
+<div class="notebox">
+<div class="box-badge box-badge-note">place() vs acker()</div>
+<ul>
+<li><p><code>acker()</code> implements Ackermann’s formula exactly. It works only for single-input systems and can be numerically sensitive for high-order systems.</p></li>
+<li><p><code>place()</code> uses a more robust algorithm and also works for multi-input systems. It does not allow repeated poles at the exact same location (use slightly separated poles instead, e.g. <span class="math inline">\(-5.0\)</span> and <span class="math inline">\(-5.01\)</span>).</p></li>
+<li><p>For most textbook problems, both give the same answer.</p></li>
+</ul>
 </div>
-<p><strong>Proof sketch.</strong> Define <span class="math inline">\(e = x - \hat{x}\)</span>. The closed-loop system in the coordinates <span class="math inline">\((x, e)\)</span> is: <span class="math display">\[\begin{bmatrix} \dot{x} \\ \dot{e} \end{bmatrix}
-=
-\underbrace{\begin{bmatrix} A - BK &amp; BK \\ 0 &amp; A - LC \end{bmatrix}}_{\text{block upper-triangular}}
-\begin{bmatrix} x \\ e \end{bmatrix}
-+
-\begin{bmatrix} B \\ 0 \end{bmatrix} r.\]</span></p>
-<p>Because the matrix is block upper-triangular, its eigenvalues are those of <span class="math inline">\(A - BK\)</span> together with those of <span class="math inline">\(A - LC\)</span>. The controller poles and observer poles are completely decoupled.</p>
-<div class="remark"><div class="env-label env-label-remark">Remark</div>
-<p>The separation principle means we can design the controller and observer independently, and the combined system will have exactly the poles we intended.</p>
-</div>
-<div class="interpretation"><div class="env-label env-label-interpretation">Interpretation: What does the separation principle mean physically?</div>
-<p>The observer error <span class="math inline">\(e(t)\)</span> converges to zero with its own dynamics (<span class="math inline">\(A - LC\)</span>). Once <span class="math inline">\(\hat{x} \approx x\)</span>, the controller behaves as if it had full state measurement. The transient caused by the initial estimation error affects performance briefly, but the steady-state behaviour is identical to the full-state-feedback case.</p>
-</div>
-<h2 id="sec:obs_design_procedure">Observer-Based Controller:<br />
-Complete Design Procedure</h2>
-<p>The complete design procedure is:</p>
-<ol>
-<li><p><strong>Model</strong>: obtain the state-space model <span class="math inline">\((A, B, C)\)</span>.</p></li>
-<li><p><strong>Check controllability</strong>: verify <span class="math inline">\(\text{rank}(\mathcal{C}) = n\)</span>.</p></li>
-<li><p><strong>Check observability</strong>: verify <span class="math inline">\(\text{rank}(\mathcal{O}) = n\)</span>.</p></li>
-<li><p><strong>Design state feedback</strong>: choose desired controller poles <span class="math inline">\(p_c\)</span>, then compute the gain <span class="math display">\[K=\operatorname{place}(A,B,p_c).\]</span></p></li>
-<li><p><strong>Design observer</strong>: choose desired observer poles <span class="math inline">\(p_o\)</span> (<span class="math inline">\(3\)</span>–<span class="math inline">\(5\times\)</span> faster than <span class="math inline">\(p_c\)</span>) and compute <span class="math inline">\(L = \texttt{place}(A&#39;, C&#39;, p_o)&#39;\)</span>.</p></li>
-<li><p><strong>Combine</strong>: implement the control law <span class="math inline">\(u = -K\hat{x} + r\)</span> with the observer running in parallel.</p></li>
-<li><p><strong>Simulate and verify</strong>.</p></li>
-</ol>
-<div class="examplebox">
-<p><span>Complete observer-based controller for the mass–spring–damper</span></p>
-<p>Consider the mass–spring–damper from Chapter 11 with the transfer function <span class="math inline">\(G(s) = \dfrac{1}{s^2 + 3s + 2}\)</span>.</p>
-<p>State-space form (controllable canonical form): <span class="math display">\[A = \begin{bmatrix} 0 &amp; 1 \\ -2 &amp; -3 \end{bmatrix}, \quad
-B = \begin{bmatrix} 0 \\ 1 \end{bmatrix}, \quad
-C = \begin{bmatrix} 1 &amp; 0 \end{bmatrix}.\]</span></p>
-<p><strong>Specifications</strong>: settling time <span class="math inline">\(t_s \leq 2\)</span> s, overshoot <span class="math inline">\(\leq 10\%\)</span>.</p>
-<p>From Chapter 6, these translate to <span class="math inline">\(\zeta \geq 0.59\)</span> and <span class="math inline">\(\sigma \geq 2\)</span>. We choose controller poles at <span class="math inline">\(s = -3 \pm j3\)</span> (giving <span class="math inline">\(\zeta = 0.71\)</span>, <span class="math inline">\(\sigma = 3\)</span>).</p>
-<p><strong>Controller gain:</strong> <span class="math display">\[K = \texttt{place}(A, B, [-3+3j,\; -3-3j]) = \begin{bmatrix} 16 &amp; 3 \end{bmatrix}.\]</span></p>
-<p><strong>Observer gain</strong> (poles <span class="math inline">\(4\times\)</span> faster, at <span class="math inline">\(-12\)</span> and <span class="math inline">\(-13\)</span>): <span class="math display">\[L = \texttt{place}(A&#39;, C&#39;, [-12, -13])&#39; = \begin{bmatrix} 22 \\ 88 \end{bmatrix}.\]</span></p>
-<p><strong>MATLAB simulation:</strong> The following code builds the composite closed-loop system and plots the step response.</p>
-<p style="font-size:0.85rem;font-weight:600;color:var(--navy);margin-bottom:0.5rem;">Observer-based state feedback: closed-loop simulation</p>
+<h3 id="complete-design-and-simulation-in-matlab">Complete design and simulation in MATLAB</h3>
+
+<div class="code-listing-block" id="lst:sf_full_design" data-listing-seq="2">
+<p class="listing-caption"><strong>Listing 12.2:</strong> Full state feedback design and simulation</p>
 <div class="pyodide-runner">
 <pre><code>import numpy as np
 import matplotlib.pyplot as plt
 import control as ctrl
 
-A = np.array([[0, 1], [-2, -3]]);  B = np.array([[0], [1]]);  C = np.array([[1, 0]]);  D = 0
+A = np.array([[0, 1], [-2, -3]]); B = np.array([[0], [1]]); C = np.array([[1, 0]]); D = 0
+sys_ol = ctrl.ss(A, B, C, D)
 
-K  = ctrl.place(A, B, [-3+3j, -3-3j])
-L  = ctrl.place(A.T, C.T, [-12, -13]).T
+# Design: desired poles at -3.5 +/- j3.57
+p = [-3.5+3.57j, -3.5-3.57j]
+K = ctrl.place(A, B, p)
 
-# Closed-loop system with observer
-Acl = np.block([[A - B @ K, B @ K], [np.zeros((2, 2)), A - L @ C]])
-Bcl = np.vstack([B, np.zeros((2, 1))])
-Ccl = np.hstack([C, np.zeros((1, 2))])
+# Closed-loop system
+A_cl = A - B @ K
+sys_cl = ctrl.ss(A_cl, B, C, D)
 
-sys_cl = ctrl.ss(Acl, Bcl, Ccl, 0)
-_resp = ctrl.step_response(sys_cl)
+# Compare unit-step responses
+t = np.arange(0, 8.01, 0.01)
+_resp = ctrl.step_response(sys_ol, t)
 
-t, y = _resp.time, _resp.outputs
-plt.plot(t, y)
-plt.title('Observer-based state feedback')
-plt.grid(True)</code></pre>
-</div>
-<pre class="matlab"><code>A = [0 1; -2 -3];  B = [0; 1];  C = [1 0];  D = 0;
+t_ol, y_ol = _resp.time, _resp.outputs
+_resp = ctrl.step_response(sys_cl, t)
 
-K  = place(A, B, [-3+3j, -3-3j]);
-L  = place(A', C', [-12, -13])';
+t_cl, y_cl = _resp.time, _resp.outputs
 
-% Closed-loop system with observer
-Acl = [A-B*K, B*K; zeros(2), A-L*C];
-Bcl = [B; zeros(2,1)];
-Ccl = [C, zeros(1,2)];
-
-sys_cl = ss(Acl, Bcl, Ccl, 0);
-step(sys_cl);
-title('Observer-based state feedback');</code></pre>
-</div>
-<h2 id="sec:obs_integral">Observer-Based Controller with Integral Action</h2>
-<p>Without an integrator in the loop, the observer-based controller does not guarantee zero steady-state error for step references. The solution combines three ingredients:</p>
-<ol>
-<li><p><strong>Observer</strong>: estimates the state <span class="math inline">\(\hat{x}\)</span> from <span class="math inline">\(y\)</span> and <span class="math inline">\(u\)</span>.</p></li>
-<li><p><strong>State feedback</strong>: stabilises the system and shapes the transient response.</p></li>
-<li><p><strong>Integral action</strong>: eliminates steady-state error.</p></li>
-</ol>
-<h3 id="the-augmented-observer-based-controller">The augmented observer-based controller</h3>
-<p>Recall from Chapter 11 that integral action introduces an additional state: <span class="math display">\[\dot{x}_I(t) = r(t) - y(t) = r(t) - Cx(t).\]</span></p>
-<p>The control law is: <span class="math display">\[\begin{equation}
-    u(t) = -K\hat{x}(t) + K_I\, x_I(t)
-    \label{eq:obs_integral_law}
-\end{equation}\]</span> where <span class="math inline">\(\hat{x}\)</span> comes from the observer and <span class="math inline">\(x_I\)</span> is computed directly from the measured output (no estimation needed — <span class="math inline">\(y\)</span> is measured).</p>
-<figure id="fig:obs_integral_block" data-latex-placement="htbp">
-
-<img src="figures/ch12_tikz_02.png" style="max-width:85%;" />
-<figcaption>Observer-based state feedback with integral action. The integrator accumulates the tracking error <span class="math inline">\(r - y\)</span>, the observer estimates <span class="math inline">\(\hat{x}\)</span>, and both signals are combined to form the control input <span class="math inline">\(u\)</span>.</figcaption>
-</figure>
-<h3 id="design-procedure">Design procedure</h3>
-<ol>
-<li><p><strong>Design the augmented state feedback</strong> (as in Chapter 11):</p>
-<ul>
-<li><p>Form the augmented system with states <span class="math inline">\(\bar{x} = [x^\top \;\; x_I]^\top\)</span>.</p></li>
-<li><p>Choose <span class="math inline">\(n+1\)</span> desired controller poles.</p></li>
-<li><p>Compute <span class="math inline">\(\bar{K} = [K \;\; {-K_I}]\)</span> using <code>place()</code> on the augmented system.</p></li>
-</ul></li>
-<li><p><strong>Design the observer</strong> (on the original, non-augmented system):</p>
-<ul>
-<li><p>Choose <span class="math inline">\(n\)</span> observer poles (<span class="math inline">\(3\)</span>–<span class="math inline">\(5\times\)</span> faster).</p></li>
-<li><p>Compute <span class="math inline">\(L = \texttt{place}(A&#39;, C&#39;, p_o)&#39;\)</span>.</p></li>
-</ul></li>
-<li><p><strong>Implement</strong>: the observer estimates <span class="math inline">\(\hat{x}\)</span>; the integrator uses the measured <span class="math inline">\(y\)</span> directly; the control law is <span class="math inline">\(u = -K\hat{x} + K_I x_I\)</span>.</p></li>
-</ol>
-<div class="remark"><div class="env-label env-label-remark">Remark</div>
-<p>The integral state <span class="math inline">\(x_I\)</span> does not need to be estimated — it is computed from the measured output <span class="math inline">\(y(t)\)</span>. Therefore, the observer is designed for the original <span class="math inline">\(n\)</span>-state system, not the augmented <span class="math inline">\((n+1)\)</span>-state system.</p>
-</div>
-<div class="examplebox">
-<p><span>Observer-based controller with integral action</span></p>
-<p>Continuing the DC motor example with <span class="math inline">\(A = \left[\begin{smallmatrix} 0 &amp; 1 \\ -2 &amp; -3 \end{smallmatrix}\right]\)</span>, <span class="math inline">\(B = \left[\begin{smallmatrix} 0 \\ 1 \end{smallmatrix}\right]\)</span>, <span class="math inline">\(C = \left[\begin{smallmatrix} 1 &amp; 0 \end{smallmatrix}\right]\)</span>.</p>
-<p><strong>Augmented system</strong> (from Chapter 11): <span class="math display">\[\bar{A} = \begin{bmatrix} 0 &amp; 1 &amp; 0 \\ -2 &amp; -3 &amp; 0 \\ -1 &amp; 0 &amp; 0 \end{bmatrix}, \quad
-\bar{B} = \begin{bmatrix} 0 \\ 1 \\ 0 \end{bmatrix}.\]</span></p>
-<p><strong>Controller poles</strong>: <span class="math inline">\(-3 \pm j3\)</span> and <span class="math inline">\(-5\)</span> (the extra pole for the integrator state). <span class="math display">\[\bar{K} = \texttt{place}(\bar{A}, \bar{B}, [-3+3j,\; -3-3j,\; -5]) = \begin{bmatrix} K_1 &amp; K_2 &amp; -K_I \end{bmatrix}.\]</span> Numerically, this gives <span class="math inline">\(\bar{K} = \begin{bmatrix} 46 &amp; 8 &amp; -90 \end{bmatrix}\)</span>, so <span class="math inline">\(K = \begin{bmatrix} 46 &amp; 8 \end{bmatrix}\)</span> and <span class="math inline">\(K_I = 90\)</span>.</p>
-<p><strong>Observer poles</strong>: <span class="math inline">\(-12\)</span> and <span class="math inline">\(-13\)</span> (same as before — the observer sees the original 2-state system). <span class="math display">\[L = \texttt{place}(A&#39;, C&#39;, [-12,\; -13])&#39; = \begin{bmatrix} 22 \\ 88 \end{bmatrix}.\]</span></p>
-<p><strong>MATLAB code:</strong> The following code computes the state feedback, integral, and observer gains.</p>
-<p style="font-size:0.85rem;font-weight:600;color:var(--navy);margin-bottom:0.5rem;">Computing gains for observer-based control with integral action</p>
-<div class="pyodide-runner">
-<pre><code>import numpy as np
-import control as ctrl
-
-A = np.array([[0, 1], [-2, -3]]);  B = np.array([[0], [1]]);  C = np.array([[1, 0]])
-n = A.shape[0]
-
-# Augmented system for integral action
-Abar = np.block([[A, np.zeros((n, 1))], [-C, np.zeros((1, 1))]])
-Bbar = np.vstack([B, np.array([[0]])])
-
-# Controller poles (n+1 = 3 poles)
-pc = [-3+3j, -3-3j, -5]
-Kbar = ctrl.place(Abar, Bbar, pc)
-K  = Kbar[0, 0:n]        # state feedback gains
-KI = -Kbar[0, n]          # integral gain
-
-# Observer poles (n = 2 poles)
-po = [-12, -13]
-L = ctrl.place(A.T, C.T, po).T
-
-print("K  = [%.2f  %.2f]" % (K[0], K[1]))
-print("KI = %.2f" % KI)
-print("L  = [%.2f; %.2f]" % (L[0, 0], L[1, 0]))</code></pre>
-</div>
-<pre class="matlab"><code>A = [0 1; -2 -3];  B = [0; 1];  C = [1 0];
-n = size(A,1);
-
-% Augmented system for integral action
-Abar = [A, zeros(n,1); -C, 0];
-Bbar = [B; 0];
-
-% Controller poles (n+1 = 3 poles)
-pc = [-3+3j, -3-3j, -5];
-Kbar = place(Abar, Bbar, pc);
-K  = Kbar(1:n);        % state feedback gains
-KI = -Kbar(n+1);       % integral gain
-
-% Observer poles (n = 2 poles)
-po = [-12, -13];
-L = place(A', C', po)';
-
-fprintf('K  = [%.2f  %.2f]\n', K);
-fprintf('KI = %.2f\n', KI);
-fprintf('L  = [%.2f; %.2f]\n', L);</code></pre>
-</div>
-<div class="examplebox">
-<p><span>MATLAB: Simulating the complete observer-based controller</span></p>
-<p>We now simulate the full closed-loop system with observer, state feedback, and integral action for the mass–spring–damper. The closed-loop state vector is <span class="math inline">\(\begin{bmatrix} x^\top &amp; \hat{x}^\top &amp; x_I \end{bmatrix}^\top\)</span> (5 states in total). The following code builds the composite system matrices and uses <code>step()</code> to verify the response.</p>
-<p style="font-size:0.85rem;font-weight:600;color:var(--navy);margin-bottom:0.5rem;">Full simulation of observer-based control with integral action</p>
-<div class="pyodide-runner">
-<pre><code>import numpy as np
-import matplotlib.pyplot as plt
-import control as ctrl
-
-A = np.array([[0, 1], [-2, -3]]);  B = np.array([[0], [1]]);  C = np.array([[1, 0]]);  D = 0
-n = A.shape[0]
-
-# Augmented system for integral action
-Abar = np.block([[A, np.zeros((n, 1))], [-C, np.zeros((1, 1))]])
-Bbar = np.vstack([B, np.array([[0]])])
-
-# State feedback + integral gain (3 controller poles)
-pc = [-3+3j, -3-3j, -5]
-Kbar = ctrl.place(Abar, Bbar, pc)
-K  = Kbar[0:1, 0:n]          # K = [46  8]
-KI = -Kbar[0, n]              # KI = 90
-
-# Observer gain (2 observer poles, 4x faster)
-po = [-12, -13]
-L  = ctrl.place(A.T, C.T, po).T   # L = [22; 88]
-
-# Closed-loop in coordinates [x; xhat; xI]
-#   dx    = A*x  + B*u,         u = -K*xhat + KI*xI
-#   dxhat = (A-LC)*xhat + B*u + L*C*x
-#   dxI   = r - C*x
-Acl = np.block([
-    [A,           -B @ K,             B * KI],       # dx/dt
-    [L @ C,       A - L @ C - B @ K,  B * KI],       # dxhat/dt
-    [-C,          np.zeros((1, n)),   np.zeros((1, 1))]  # dxI/dt
-])
-Bcl = np.vstack([np.zeros((n, 1)), np.zeros((n, 1)), np.array([[1]])])   # input = r
-Ccl = np.hstack([C, np.zeros((1, n)), np.zeros((1, 1))])                 # output = y = C*x
-Dcl = 0
-
-sys_cl = ctrl.ss(Acl, Bcl, Ccl, Dcl)
-print('Closed-loop poles:'); print(np.linalg.eigvals(Acl))
-
-# Step response
-T = np.linspace(0, 5, 500)
-_resp = ctrl.forced_response(sys_cl, T=T, U=np.ones_like(T), return_x=True)
-t, y, xall = _resp.time, _resp.outputs, _resp.states
-plt.subplot(2, 1, 1)
-plt.plot(t, y.flatten(), 'b', linewidth=1.5)
-plt.axhline(1, color='k', linestyle='--')
-plt.ylabel('Output y(t)')
-plt.title('Observer-based control with integral action')
+plt.subplot(2,1,1)
+plt.plot(t_ol, np.ones_like(t_ol), 'k--', t_ol, y_ol, 'b', t_cl, y_cl, 'r', linewidth=1.5)
+plt.legend(['Reference r = 1', 'Open-loop', 'State feedback'])
+plt.title('Pole placement improves the transient but not the tracking')
+plt.ylabel('Output y')
 plt.grid(True)
 
-# True vs estimated states
-plt.subplot(2, 1, 2)
-plt.plot(t, xall[0, :], 'b', t, xall[2, :], 'r--', linewidth=1.5)
-plt.plot(t, xall[1, :], 'b:', t, xall[3, :], 'r:', linewidth=1.5)
-plt.legend(['x_1 (true)', 'xhat_1', 'x_2 (true)', 'xhat_2'])
-plt.ylabel('States'); plt.xlabel('Time (s)')
-plt.title('True vs estimated states')
-plt.grid(True)</code></pre>
+plt.subplot(2,1,2)
+plt.plot(t_ol, 1-y_ol, 'b', t_cl, 1-y_cl, 'r', linewidth=1.5)
+plt.legend(['Open-loop error', 'State feedback error'])
+plt.xlabel('Time (s)')
+plt.ylabel('Tracking error e = r-y')
+plt.grid(True)
+
+# Check performance
+info = ctrl.step_info(sys_cl)
+print("Settling time: %.2f s" % info['SettlingTime'])
+print("Overshoot: %.1f%%" % info['Overshoot'])
+print("Open-loop final value: %.4f" % ctrl.dcgain(sys_ol))
+print("State-feedback final value: %.4f" % ctrl.dcgain(sys_cl))</code></pre>
 </div>
-<pre class="matlab"><code>A = [0 1; -2 -3];  B = [0; 1];  C = [1 0];  D = 0;
-n = size(A,1);
+<pre class="matlab"><code>% Plant
+A = [0 1; -2 -3]; B = [0; 1]; C = [1 0]; D = 0;
+sys_ol = ss(A, B, C, D);
 
-% Augmented system for integral action
-Abar = [A, zeros(n,1); -C, 0];
-Bbar = [B; 0];
+% Design: desired poles at -3.5 +/- j3.5707 (zeta = 0.7, wn = 5)
+wd = sqrt(25 - 3.5^2);
+p = [-3.5+1j*wd, -3.5-1j*wd];
+K = place(A, B, p);
 
-% State feedback + integral gain (3 controller poles)
-pc = [-3+3j, -3-3j, -5];
-Kbar = place(Abar, Bbar, pc);
-K  = Kbar(1:n);          % K = [46  8]
-KI = -Kbar(n+1);         % KI = 90
+% Closed-loop system
+A_cl = A - B*K;
+sys_cl = ss(A_cl, B, C, D);
 
-% Observer gain (2 observer poles, 4x faster)
-po = [-12, -13];
-L  = place(A', C', po)';  % L = [22; 88]
+% Compare unit-step responses
+t = 0:0.01:8;
+[y_ol, t] = step(sys_ol, t);
+[y_cl, ~] = step(sys_cl, t);
 
-% Closed-loop in coordinates [x; xhat; xI]
-%   dx    = A*x  + B*u,         u = -K*xhat + KI*xI
-%   dxhat = (A-LC)*xhat + B*u + L*C*x
-%   dxI   = r - C*x
-Acl = [A,       -B*K,     B*KI;       % dx/dt
-       L*C,  A-L*C-B*K,   B*KI;       % dxhat/dt
-      -C,    zeros(1,n),     0];       % dxI/dt
-Bcl = [zeros(n,1); zeros(n,1); 1];    % input = r
-Ccl = [C, zeros(1,n), 0];             % output = y = C*x
-Dcl = 0;
-
-sys_cl = ss(Acl, Bcl, Ccl, Dcl);
-disp('Closed-loop poles:'); disp(eig(Acl));
-
-% Step response
 figure;
-[y,t,xall] = step(sys_cl, 5);
 subplot(2,1,1);
-plot(t, y, 'b', 'LineWidth', 1.5); hold on;
-yline(1, 'k--'); ylabel('Output y(t)');
-title('Observer-based control with integral action');
+plot(t, ones(size(t)), 'k--', t, y_ol, 'b', t, y_cl, 'r', 'LineWidth', 1.5);
+legend('Reference r = 1', 'Open-loop', 'State feedback');
+title('Pole placement improves the transient but not the tracking');
+ylabel('Output y');
+grid on;
 
-% True vs estimated states
 subplot(2,1,2);
-plot(t, xall(:,1), 'b', t, xall(:,3), 'r--', 'LineWidth', 1.5);
-hold on;
-plot(t, xall(:,2), 'b:', t, xall(:,4), 'r:', 'LineWidth', 1.5);
-legend('x_1 (true)','xhat_1','x_2 (true)','xhat_2');
-ylabel('States'); xlabel('Time (s)');
-title('True vs estimated states');</code></pre>
-<p>Running this code produces a step response that settles with zero steady-state error (thanks to integral action) and shows the observer estimates converging rapidly to the true states. You should see that the five closed-loop poles are exactly <span class="math inline">\(\{-3 \pm j3,\; -5,\; -12,\; -13\}\)</span> — confirming the separation principle.</p>
-</div>
-<h2 id="sec:simulink_obs">Simulink Implementation</h2>
-<p>Figure <a href="#fig:simulink_obs_block" data-reference-type="ref" data-reference="fig:simulink_obs_block">1.3</a> shows the Simulink implementation. The key components are:</p>
-<ol>
-<li><p><strong>Plant block</strong>: a State-Space block with matrices <span class="math inline">\(A\)</span>, <span class="math inline">\(B\)</span>, <span class="math inline">\(C\)</span>, <span class="math inline">\(D\)</span>.</p></li>
-<li><p><strong>Observer block</strong>: a State-Space block implementing the Luenberger observer equation, with input <span class="math inline">\([u; y]\)</span> and output <span class="math inline">\(\hat{x}\)</span>.</p></li>
-<li><p><strong>Integrator block</strong>: integrates the error <span class="math inline">\(r - y\)</span> to produce <span class="math inline">\(x_I\)</span>.</p></li>
-<li><p><strong>Gain blocks</strong>: <span class="math inline">\(-K\)</span> multiplied by <span class="math inline">\(\hat{x}\)</span>, <span class="math inline">\(K_I\)</span> multiplied by <span class="math inline">\(x_I\)</span>, summed to form <span class="math inline">\(u\)</span>.</p></li>
-</ol>
-<figure id="fig:simulink_obs_block" data-latex-placement="ht">
+plot(t, 1-y_ol, 'b', t, 1-y_cl, 'r', 'LineWidth', 1.5);
+legend('Open-loop error', 'State feedback error');
+xlabel('Time (s)');
+ylabel('Tracking error e = r-y');
+grid on;
 
-<img src="figures/ch12_tikz_03.png" style="max-width:85%;" />
-<figcaption>Observer-based output-feedback control with integral action. The outer loop subtracts <span class="math inline">\(y\)</span> from <span class="math inline">\(r\)</span> and integrates the error. The observer receives <span class="math inline">\(u\)</span> and <span class="math inline">\(y\)</span> from above; its output <span class="math inline">\(\hat{x}\)</span> passes through <span class="math inline">\(-K\)</span> back to the control summing junction.</figcaption>
+% Check performance
+info = stepinfo(sys_cl);
+fprintf('Settling time: %.2f s\n', info.SettlingTime);
+fprintf('Overshoot: %.1f%%\n', info.Overshoot);
+fprintf('Open-loop final value: %.4f\n', dcgain(sys_ol));
+fprintf('State-feedback final value: %.4f\n', dcgain(sys_cl));</code></pre>
+</div>
+
+<p>Figure <a class="xref" href="#fig:sf_tracking_problem">12.2</a> shows the responses. The pole-placement design gives a faster transient, but the tracking error does not go to zero. This motivates the integral action introduced later in this chapter.</p>
+<figure class="book-figure" id="fig:sf_tracking_problem">
+<img src="figures/state_feedback_tracking_problem.png" style="max-width:88%;" alt="Unit-step response of the open-loop plant and the pole-placed state-feedback system from Listing <a class="xref" href="#lst:sf_full_design">12.2</a>. State feedback improves the transient response, but the output still settles far below the reference because there is no integral action." loading="lazy" />
+<figcaption><strong>Figure 12.2:</strong> Unit-step response of the open-loop plant and the pole-placed
+state-feedback system from Listing &lt;a class="xref"
+href="#lst:sf_full_design"&gt;12.2&lt;/a&gt;. State feedback improves
+the transient response, but the output still settles far below the
+reference because there is no integral action.</figcaption>
 </figure>
-<p>The observer state-space block has the following matrices: <span class="math display">\[A_{\text{obs}} = A - LC, \quad B_{\text{obs}} = \begin{bmatrix} B &amp; L \end{bmatrix}, \quad C_{\text{obs}} = I_n, \quad D_{\text{obs}} = 0,\]</span> with input vector <span class="math inline">\(\begin{bmatrix} u \\ y \end{bmatrix}\)</span> and output <span class="math inline">\(\hat{x}\)</span>. The following MATLAB code sets up these matrices.</p>
-<p style="font-size:0.85rem;font-weight:600;color:var(--navy);margin-bottom:0.5rem;">Setting up the observer block in MATLAB for Simulink</p>
+<h2 id="sec:sf_tracking">The Tracking Problem</h2>
+<p>State feedback gives us the desired transient behaviour, but if we apply a step reference <span class="math inline">\(r(t) = 1\)</span>, the output generally does <em>not</em> settle at <span class="math inline">\(y = 1\)</span>.</p>
+<p>The reason: <span class="math inline">\(u = -Kx + r\)</span> has no mechanism to accumulate past errors. If the output is below the reference, nothing pushes it up over time. PID solves this with the integral term; state feedback needs the same idea.</p>
+<div class="example" id="ex:sf_no_integral">
+<div class="env-label env-label-example">Example 12.5: State feedback without integral action</div>
+<p>Consider <span class="math inline">\(A = \begin{bmatrix} 0 &amp; 1 \\ -2 &amp; -3 \end{bmatrix}\)</span>, <span class="math inline">\(B = \begin{bmatrix} 0 \\ 1 \end{bmatrix}\)</span>, <span class="math inline">\(C = \begin{bmatrix} 1 &amp; 0 \end{bmatrix}\)</span> with <span class="math inline">\(K = \begin{bmatrix} 23 &amp; 4 \end{bmatrix}\)</span> (poles at <span class="math inline">\(-3.5 \pm j3.57\)</span>).</p>
+<p>For a unit step reference <span class="math inline">\(r = 1\)</span>, the closed-loop system is <span class="math display">\[\dot{x} = (A-BK)x + Br, \qquad y = Cx.\]</span> So the transfer function from <span class="math inline">\(r\)</span> to <span class="math inline">\(y\)</span> is <span class="math display">\[G_{ry}(s) = C\bigl(sI-(A-BK)\bigr)^{-1}B = \frac{1}{s^2 + 7s + 25}.\]</span> Using the final value theorem with <span class="math inline">\(R(s) = 1/s\)</span>: <span class="math display">\[y_{ss} = \lim_{s\to 0} sY(s) = \lim_{s\to 0} s\,G_{ry}(s)\frac{1}{s}
+        = \lim_{s\to 0} \frac{1}{s^2 + 7s + 25} = \frac{1}{25} = 0.04.\]</span> Equivalently, at steady state <span class="math display">\[0 = (A-BK)x_{ss} + B, \qquad
+        y_{ss} = Cx_{ss} = -C(A-BK)^{-1}B = 0.04.\]</span> The output settles at <span class="math inline">\(0.04\)</span> instead of <span class="math inline">\(1\)</span>. The system has a massive steady-state error of <span class="math inline">\(96\%\)</span>.</p>
+</div>
+<p>State feedback alone is a <em>regulator</em>: it drives the state to zero, not to a nonzero reference.</p>
+<h3 id="why-not-just-scale-the-reference">Why not just scale the reference?</h3>
+<p>A tempting fix is to multiply the reference by a gain <span class="math inline">\(\bar{N}\)</span> so that <span class="math inline">\(u = -Kx + \bar{N}r\)</span>, choosing <span class="math inline">\(\bar{N}\)</span> to make <span class="math inline">\(y_{ss} = 1\)</span>. This requires exact knowledge of <span class="math inline">\(A\)</span>, <span class="math inline">\(B\)</span>, <span class="math inline">\(C\)</span>. Any modelling error or disturbance produces a permanent steady-state offset. The robust solution is <em>integral action</em>.</p>
+<h2 id="sec:integral_action">Integral Action in State Feedback</h2>
+<h3 id="the-idea">The idea</h3>
+<p>To achieve zero steady-state error, integrate the tracking error and use that integral as an additional feedback signal. The integral accumulates until the error reaches zero, and then it holds the control signal at the right value.</p>
+<p>Define the tracking error: <span class="math display">\[e(t) = r(t) - y(t) = r(t) - Cx(t)\]</span> and introduce a new state variable, the integral of this error: <span class="math display">\[x_I(t) = \int_0^t e(\tau)\,d\tau, \qquad \dot{x}_I(t) = e(t) = r(t) - Cx(t).\]</span></p>
+<p>The control law becomes:</p>
+<div class="definition" id="def:sf_integral">
+<div class="env-label env-label-definition">Definition 12.3: State Feedback with Integral Action</div>
+<p><span class="math display">\[\begin{equation*}
+
+        u(t) = -Kx(t) + K_I\, x_I(t)
+        
+     \tag{12.7.1}
+\end{equation*}\]</span> where <span class="math inline">\(K \in \mathbb{R}^{1 \times n}\)</span> is the state feedback gain and <span class="math inline">\(K_I \in \mathbb{R}\)</span> is the integral gain.</p>
+</div>
+<p>At steady state, <span class="math inline">\(\dot{x}_I = 0\)</span> forces <span class="math inline">\(e = r - y = 0\)</span>, so <span class="math inline">\(y = r\)</span> regardless of modelling errors or constant disturbances.</p>
+<h3 id="the-augmented-system">The augmented system</h3>
+<p>To design the gains <span class="math inline">\(K\)</span> and <span class="math inline">\(K_I\)</span> systematically, we combine the original states <span class="math inline">\(x\)</span> with the new integral state <span class="math inline">\(x_I\)</span> into an <em>augmented state vector</em>: <span class="math display">\[\bar{x}(t) = \begin{bmatrix} x(t) \\ x_I(t) \end{bmatrix}.\]</span></p>
+<p>The augmented system dynamics are: <span class="math display">\[\underbrace{\begin{bmatrix} \dot{x} \\ \dot{x}_I \end{bmatrix}}_{\dot{\bar{x}}} =
+\underbrace{\begin{bmatrix} A &amp; 0 \\ -C &amp; 0 \end{bmatrix}}_{\bar{A}}
+\underbrace{\begin{bmatrix} x \\ x_I \end{bmatrix}}_{\bar{x}} +
+\underbrace{\begin{bmatrix} B \\ 0 \end{bmatrix}}_{\bar{B}} u +
+\underbrace{\begin{bmatrix} 0 \\ 1 \end{bmatrix}}_{\bar{B}_r} r.\]</span></p>
+<p>The control law <span class="math inline">\(u = -Kx + K_I x_I\)</span> can be written as: <span class="math display">\[u = -\underbrace{\begin{bmatrix} K &amp; -K_I \end{bmatrix}}_{\bar{K}} \bar{x}.\]</span></p>
+<p>This is standard state feedback on the augmented system. The closed-loop matrix is <span class="math inline">\(\bar{A} - \bar{B}\bar{K}\)</span>, and we can place its <span class="math inline">\(n+1\)</span> eigenvalues at any desired locations, provided <span class="math inline">\((\bar{A}, \bar{B})\)</span> is controllable.</p>
+<figure class="book-figure" id="fig:sf_integral_block">
+<img src="figures/ch12_tikz_02.png" style="max-width:92%;" alt="State feedback with integral action. The integrator accumulates the tracking error $e = r - y$ and drives it to zero at steady state." loading="lazy" />
+<figcaption><strong>Figure 12.3:</strong> State feedback with integral action. The integrator accumulates the
+tracking error <span class="math inline">\(e = r - y\)</span> and drives
+it to zero at steady state.</figcaption>
+</figure>
+<div class="remark">
+<div class="env-label env-label-remark">Remark 12.3</div>
+<p>The augmented system has <span class="math inline">\(n+1\)</span> states (the original <span class="math inline">\(n\)</span> plant states plus the integral state <span class="math inline">\(x_I\)</span>). We need to place <span class="math inline">\(n+1\)</span> poles, so we have <span class="math inline">\(n+1\)</span> gains to choose: <span class="math inline">\(K = [k_1 \; \cdots \; k_n]\)</span> and <span class="math inline">\(K_I\)</span>.</p>
+</div>
+<h3 id="controllability-of-the-augmented-system">Controllability of the augmented system</h3>
+<p>For the design to work, the augmented pair <span class="math inline">\((\bar{A}, \bar{B})\)</span> must be controllable. Controllability of the plant <span class="math inline">\((A,B)\)</span> is necessary, but it is <em>not</em> enough on its own: the integral state is driven by <span class="math inline">\(-Cx\)</span>, so the way the output is measured matters as well.</p>
+<p>The condition below is stated for the SISO plant used throughout this chapter, <span class="math inline">\(\dot{x} = Ax + Bu\)</span> with <span class="math inline">\(y = Cx\)</span>, that is, with no direct feedthrough from the input to the output, so <span class="math inline">\(D = 0\)</span>.</p>
+<div class="notebox">
+<div class="box-badge box-badge-note">Controllability of the integral-augmented system (SISO)</div>
+<p>The augmented pair <span class="math inline">\((\bar{A},\bar{B})\)</span> is controllable if and only if</p>
+<ol>
+<li><p>the plant pair <span class="math inline">\((A,B)\)</span> is controllable, <em>and</em></p></li>
+<li><p><span class="math inline">\(\operatorname{rank}
+        \begin{bmatrix} A &amp; B \\ C &amp; 0 \end{bmatrix} = n+1\)</span>.</p></li>
+</ol>
+</div>
+<p>The second condition is the one that is easy to overlook, and it has a familiar meaning. When <span class="math inline">\(A\)</span> is invertible, eliminating the bottom-left block gives <span class="math display">\[\operatorname{rank}\begin{bmatrix} A &amp; B \\ C &amp; 0 \end{bmatrix}
+= n + \operatorname{rank}\bigl(CA^{-1}B\bigr),\]</span> and since the plant’s DC gain is <span class="math inline">\(G(0) = -CA^{-1}B\)</span>, condition 2 just says that the plant must have a non-zero DC gain. Consider a plant whose transfer function has a zero at <span class="math inline">\(s=0\)</span>, so that <span class="math inline">\(G(0)=0\)</span>. If the plant is asymptotically stable, a constant input then produces zero output at steady state. Whether or not it is stable, the equilibrium statement always holds: setting <span class="math inline">\(\dot{x}=0\)</span> gives <span class="math inline">\(x = -A^{-1}Bu\)</span> and hence <span class="math inline">\(y = G(0)u = 0\)</span>, so no constant input has an equilibrium with <span class="math inline">\(y \neq 0\)</span>. Integral action cannot repair that, because there is no constant control signal that holds <span class="math inline">\(y\)</span> at a non-zero reference in the first place. In multivariable language, condition 2 fails exactly when the plant has a transmission zero at the origin; for a minimal SISO realisation, this corresponds to a zero of the transfer function at <span class="math inline">\(s=0\)</span>, i.e. a factor of <span class="math inline">\(s\)</span> in the numerator.</p>
+<p>To see that plant controllability alone is not enough, keep the system of Section <a class="xref" href="#sec:sf_integral_example">12.8</a> but measure velocity instead of position: <span class="math display">\[A = \begin{bmatrix} 0 &amp; 1 \\ -2 &amp; -3 \end{bmatrix}, \quad
+B = \begin{bmatrix} 0 \\ 1 \end{bmatrix}, \quad
+C = \begin{bmatrix} 0 &amp; 1 \end{bmatrix},
+\qquad
+G(s) = \frac{s}{s^2 + 3s + 2}.\]</span> Here <span class="math inline">\((A,B)\)</span> is controllable and <span class="math inline">\(A\)</span> has no eigenvalue at the origin, yet <span class="math display">\[\begin{bmatrix} A &amp; B \\ C &amp; 0 \end{bmatrix}
+= \begin{bmatrix} 0 &amp; 1 &amp; 0 \\ -2 &amp; -3 &amp; 1 \\ 0 &amp; 1 &amp; 0 \end{bmatrix}\]</span> has two identical rows, so its rank is <span class="math inline">\(2\)</span>, not <span class="math inline">\(3\)</span>. The augmented pair is uncontrollable and no choice of <span class="math inline">\(K\)</span> and <span class="math inline">\(K_I\)</span> can place the three poles.</p>
+<p>The reason is an equilibrium argument. At any equilibrium of this plant the mass is at rest and the spring force balances the applied force, so the measured velocity is zero. A non-zero constant velocity is a perfectly possible motion, but sustaining it requires the input to keep ramping, because the spring displacement grows steadily; it is therefore not an equilibrium under a constant control input. The pole-placement design of the augmented system seeks a finite closed-loop equilibrium for which both <span class="math inline">\(\dot{x}=0\)</span> and <span class="math inline">\(\dot{x}_I=0\)</span>. The latter requires <span class="math inline">\(y=r\)</span>. For a non-zero constant velocity reference in this example, no such finite equilibrium exists under a constant control input, and the augmented pair is therefore uncontrollable.</p>
+<div class="remark">
+<div class="env-label env-label-remark">Remark 12.4</div>
+<p>A common shortcut states that it is enough for <span class="math inline">\((A,B)\)</span> to be controllable and for <span class="math inline">\(A\)</span> to have no eigenvalue at <span class="math inline">\(s=0\)</span>. The system above satisfies that shortcut and is still uncontrollable, so it is not sufficient. Neither is it necessary: the DC motor of Example <a class="xref" href="#ex:sf_dc_motor_aw">12.8</a> is a free integrator, so its <span class="math inline">\(A\)</span> <em>does</em> have an eigenvalue at the origin, and the augmented pair is controllable all the same. What blocks controllability of this integral-augmented servo system is a plant zero at the origin, not a plant pole there.</p>
+</div>
+<p>In practice, form <span class="math inline">\(\bar{A}\)</span> and <span class="math inline">\(\bar{B}\)</span> and test them directly with <code>rank(ctrb(Abar,Bbar))</code>; the two conditions above tell you what to expect and why a design fails when it does.</p>
+<h3 id="design-procedure-1">Design procedure</h3>
+<ol>
+<li><p><em>Form the augmented system</em> <span class="math inline">\((\bar{A}, \bar{B})\)</span> by appending the integral state.</p></li>
+<li><p><em>Check controllability</em> of <span class="math inline">\((\bar{A}, \bar{B})\)</span>.</p></li>
+<li><p><em>Choose <span class="math inline">\(n+1\)</span> desired poles.</em> The extra pole (from the integrator) is typically placed on the real axis, further left than the dominant poles, so it does not slow down the response.</p></li>
+<li><p><em>Compute</em> <span class="math inline">\(\bar{K} = \begin{bmatrix} K &amp; -K_I \end{bmatrix}\)</span> using <code>place()</code> or <code>acker()</code> on the augmented system.</p></li>
+<li><p><em>Extract</em> <span class="math inline">\(K\)</span> and <span class="math inline">\(K_I\)</span> from <span class="math inline">\(\bar{K}\)</span>.</p></li>
+</ol>
+<h2 id="sec:sf_integral_example">Worked Example: Mass-Spring-Damper<br />
+with Integral Action</h2>
+<div class="example" id="ex:sf_integral">
+<div class="env-label env-label-example">Example 12.6: State feedback with integral action</div>
+<p>Consider our familiar system: <span class="math display">\[A = \begin{bmatrix} 0 &amp; 1 \\ -2 &amp; -3 \end{bmatrix}, \quad B = \begin{bmatrix} 0 \\ 1 \end{bmatrix}, \quad C = \begin{bmatrix} 1 &amp; 0 \end{bmatrix}.\]</span></p>
+<p><strong>Step 1: Augmented system.</strong> <span class="math display">\[\bar{A} = \begin{bmatrix} 0 &amp; 1 &amp; 0 \\ -2 &amp; -3 &amp; 0 \\ -1 &amp; 0 &amp; 0 \end{bmatrix}, \quad
+    \bar{B} = \begin{bmatrix} 0 \\ 1 \\ 0 \end{bmatrix}.\]</span></p>
+<p><strong>Step 2: Controllability.</strong> <span class="math display">\[\bar{\mathcal{C}} = \begin{bmatrix} \bar{B} &amp; \bar{A}\bar{B} &amp; \bar{A}^2\bar{B} \end{bmatrix} = \begin{bmatrix} 0 &amp; 1 &amp; -3 \\ 1 &amp; -3 &amp; 7 \\ 0 &amp; 0 &amp; -1 \end{bmatrix}.\]</span> <span class="math inline">\(\det(\bar{\mathcal{C}}) = 1 \neq 0\)</span>. Therefore the augmented system is Controllable. <span class="math inline">\(\checkmark\)</span></p>
+<p><strong>Step 3: Desired poles.</strong> We want the original two poles to be the roots of <span class="math display">\[s^2 + 7s + 25 = 0,\]</span> which are approximately <span class="math inline">\(-3.5 \pm j3.57\)</span>, and we place the integral pole at <span class="math inline">\(-8\)</span> (fast, so it does not affect the transient): <span class="math display">\[p = [-3.5+j3.5707, \;\; -3.5-j3.5707, \;\; -8].\]</span></p>
+<p><strong>Step 4: Compute gains.</strong> The desired characteristic polynomial is <span class="math display">\[(s^2 + 7s + 25)(s+8) = s^3 + 15s^2 + 81s + 200.\]</span></p>
+<p>With <span class="math inline">\(\bar{K} = [k_1 \; k_2 \; -K_I]\)</span>, the closed-loop characteristic polynomial of <span class="math inline">\(\bar{A} - \bar{B}\bar{K}\)</span> is <span class="math display">\[\det(sI - \bar{A} + \bar{B}\bar{K}) = s^3 + (3+k_2)s^2 + (2+k_1)s + K_I.\]</span> Rather than expanding by hand for a <span class="math inline">\(3\times 3\)</span> system, we use MATLAB (Listing <a class="xref" href="#lst:ch11_integral_design">12.3</a>):</p>
+
+<div class="code-listing-block" id="lst:ch11_integral_design" data-listing-seq="3">
+<p class="listing-caption"><strong>Listing 12.3:</strong> Integral action design via augmented system.</p>
 <div class="pyodide-runner">
 <pre><code>import numpy as np
+import control as ctrl
 
-A = np.array([[0, 1], [-2, -3]])
-B = np.array([[0], [1]])
-C = np.array([[1, 0]])
-L = np.array([[22], [88]])
-n = A.shape[0]
+A = np.array([[0, 1], [-2, -3]]); B = np.array([[0], [1]]); C = np.array([[1, 0]])
 
-A_obs = A - L @ C
-B_obs = np.hstack([B, L])       # inputs: [u; y]
-C_obs = np.eye(n)               # output: full estimated state
-D_obs = np.zeros((n, 2))
+# Augmented system
+Abar = np.block([[A, np.zeros((2,1))], [-C, np.zeros((1,1))]])
+Bbar = np.vstack([B, np.array([[0]])])
 
-# These matrices define the observer state-space block
-print("A_obs ="); print(A_obs)
-print("B_obs ="); print(B_obs)
-print("C_obs ="); print(C_obs)
-print("D_obs ="); print(D_obs)</code></pre>
+# Desired poles: original pair from s^2 + 7s + 25, plus integral pole
+wd = np.sqrt(25 - 3.5**2)
+p = [-3.5+1j*wd, -3.5-1j*wd, -8]
+
+# Compute augmented gain
+Kbar = ctrl.place(Abar, Bbar, p)
+
+# Extract gains
+K  = Kbar[0, 0:2]       # state feedback gains
+KI = -Kbar[0, 2]        # integral gain (note the sign)
+
+print("K  = [%.4f  %.4f]" % (K[0], K[1]))
+print("KI = %.4f" % KI)</code></pre>
 </div>
-<pre class="matlab"><code>A_obs = A - L*C;
-B_obs = [B, L];       % inputs: [u; y]
-C_obs = eye(n);        % output: full estimated state
-D_obs = zeros(n, 2);
+<pre class="matlab"><code>A = [0 1; -2 -3]; B = [0; 1]; C = [1 0];
 
-% Use these in a Simulink State-Space block</code></pre>
-<p>For the DC motor design from the previous section, the Simulink model uses <span class="math display">\[K = \begin{bmatrix} 46 &amp; 8 \end{bmatrix}, \qquad K_I = 90, \qquad
-    L = \begin{bmatrix} 22 \\ 88 \end{bmatrix}.\]</span> With a unit-step reference and a nonzero initial observer error, the simulation should produce the responses in Figures <a href="#fig:simulink_obs_response" data-reference-type="ref" data-reference="fig:simulink_obs_response">1.4</a> and <a href="#fig:simulink_obs_states" data-reference-type="ref" data-reference="fig:simulink_obs_states">1.5</a>.</p>
-<figure id="fig:simulink_obs_response" data-latex-placement="H">
-<img src="figures/observer_simulink_response.png" style="max-width:90%;" />
+% Augmented system
+Abar = [A zeros(2,1); -C 0];
+Bbar = [B; 0];
 
-<figcaption>Closed-loop response for the observer-based controller with integral action. The top plot shows output tracking, the middle plot shows the control signal, and the bottom plot shows the decay of the estimation-error norm.</figcaption>
+	% Desired poles: original pair from s^2 + 7s + 25, plus integral pole
+	wd = sqrt(25 - 3.5^2);
+	p = [-3.5+1j*wd, -3.5-1j*wd, -8];
+
+% Compute augmented gain
+Kbar = place(Abar, Bbar, p);
+
+% Extract gains
+K  = Kbar(1:2);       % state feedback gains
+KI = -Kbar(3);        % integral gain (note the sign)
+
+fprintf('K  = [%.4f  %.4f]\n', K);
+fprintf('KI = %.4f\n', KI);</code></pre>
+</div>
+
+<p>This gives <span class="math display">\[K = \begin{bmatrix} 79 &amp; 12 \end{bmatrix},
+        \qquad
+        K_I = 200.\]</span> If you instead use the rounded pole pair <span class="math inline">\(-3.5 \pm j3.57\)</span> directly, MATLAB returns values extremely close to these.</p>
+<p><strong>Step 5: Simulate</strong> (Listing <a class="xref" href="#lst:ch11_integral_sim">12.4</a>).</p>
+
+<div class="code-listing-block" id="lst:ch11_integral_sim" data-listing-seq="4">
+<p class="listing-caption"><strong>Listing 12.4:</strong> Simulating state feedback with and without integral action.</p>
+<div class="pyodide-runner">
+<pre><code>import numpy as np
+import matplotlib.pyplot as plt
+import control as ctrl
+
+A = np.array([[0, 1], [-2, -3]]); B = np.array([[0], [1]]); C = np.array([[1, 0]])
+
+# Augmented system
+Abar = np.block([[A, np.zeros((2,1))], [-C, np.zeros((1,1))]])
+Bbar = np.vstack([B, np.array([[0]])])
+
+wd = np.sqrt(25 - 3.5**2)
+Kbar = ctrl.place(Abar, Bbar, [-3.5+1j*wd, -3.5-1j*wd, -8])
+
+Acl = Abar - Bbar @ Kbar
+Br  = np.array([[0], [0], [1]])            # reference enters through integral state
+Ccl = np.hstack([C, np.zeros((1,1))])
+sys_int = ctrl.ss(Acl, Br, Ccl, 0)
+
+# Compare with state feedback without integral action
+Ksf = ctrl.place(A, B, [-3.5+1j*wd, -3.5-1j*wd])
+sys_sf = ctrl.ss(A - B @ Ksf, B, C, 0)
+
+t = np.arange(0, 8.01, 0.01)
+_resp = ctrl.step_response(sys_sf, t)
+
+t_sf, y_sf = _resp.time, _resp.outputs
+_resp = ctrl.step_response(sys_int, t)
+
+t_int, y_int = _resp.time, _resp.outputs
+
+plt.subplot(2,1,1)
+plt.plot(t_sf, np.ones_like(t_sf), 'k--', t_sf, y_sf, 'r', t_int, y_int, 'g', linewidth=1.5)
+plt.legend(['Reference r = 1', 'Without integral action', 'With integral action'])
+plt.title('Integral action removes the steady-state tracking error')
+plt.ylabel('Output y')
+plt.grid(True)
+
+plt.subplot(2,1,2)
+plt.plot(t_sf, 1-y_sf, 'r', t_int, 1-y_int, 'g', linewidth=1.5)
+plt.legend(['Error without K_I', 'Error with K_I'])
+plt.xlabel('Time (s)')
+plt.ylabel('Tracking error e = r-y')
+plt.grid(True)</code></pre>
+</div>
+<pre class="matlab"><code>	% Closed-loop system with integral action
+	Acl = Abar - Bbar*Kbar;
+	Br  = [0; 0; 1];           % reference enters through integral state
+	sys_int = ss(Acl, Br, [C 0], 0);
+
+	% Compare with state feedback without integral action
+		wd = sqrt(25 - 3.5^2);
+		Ksf = place(A, B, [-3.5+1j*wd, -3.5-1j*wd]);
+	sys_sf = ss(A - B*Ksf, B, C, 0);
+
+	t = 0:0.01:8;
+	[y_sf, t] = step(sys_sf, t);
+	[y_int, ~] = step(sys_int, t);
+
+	figure;
+	subplot(2,1,1);
+	plot(t, ones(size(t)), 'k--', t, y_sf, 'r', t, y_int, 'g', 'LineWidth', 1.5);
+	legend('Reference r = 1', 'Without integral action', 'With integral action');
+	title('Integral action removes the steady-state tracking error');
+	ylabel('Output y');
+	grid on;
+
+	subplot(2,1,2);
+	plot(t, 1-y_sf, 'r', t, 1-y_int, 'g', 'LineWidth', 1.5);
+	legend('Error without K_I', 'Error with K_I');
+	xlabel('Time (s)');
+	ylabel('Tracking error e = r-y');
+	grid on;</code></pre>
+</div>
+
+<p>Figure <a class="xref" href="#fig:sf_integral_response">12.4</a> shows the responses produced by this simulation. The upper plot makes the practical benefit immediate: with integral action, the output converges to the unit-step reference instead of stalling at a large offset. The lower plot confirms the same point in error coordinates: <span class="math inline">\(e(t)\)</span> goes to zero only when the integral state is included.</p>
+<p>The output now tracks the step reference with zero steady-state error for this nominal design, and integral action also improves robustness to constant disturbances and modest modelling errors provided the closed loop remains stable.</p>
+</div>
+<figure class="book-figure" id="fig:sf_integral_response">
+<img src="figures/state_feedback_integral_action.png" style="max-width:88%;" alt="Comparison of state feedback with and without integral action for the same mass-spring-damper system. The integral-action design tracks the unit-step reference and drives the tracking error to zero." loading="lazy" />
+<figcaption><strong>Figure 12.4:</strong> Comparison of state feedback with and without integral action for the
+same mass-spring-damper system. The integral-action design tracks the
+unit-step reference and drives the tracking error to zero.</figcaption>
 </figure>
-<figure id="fig:simulink_obs_states" data-latex-placement="H">
-<img src="figures/observer_simulink_states.png" style="max-width:90%;" />
-
-<figcaption>True and estimated states for the same simulation. The observer states converge rapidly to the plant states, which is what the Simulink observer block should reproduce.</figcaption>
+<h2 id="sec:integral_intuition">Why Integral Action Works: An Intuitive View</h2>
+<figure class="book-figure" id="fig:integral_comparison">
+<img src="figures/ch12_tikz_03.png" style="max-width:92%;" alt="Comparison of state feedback with and without integral action. Without $K_I$, the output settles below the reference. With $K_I$, the integrator drives the error to zero." loading="lazy" />
+<figcaption><strong>Figure 12.5:</strong> Comparison of state feedback with and without integral action.
+Without <span class="math inline">\(K_I\)</span>, the output settles
+below the reference. With <span class="math inline">\(K_I\)</span>, the
+integrator drives the error to zero.</figcaption>
 </figure>
-<h2 id="sec:obs_robustness">Robustness: What Happens When the Model is Not Perfect?</h2>
-<p>What happens when the observer matrices differ from the true plant?</p>
+<p>The integral state <span class="math inline">\(x_I\)</span> acts as a memory of past error. Every instant that <span class="math inline">\(y &lt; r\)</span>, the error <span class="math inline">\(e &gt; 0\)</span> adds to <span class="math inline">\(x_I\)</span>, which increases <span class="math inline">\(K_I x_I\)</span> in the control signal, pushing the output harder towards the reference. The process stops only when <span class="math inline">\(e = 0\)</span> and <span class="math inline">\(x_I\)</span> holds steady. This is exactly what the “I” term does in PID; here it is embedded in the state feedback framework.</p>
+<p>ZRAWHTMLPLACEHOLDER1997ZZ</p>
+<p>At steady state: <span class="math inline">\(\dot{x}_I = 0 \Rightarrow e = r - y = 0 \Rightarrow y = r\)</span>. This holds regardless of the actual plant parameters, as long as the closed-loop system is stable. This is what makes integral action robust.</p>
+</div>
+<h2 id="sec:sf_rotary_pendulum">A Complete Design Example: Rotary Inverted Pendulum Tracking</h2>
+<p>This example uses the linearised Quanser rotary inverted pendulum model and the balance-design specifications given in the Quanser Controls Board lab manual <cite class="bib-cite" title="[62] Quanser Inc. \em Lab Manual: Control Systems Design and Analysis Using the Quanser Controls Board for NI ELVIS III. Markham, Ontario, Canada, 2018. Lab manual.">[62]</cite>. We assume all four states are measurable, so no observer is needed at this stage.</p>
+<figure class="book-figure" id="fig:quanser_rotary_pendulum_model">
+<img src="figures/ch12_tikz_04.png" style="max-width:92%;" alt="Rotary inverted pendulum geometry and model parameters (adapted from <cite class="bib-cite" title="[62] Quanser Inc. \em Lab Manual: Control Systems Design and Analysis Using the Quanser Controls Board for NI ELVIS III. Markham, Ontario, Canada, 2018. Lab manual.">[62]</cite>): (a) three-dimensional schematic of the servo base, horizontal rotary arm, and upright pendulum; (b) pendulum swing-plane view inward along the rotary arm showing the physical angle $\alpha$ (measured counter-clockwise from the hanging-down position $\alpha = 0$) and the small upright deviation $\tilde{\alpha} = \alpha - \pi$." loading="lazy" />
+<figcaption><strong>Figure 12.6:</strong> Rotary inverted pendulum geometry and model parameters (adapted from
+&lt;cite class="bib-cite" title="[62] Quanser Inc. <em>Lab Manual:
+Control Systems Design and Analysis Using the Quanser Controls Board for
+NI ELVIS III. Markham, Ontario, Canada, 2018. Lab
+manual."&gt;[62]&lt;/cite&gt;): (a) three-dimensional schematic of the
+servo base, horizontal rotary arm, and upright pendulum; (b) pendulum
+swing-plane view inward along the rotary arm showing the physical angle
+<span class="math inline">\(\alpha\)</span> (measured counter-clockwise
+from the hanging-down position <span class="math inline">\(\alpha =
+0\)</span>) and the small upright deviation <span
+class="math inline">\(\tilde{\alpha} = \alpha - \pi\)</span>.</em></figcaption>
+</figure>
+<div class="example" id="ex:rip_integral">
+<div class="env-label env-label-example">Example 12.7: Rotary inverted pendulum tracking with integral action</div>
+<p><strong>Problem formulation.</strong></p>
+<p>Using the model in Figure <a class="xref" href="#fig:quanser_rotary_pendulum_model">12.6</a>, let the state be <span class="math display">\[x = \begin{bmatrix} \theta &amp; \tilde{\alpha} &amp; \dot{\theta} &amp; \dot{\tilde{\alpha}} \end{bmatrix}^{\top},\]</span> where <span class="math inline">\(\theta\)</span> is the rotary arm angle. In the Quanser geometry, the physical pendulum angle <span class="math inline">\(\alpha\)</span> is measured from the hanging-down position, so the upright equilibrium corresponds to <span class="math inline">\(\alpha = \pi\)</span>. The linear balance model is therefore written in terms of the small deviation <span class="math display">\[\tilde{\alpha} = \alpha - \pi.\]</span> The control objective is to move the arm to a constant command <span class="math inline">\(\theta_r = 20^\circ\)</span> while keeping the pendulum close to the upright equilibrium, i.e. keeping <span class="math inline">\(\tilde{\alpha}\)</span> small. To make the tracking problem realistic, we also include an unknown constant actuator bias <span class="math inline">\(d = 0.30\)</span> V, representing effects such as amplifier offset or unmodelled friction.</p>
+<p>The controller must:</p>
 <ul>
-<li><p>The estimation error <span class="math inline">\(e(t)\)</span> no longer converges to exactly zero — a small residual error remains.</p></li>
-<li><p>If integral action is included, the steady-state tracking error is still zero for step references, because the integrator compensates for the model mismatch.</p></li>
-<li><p>The transient performance degrades, but the system remains stable provided the model errors are not too large.</p></li>
+<li><p>stabilise the upright pendulum,</p></li>
+<li><p>track the arm-angle command <span class="math inline">\(\theta_r\)</span>,</p></li>
+<li><p>remove the steady-state error caused by the constant bias.</p></li>
 </ul>
-<div class="remark"><div class="env-label env-label-remark">Remark</div>
-<p>This is another reason why integral action is essential in practice. Without it, any model error leads to a permanent steady-state offset. With it, the integrator absorbs the mismatch.</p>
+<p><strong>Step 1: State-space model from the Quanser manual.</strong></p>
+<p>The representative linearised model given in the Quanser lab manual is <cite class="bib-cite" title="[62] Quanser Inc. \em Lab Manual: Control Systems Design and Analysis Using the Quanser Controls Board for NI ELVIS III. Markham, Ontario, Canada, 2018. Lab manual.">[62]</cite> <span class="math display">\[\dot{x} = Ax + Bu, \qquad y = Cx + Du\]</span> with <span class="math display">\[A = \begin{bmatrix}
+        0 &amp; 0 &amp; 1 &amp; 0 \\
+        0 &amp; 0 &amp; 0 &amp; 1 \\
+        0 &amp; 149.23 &amp; -0.0104 &amp; 0 \\
+        0 &amp; 261.53 &amp; -0.0103 &amp; 0
+    \end{bmatrix},
+    \quad
+    B = \begin{bmatrix}
+        0 \\ 0 \\ 49.72 \\ 49.13
+    \end{bmatrix},\]</span> <span class="math display">\[C = \begin{bmatrix}
+        1 &amp; 0 &amp; 0 &amp; 0 \\
+        0 &amp; 1 &amp; 0 &amp; 0
+    \end{bmatrix},
+    \quad
+    D = \begin{bmatrix}
+        0 \\ 0
+    \end{bmatrix}.\]</span> Only <span class="math inline">\(\theta\)</span> and the physical pendulum angle are measured directly; in this worked example we assume <span class="math inline">\(\dot{\theta}\)</span> and <span class="math inline">\(\dot{\tilde{\alpha}}\)</span> are also available, for example from filtered differentiation of encoder signals.</p>
+<p>The open-loop poles are approximately <span class="math display">\[0,\quad -0.00452,\quad -16.1748,\quad +16.1690.\]</span> Because one pole is in the right-half plane, this is the linearisation about the <em>upright</em> equilibrium, not the hanging-down equilibrium. That is exactly what we need for balance control.</p>
+<p><strong>Step 2: Check controllability.</strong></p>
+<p>Before placing poles, verify that the pair <span class="math inline">\((A,B)\)</span> is controllable (Listing <a class="xref" href="#lst:ch11_rip_ctrb">12.5</a>):</p>
+
+<div class="code-listing-block" id="lst:ch11_rip_ctrb" data-listing-seq="5">
+<p class="listing-caption"><strong>Listing 12.5:</strong> RIP controllability check.</p>
+<div class="pyodide-runner">
+<pre><code>import numpy as np
+import control as ctrl
+
+A = np.array([[0, 0, 1, 0],
+              [0, 0, 0, 1],
+              [0, 149.23, -0.0104, 0],
+              [0, 261.53, -0.0103, 0]])
+
+B = np.array([[0], [0], [49.72], [49.13]])
+
+print("rank(ctrb) =", np.linalg.matrix_rank(ctrl.ctrb(A, B)))   # returns 4</code></pre>
 </div>
-<h2 id="sec:ch11_summary">Summary</h2>
+<pre class="matlab"><code>A = [0 0 1 0;
+     0 0 0 1;
+     0 149.23 -0.0104 0;
+     0 261.53 -0.0103 0];
+
+B = [0; 0; 49.72; 49.13];
+
+rank(ctrb(A,B))   % returns 4</code></pre>
+</div>
+
+<p>So full-state feedback can assign the four closed-loop poles arbitrarily.</p>
+<p><strong>Step 3: First design a balance controller.</strong></p>
+<p>We start from the Quanser manual specifications for the balance problem <cite class="bib-cite" title="[62] Quanser Inc. \em Lab Manual: Control Systems Design and Analysis Using the Quanser Controls Board for NI ELVIS III. Markham, Ontario, Canada, 2018. Lab manual.">[62]</cite>: <span class="math display">\[\zeta = 0.7, \qquad \omega_n = 4~\text{rad/s}.\]</span> This gives the dominant pair <span class="math display">\[p_{1,2} = -\zeta \omega_n \pm j\omega_n\sqrt{1-\zeta^2}
+    = -2.8 \pm j2.8566.\]</span> As in the manual, place the remaining poles at <span class="math display">\[p_3 = -30, \qquad p_4 = -40.\]</span> In MATLAB (Listing <a class="xref" href="#lst:ch11_rip_balance">12.6</a>):</p>
+
+<div class="code-listing-block" id="lst:ch11_rip_balance" data-listing-seq="6">
+<p class="listing-caption"><strong>Listing 12.6:</strong> RIP balance controller pole placement.</p>
+
+<pre class="matlab"><code>zeta = 0.7; wn = 4;
+wd = wn*sqrt(1-zeta^2);   % 2.8566 rad/s
+p = [-zeta*wn+1j*wd, -zeta*wn-1j*wd, -30, -40];
+K = place(A, B, p)</code></pre>
+</div>
+
+<p>which gives <span class="math display">\[K = \begin{bmatrix}
+        -3.3853 &amp; 41.4787 &amp; -1.3825 &amp; 2.9377
+    \end{bmatrix}.\]</span></p>
+<p>If the model were exact and no disturbance were present, a reference prefilter <span class="math display">\[N_r = -\frac{1}{C_r(A-BK)^{-1}B}, \qquad
+    C_r = \begin{bmatrix} 1 &amp; 0 &amp; 0 &amp; 0 \end{bmatrix},\]</span> makes the arm angle track a constant command. For this model, <span class="math display">\[N_r = -3.3853.\]</span></p>
+<p><strong>Step 4: Why the balance controller is not enough for robust tracking.</strong></p>
+<p>With a constant input bias <span class="math inline">\(d\)</span>, the practical control law becomes <span class="math display">\[u = -Kx + N_r r, \qquad
+    \dot{x} = (A-BK)x + BN_r r + Bd.\]</span> At steady state, <span class="math display">\[0 = (A-BK)x_{ss} + B(N_r r + d),\]</span> so the tracked arm angle is <span class="math display">\[\theta_{ss} = -C_r(A-BK)^{-1}B(N_r r + d).\]</span> Now substitute the prefilter chosen in Step 3: <span class="math display">\[N_r = -\frac{1}{C_r(A-BK)^{-1}B}.\]</span> Then <span class="math display">\[\theta_{ss}
+    = -C_r(A-BK)^{-1}B\,N_r\,r - C_r(A-BK)^{-1}B\,d
+    = r - C_r(A-BK)^{-1}B\,d.\]</span> Hence the steady-state tracking error is <span class="math display">\[e_{ss} = r - \theta_{ss} = C_r(A-BK)^{-1}B\,d.\]</span> The prefilter <span class="math inline">\(N_r\)</span> cancels the nominal steady-state gain only when <span class="math inline">\(d=0\)</span>. A constant bias adds an extra term that is not cancelled, so the steady-state error is generally nonzero. Therefore, even though state feedback stabilises the pendulum, it does <em>not</em> guarantee zero steady-state tracking error in the presence of constant disturbances.</p>
+<p><strong>Step 5: Add integral action on the arm-angle error.</strong></p>
+<p>Define the integral state <span class="math display">\[x_I = \int (r-\theta)\,dt,
+    \qquad
+    \dot{x}_I = r - C_r x.\]</span> The augmented model is <span class="math display">\[\dot{\bar{x}} = \bar{A}\bar{x} + \bar{B}u + B_r r,
+    \qquad
+    \bar{x} = \begin{bmatrix} x \\ x_I \end{bmatrix},\]</span> with <span class="math display">\[\bar{A} =
+    \begin{bmatrix}
+        A &amp; 0 \\
+        -C_r &amp; 0
+    \end{bmatrix},
+    \qquad
+    \bar{B} =
+    \begin{bmatrix}
+        B \\ 0
+    \end{bmatrix},
+    \qquad
+    B_r =
+    \begin{bmatrix}
+        0 \\ 0 \\ 0 \\ 0 \\ 1
+    \end{bmatrix}.\]</span></p>
+<p>We keep the four balance poles and add one extra pole for the integral state: <span class="math display">\[p_5 = -6.\]</span> This pole is fast enough to remove the bias promptly, but not so fast that it makes the control unnecessarily aggressive.</p>
+<p><strong>Step 6: Compute the augmented gain.</strong></p>
+<p>The augmented pair <span class="math inline">\((\bar{A},\bar{B})\)</span> must also be controllable (Listing <a class="xref" href="#lst:ch11_rip_integral">12.7</a>):</p>
+
+<div class="code-listing-block" id="lst:ch11_rip_integral" data-listing-seq="7">
+<p class="listing-caption"><strong>Listing 12.7:</strong> RIP augmented system with integral action.</p>
+<div class="pyodide-runner">
+<pre><code>import numpy as np
+import control as ctrl
+
+A = np.array([[0, 0, 1, 0],
+              [0, 0, 0, 1],
+              [0, 149.23, -0.0104, 0],
+              [0, 261.53, -0.0103, 0]])
+B = np.array([[0], [0], [49.72], [49.13]])
+
+Cr   = np.array([[1, 0, 0, 0]])
+Abar = np.block([[A, np.zeros((4,1))], [-Cr, np.zeros((1,1))]])
+Bbar = np.vstack([B, np.array([[0]])])
+
+print("rank(ctrb) =", np.linalg.matrix_rank(ctrl.ctrb(Abar, Bbar)))   # returns 5
+
+pbar = [-2.8+2.8566j, -2.8-2.8566j, -30, -40, -6]
+Kbar = ctrl.place(Abar, Bbar, pbar)
+print("Kbar =", Kbar)</code></pre>
+</div>
+<pre class="matlab"><code>Cr   = [1 0 0 0];
+Abar = [A zeros(4,1);
+       -Cr 0];
+Bbar = [B; 0];
+
+rank(ctrb(Abar,Bbar))   % returns 5
+
+pbar = [p, -6];   % balance poles plus the integral pole
+Kbar = place(Abar, Bbar, pbar)</code></pre>
+</div>
+
+<p>This gives <span class="math display">\[\bar{K} = \begin{bmatrix}
+        -11.6792 &amp; 59.1050 &amp; -3.2617 &amp; 4.9616 &amp; 20.3117
+    \end{bmatrix}.\]</span> Using the chapter convention <span class="math inline">\(\bar{K} = \begin{bmatrix} K &amp; -K_I \end{bmatrix}\)</span>, this means <span class="math display">\[K_I = -20.3117.\]</span> The negative sign is not a mistake. For this particular linearised model, a positive arm-angle command requires a negative steady-state motor voltage, so both the reference prefilter and the integral gain are negative in the convention <span class="math inline">\(u = -Kx + K_I x_I\)</span>.</p>
+<p><strong>Step 7: Simulate the tracking problem.</strong></p>
+<p>The following MATLAB script compares:</p>
+<ul>
+<li><p>state feedback with reference prefilter only, and</p></li>
+<li><p>state feedback with integral action,</p></li>
+</ul>
+<p>for the same <span class="math inline">\(20^\circ\)</span> command and the same constant bias <span class="math inline">\(d=0.30\)</span> V (Listing <a class="xref" href="#lst:ch11_rip_tracking_sim">12.8</a>).</p>
+
+<div class="code-listing-block" id="lst:ch11_rip_tracking_sim" data-listing-seq="8">
+<p class="listing-caption"><strong>Listing 12.8:</strong> RIP tracking simulation: prefilter vs integral action.</p>
+<div class="pyodide-runner">
+<pre><code>import numpy as np
+import matplotlib.pyplot as plt
+import control as ctrl
+
+A = np.array([[0, 0, 1, 0],
+              [0, 0, 0, 1],
+              [0, 149.23, -0.0104, 0],
+              [0, 261.53, -0.0103, 0]])
+B = np.array([[0], [0], [49.72], [49.13]])
+Cr = np.array([[1, 0, 0, 0]])
+
+# State feedback without integral action
+p = [-2.8+2.8566j, -2.8-2.8566j, -30, -40]
+K = ctrl.place(A, B, p)
+Nr = -1.0 / (Cr @ np.linalg.solve(A - B @ K, B))
+Nr = Nr[0, 0]
+
+Acl_sf = A - B @ K
+Bsf = np.hstack([B * Nr, B])           # inputs [r; d]
+sys_sf = ctrl.ss(Acl_sf, Bsf, np.eye(4), np.zeros((4, 2)))
+
+# State feedback with integral action
+Abar = np.block([[A, np.zeros((4, 1))], [-Cr, np.zeros((1, 1))]])
+Bbar = np.vstack([B, np.array([[0]])])
+Br = np.array([[0], [0], [0], [0], [1]])
+Bd = np.vstack([B, np.array([[0]])])
+
+pbar = [-2.8+2.8566j, -2.8-2.8566j, -30, -40, -6]
+Kbar = ctrl.place(Abar, Bbar, pbar)
+
+Acl_int = Abar - Bbar @ Kbar
+sys_int = ctrl.ss(Acl_int, np.hstack([Br, Bd]), np.eye(5), np.zeros((5, 2)))
+
+t = np.arange(0, 8.005, 0.005)
+r_cmd = np.deg2rad(20) * np.ones_like(t)
+d_cmd = 0.30 * np.ones_like(t)
+U = np.vstack([r_cmd, d_cmd])
+
+_resp = ctrl.forced_response(sys_sf, T=t, U=U)
+
+
+t_sf, xsf = _resp.time, _resp.outputs
+_resp = ctrl.forced_response(sys_int, T=t, U=U)
+
+t_int, zint = _resp.time, _resp.outputs
+
+theta_sf = np.rad2deg(xsf[0, :])
+alpha_tilde_sf = np.rad2deg(xsf[1, :])
+theta_int = np.rad2deg(zint[0, :])
+alpha_tilde_int = np.rad2deg(zint[1, :])
+
+plt.subplot(2, 2, 1)
+plt.plot(t, 20*np.ones_like(t), 'k--', t_sf, theta_sf, 'r', t_int, theta_int, 'g', linewidth=1.5)
+plt.legend(['Reference', 'State feedback + Nr', 'With integral action'])
+plt.ylabel('theta (deg)'); plt.grid(True)
+
+plt.subplot(2, 2, 2)
+plt.plot(t_sf, 20-theta_sf, 'r', t_int, 20-theta_int, 'g', linewidth=1.5)
+plt.ylabel('Tracking error (deg)'); plt.grid(True)
+
+plt.subplot(2, 2, 3)
+plt.plot(t_sf, alpha_tilde_sf, 'r', t_int, alpha_tilde_int, 'g', linewidth=1.5)
+plt.xlabel('Time (s)'); plt.ylabel('alpha from upright (deg)'); plt.grid(True)
+
+plt.subplot(2, 2, 4)
+u_sf = -(K @ xsf[0:4, :]).flatten() + Nr*np.deg2rad(20)
+u_int = -(Kbar @ zint).flatten()
+plt.plot(t_sf, u_sf, 'r', t_int, u_int, 'g', linewidth=1.5)
+plt.xlabel('Time (s)'); plt.ylabel('u (V)'); plt.grid(True)</code></pre>
+</div>
+<pre class="matlab"><code>A = [0 0 1 0;
+     0 0 0 1;
+     0 149.23 -0.0104 0;
+     0 261.53 -0.0103 0];
+B = [0; 0; 49.72; 49.13];
+Cr = [1 0 0 0];
+
+% State feedback without integral action
+zeta = 0.7; wn = 4;
+wd = wn*sqrt(1-zeta^2);   % 2.8566 rad/s
+p = [-zeta*wn+1j*wd, -zeta*wn-1j*wd, -30, -40];
+K = place(A, B, p);
+Nr = -1/(Cr * ((A - B*K)\B));
+
+Acl_sf = A - B*K;
+Bsf = [B*Nr  B];           % inputs [r; d]
+sys_sf = ss(Acl_sf, Bsf, eye(4), zeros(4,2));
+
+% State feedback with integral action
+Abar = [A zeros(4,1);
+       -Cr 0];
+Bbar = [B; 0];
+Br = [0; 0; 0; 0; 1];
+Bd = [B; 0];
+
+pbar = [p, -6];   % balance poles plus the integral pole
+Kbar = place(Abar, Bbar, pbar);
+
+Acl_int = Abar - Bbar*Kbar;
+sys_int = ss(Acl_int, [Br Bd], eye(5), zeros(5,2));
+
+t = 0:0.005:8;
+r = deg2rad(20) * ones(size(t));
+d = 0.30 * ones(size(t));
+U = [r(:) d(:)];
+
+xsf = lsim(sys_sf, U, t);
+zint = lsim(sys_int, U, t);
+
+theta_sf = rad2deg(xsf(:,1));
+alpha_tilde_sf = rad2deg(xsf(:,2));
+theta_int = rad2deg(zint(:,1));
+alpha_tilde_int = rad2deg(zint(:,2));
+
+u_sf = -xsf*K.' + Nr*deg2rad(20);
+u_int = -zint*Kbar.';
+
+figure;
+subplot(2,2,1);
+plot(t, 20*ones(size(t)), 'k--', t, theta_sf, 'r', t, theta_int, 'g', 'LineWidth', 1.5);
+legend('Reference', 'State feedback + N_r', 'With integral action');
+ylabel('\theta (deg)'); grid on;
+
+subplot(2,2,2);
+plot(t, 20-theta_sf, 'r', t, 20-theta_int, 'g', 'LineWidth', 1.5);
+ylabel('Tracking error (deg)'); grid on;
+
+subplot(2,2,3);
+plot(t, alpha_tilde_sf, 'r', t, alpha_tilde_int, 'g', 'LineWidth', 1.5);
+xlabel('Time (s)'); ylabel('\alpha from upright (deg)'); grid on;
+
+subplot(2,2,4);
+plot(t, u_sf, 'r', t, u_int, 'g', 'LineWidth', 1.5);
+xlabel('Time (s)'); ylabel('u (V)'); grid on;</code></pre>
+</div>
+
+<p>Figure <a class="xref" href="#fig:rip_integral_tracking">12.7</a> shows the result. The red curves correspond to the balance controller with a reference prefilter only; the green curves include the integral state. Without the integrator, the arm settles at about <span class="math inline">\(14.9^\circ\)</span> instead of <span class="math inline">\(20^\circ\)</span>, so the steady-state tracking error is about <span class="math inline">\(5.1^\circ\)</span>. With integral action, the arm reaches the command and the error goes to zero, while the pendulum deviation from upright remains small.</p>
+<p>From the simulation: <span class="math display">\[\theta_{ss,\text{no int}} \approx 14.9^\circ,
+    \qquad
+    \theta_{ss,\text{int}} \approx 20.0^\circ,\]</span> and the integral-action design keeps <span class="math display">\[\max |\tilde{\alpha}(t)| \approx 0.95^\circ,
+    \qquad
+    \max |u(t)| \approx 0.41~\text{V},\]</span> which is comfortably within the additional Quanser implementation limits of pendulum deflection and control effort quoted in the same lab manual <cite class="bib-cite" title="[62] Quanser Inc. \em Lab Manual: Control Systems Design and Analysis Using the Quanser Controls Board for NI ELVIS III. Markham, Ontario, Canada, 2018. Lab manual.">[62]</cite>.</p>
+<p><strong>Conclusion.</strong></p>
+<p>For the rotary inverted pendulum, ordinary state feedback is excellent for <em>balancing</em>, but integral action is what makes the design a reliable <em>tracking controller</em> in the presence of constant disturbances and modelling errors.</p>
+</div>
+<figure class="book-figure" id="fig:rip_integral_tracking">
+<img src="figures/state_feedback_rotary_pendulum_tracking.png" style="max-width:95%;" alt="Rotary inverted pendulum tracking with a constant actuator bias of $0.30$ V. Integral action removes the arm-angle offset while keeping the pendulum deviation from upright small." loading="lazy" />
+<figcaption><strong>Figure 12.7:</strong> Rotary inverted pendulum tracking with a constant actuator bias of
+<span class="math inline">\(0.30\)</span> V. Integral action removes the
+arm-angle offset while keeping the pendulum deviation from upright
+small.</figcaption>
+</figure>
+<h2 id="sec:sf_antiwindup">Anti-Windup for Integral State Feedback</h2>
+<p>Every design in this chapter so far has assumed that the actuator delivers exactly the input the control law asks for. Real actuators cannot. A motor drive is limited by its supply voltage, a valve is fully open at 100%, a control surface reaches a mechanical stop. Whenever the commanded input exceeds what the hardware can produce, the plant receives the <em>saturated</em> signal <span class="math display">\[\begin{equation*}
+
+    u_{\mathrm{sat}} = \mathrm{sat}(u) =
+    \begin{cases}
+        u_{\max}, &amp; u &gt; u_{\max}, \\[2pt]
+        u, &amp; -u_{\max} \le u \le u_{\max}, \\[2pt]
+        -u_{\max}, &amp; u &lt; -u_{\max}.
+    \end{cases}
+    
+ \tag{12.2}
+\end{equation*}\]</span> Section <a class="xref" href="#ch08" onclick="loadChapter('ch08'); return false;">8.9.2</a> met this problem in its PID form, where the consequence is integral windup. Integral state feedback suffers from it for exactly the same reason, and the remedy carries across essentially unchanged.</p>
+<h3 id="what-goes-wrong-under-saturation">What goes wrong under saturation</h3>
+<p>Recall the integral-action design of Section <a class="xref" href="#sec:integral_action">12.7</a>: <span class="math display">\[\begin{equation*}
+
+    \dot{x}_I = r - y, \qquad u = -Kx + K_I x_I .
+    
+ \tag{12.3}
+\end{equation*}\]</span> While <span class="math inline">\(|u| \le u_{\max}\)</span> the plant receives <span class="math inline">\(u\)</span> and the closed loop behaves exactly as designed. Once the demand exceeds the limit the plant receives <span class="math inline">\(u_{\max}\)</span> instead, and any further increase in <span class="math inline">\(u\)</span> produces no change at the plant at all. For the duration of the saturation the feedback path is effectively broken and the loop is running open.</p>
+<p>The integral state, however, keeps running. Equation <a class="xref" href="#eq:sf_integral_recap">(12.3)</a> continues to accumulate <span class="math inline">\(r-y\)</span>, and since <span class="math inline">\(y\)</span> is still far from <span class="math inline">\(r\)</span> during a large transient, <span class="math inline">\(x_I\)</span> grows well past the value it needs at steady state. By the time the output reaches the reference, <span class="math inline">\(x_I\)</span> is far too large, so the commanded input stays hard on the limit even though the error has already changed sign. The only mechanism available to reduce <span class="math inline">\(x_I\)</span> is to integrate <em>negative</em> error, which means the output must overshoot and remain overshot for long enough to discharge the integrator. The symptoms are large overshoot followed by a slow recovery, and neither is predicted by the pole locations that were placed so carefully.</p>
+<h3 id="back-calculation-anti-windup">Back-calculation anti-windup</h3>
+<p>The remedy is to drive the integrator with an additional term proportional to the difference between the input that was commanded and the input that was actually applied.</p>
+<div class="definition" id="def:sf_backcalc">
+<div class="env-label env-label-definition">Definition 12.4: Back-calculation anti-windup</div>
+<p>Replace the integral state equation by <span class="math display">\[\begin{equation*}
+
+        \boxed{\;\dot{x}_I = (r - y) + K_{aw}\bigl(u_{\mathrm{sat}} - u\bigr)\;}
+        \qquad u = -Kx + K_I x_I,
+        
+     \tag{12.4}
+\end{equation*}\]</span> where <span class="math inline">\(u_{\mathrm{sat}} = \mathrm{sat}(u)\)</span> is given by Equation <a class="xref" href="#eq:sf_saturation">(12.2)</a> and <span class="math inline">\(K_{aw} &gt; 0\)</span> is the <em>back-calculation gain</em>. The signal <span class="math inline">\(u_{\mathrm{sat}} - u\)</span> is the amount of demand the actuator could not deliver.</p>
+</div>
+<p>Two properties make this a safe modification to an existing design.</p>
+<ul>
+<li><p><em>It is exactly inactive when the actuator is not saturated.</em> If <span class="math inline">\(|u| \le u_{\max}\)</span> then <span class="math inline">\(u_{\mathrm{sat}} = u\)</span>, the correction term is identically zero, and Equation <a class="xref" href="#eq:sf_antiwindup">(12.4)</a> reduces to <span class="math inline">\(\dot{x}_I = r - y\)</span>. The pole placement carried out on the augmented system is therefore untouched: the closed-loop poles, the small-signal transient response, and the zero steady-state error of the nominal design all survive unchanged. Anti-windup is added <em>after</em> the design, not as part of it.</p></li>
+<li><p><em>It opposes further accumulation while the actuator is saturated.</em> On the upper limit <span class="math inline">\(u &gt; u_{\max}\)</span>, so <span class="math inline">\(u_{\mathrm{sat}} - u &lt; 0\)</span> and the correction subtracts from <span class="math inline">\(\dot{x}_I\)</span>. The larger the excess demand, the stronger the correction, so <span class="math inline">\(x_I\)</span> settles near the value that holds <span class="math inline">\(u\)</span> at the limit instead of running far beyond it.</p></li>
+</ul>
+<p>Setting <span class="math inline">\(K_{aw} = 0\)</span> recovers the unprotected design of Section <a class="xref" href="#sec:integral_action">12.7</a>. This is convenient in practice: one simulation, run twice with different <span class="math inline">\(K_{aw}\)</span>, produces both the protected and the unprotected response. Figure <a class="xref" href="#fig:sf_antiwindup_block">12.8</a> shows the resulting structure.</p>
+<figure class="book-figure" id="fig:sf_antiwindup_block">
+<img src="figures/ch12_tikz_05.png" style="max-width:92%;" alt="State feedback with integral action and back-calculation anti-windup. The lower loop measures how much demand the actuator could not deliver, $u_{\mathrm{sat}} - u$, and feeds it back into the integrator input. When the actuator is not saturated this signal is zero and the diagram reduces exactly to Figure <a class="xref" href="#fig:sf_integral_block">12.3</a>." loading="lazy" />
+<figcaption><strong>Figure 12.8:</strong> State feedback with integral action and back-calculation anti-windup.
+The lower loop measures how much demand the actuator could not deliver,
+<span class="math inline">\(u_{\mathrm{sat}} - u\)</span>, and feeds it
+back into the integrator input. When the actuator is not saturated this
+signal is zero and the diagram reduces exactly to Figure &lt;a
+class="xref" href="#fig:sf_integral_block"&gt;12.3&lt;/a&gt;.</figcaption>
+</figure>
+<h3 id="choosing-the-back-calculation-gain">Choosing the back-calculation gain</h3>
+<p>While the actuator sits on a limit, <span class="math inline">\(u_{\mathrm{sat}}\)</span> is constant and substituting <span class="math inline">\(u = -Kx + K_I x_I\)</span> into Equation <a class="xref" href="#eq:sf_antiwindup">(12.4)</a> gives <span class="math display">\[\begin{equation*}
+
+    \dot{x}_I = -\underbrace{K_{aw}K_I}_{\text{unwinding rate}} x_I + \bigl[(r-y) + K_{aw}(u_{\max} + Kx)\bigr].
+    
+ \tag{12.11.3}
+\end{equation*}\]</span> The bracketed terms are bounded, so the integral state behaves like a first-order system with time constant <span class="math display">\[\begin{equation*}
+
+    T_{aw} = \frac{1}{K_{aw} K_I},
+    
+ \tag{12.5}
+\end{equation*}\]</span> instead of integrating without limit. This gives a direct design rule: pick <span class="math inline">\(K_{aw}\)</span> so that <span class="math inline">\(T_{aw}\)</span> is of the same order as the dominant closed-loop time constant. Making <span class="math inline">\(T_{aw}\)</span> much larger leaves the integrator essentially unprotected; making it very much smaller pins <span class="math inline">\(x_I\)</span> so hard to the limit that the integrator is slow to rebuild once the actuator comes off the rail, and any noise present in <span class="math inline">\(u\)</span> is injected straight into the integrator.</p>
+<div class="remark">
+<div class="env-label env-label-remark">Remark 12.6</div>
+<p>Back-calculation is one of the two remedies introduced for PID control in Section <a class="xref" href="#ch08" onclick="loadChapter('ch08'); return false;">8.9.2</a>; the other is <em>clamping</em>, which simply stops the integration whenever the actuator is saturated. Clamping is equivalent to the limiting case <span class="math inline">\(K_{aw} \to \infty\)</span> in the sense that it also prevents accumulation, but it offers no tuning freedom. Back-calculation is preferred here because <span class="math inline">\(K_{aw}\)</span> gives explicit control over how quickly the integral state unwinds.</p>
+</div>
+<div class="example" id="ex:sf_dc_motor_aw">
+<div class="env-label env-label-example">Example 12.8: Anti-Windup for a DC Motor Position Servo</div>
+<p><strong>The system.</strong> A permanent-magnet DC motor drives a solid disc of mass <span class="math inline">\(m = 0.1\)</span> kg and radius <span class="math inline">\(r_d = 0.05\)</span> m, giving a rotor inertia <span class="math inline">\(J = \tfrac{1}{2}m r_d^2 = 1.25\times 10^{-4}\)</span> kg m<span class="math inline">\(^2\)</span>. The remaining parameters are viscous friction <span class="math inline">\(b = 9.5\times 10^{-6}\)</span> N m s, torque constant <span class="math inline">\(k_t = 0.0187\)</span> N m/A, back-EMF constant <span class="math inline">\(k_e = 0.0191\)</span> V s/rad, armature resistance <span class="math inline">\(R = 0.6~\Omega\)</span> and armature inductance <span class="math inline">\(L = 0.35\)</span> mH <cite class="bib-cite" title="[12] Simone Bertoni. DC motor state feedback control –- offset free. https://github.com/simorxb/DC-Motor-State-Feedback-Control-Offset-Free, 2024. Open-source MATLAB/Simulink example.">[12]</cite>. The motor is driven from a bridge whose output is limited to <span class="math inline">\(\pm 3.5\)</span> V. Figure <a class="xref" href="#fig:sf_dc_motor_schematic">12.9</a> shows the arrangement.</p>
+<figure class="book-figure" id="fig:sf_dc_motor_schematic">
+<img src="figures/ch12_tikz_06.png" style="max-width:92%;" alt="The DC motor position servo. The bridge applies $V_a$ across the armature, driving a current $i_a$ through the resistance $R$ and inductance $L$. The machine converts that current into shaft torque $\tau = k_t i_a$ and, turning at speed $\omega$, generates a back-EMF $e_a = k_e \omega$ that opposes the applied voltage. The load is a solid disc of inertia $J = \tfrac{1}{2} m r_d^2$. The $\pm 3.5$ V limit on $V_a$ is the saturation that makes anti-windup necessary." loading="lazy" />
+<figcaption><strong>Figure 12.9:</strong> The DC motor position servo. The bridge applies <span
+class="math inline">\(V_a\)</span> across the armature, driving a
+current <span class="math inline">\(i_a\)</span> through the resistance
+<span class="math inline">\(R\)</span> and inductance <span
+class="math inline">\(L\)</span>. The machine converts that current into
+shaft torque <span class="math inline">\(\tau = k_t i_a\)</span> and,
+turning at speed <span class="math inline">\(\omega\)</span>, generates
+a back-EMF <span class="math inline">\(e_a = k_e \omega\)</span> that
+opposes the applied voltage. The load is a solid disc of inertia <span
+class="math inline">\(J = \tfrac{1}{2} m r_d^2\)</span>. The <span
+class="math inline">\(\pm 3.5\)</span> V limit on <span
+class="math inline">\(V_a\)</span> is the saturation that makes
+anti-windup necessary.</figcaption>
+</figure>
+<p>With the state vector <span class="math inline">\(x = [\theta \;\; \omega \;\; i]^\top\)</span> (shaft angle, shaft speed, armature current), input <span class="math inline">\(u = v\)</span> (terminal voltage) and measured output <span class="math inline">\(y = \theta\)</span>, the electrical and mechanical equations give <span class="math display">\[A = \begin{bmatrix} 0 &amp; 1 &amp; 0 \\ 0 &amp; -b/J &amp; k_t/J \\ 0 &amp; -k_e/L &amp; -R/L \end{bmatrix},
+    \quad
+    B = \begin{bmatrix} 0 \\ 0 \\ 1/L \end{bmatrix},
+    \quad
+    C = \begin{bmatrix} 1 &amp; 0 &amp; 0 \end{bmatrix}.\]</span> The feedback structure is the unity-feedback arrangement of Figure <a class="xref" href="#fig:sf_antiwindup_block">12.8</a>: the measured angle is compared with the reference to form <span class="math inline">\(e = r - \theta\)</span>, and all three states are fed back.</p>
+<p><strong>Step 1: Augment and check controllability.</strong> Note that <span class="math inline">\(A\)</span> has an eigenvalue at <span class="math inline">\(s=0\)</span>, because <span class="math inline">\(\dot{\theta} = \omega\)</span> makes the motor a free integrator from voltage to angle. A pole at the origin is no obstacle to integral action: what Section <a class="xref" href="#sec:integral_action">12.7</a> rules out is a plant <em>zero</em> at the origin, and this motor has none, since <span class="math display">\[\operatorname{rank}\begin{bmatrix} A &amp; B \\ C &amp; 0 \end{bmatrix} = 4 .\]</span> Listing <a class="xref" href="#lst:ch11_aw_design">12.9</a> confirms the ranks directly: <span class="math display">\[\operatorname{rank}\bigl(\mathcal{C}(A,B)\bigr) = 3,
+    \qquad
+    \operatorname{rank}\bigl(\mathcal{C}(\bar{A},\bar{B})\bigr) = 4,\]</span> so the augmented system is controllable and all four poles can be placed.</p>
+<p><strong>Step 2: Place the poles.</strong> Choosing the four poles at <span class="math inline">\(\{-15, -16, -17, -18\}\)</span> rad/s gives a fast, well-damped response with the integral mode deliberately grouped with the others. MATLAB returns <span class="math display">\[K = \begin{bmatrix} 0.0418 &amp; -0.0153 &amp; -0.5769 \end{bmatrix},
+    \qquad
+    K_I = 0.1718 ,\]</span> and the closed-loop eigenvalues of <span class="math inline">\(\bar{A} - \bar{B}\bar{K}\)</span> are exactly the four requested values.</p>
+
+<div class="code-listing-block" id="lst:ch11_aw_design" data-listing-seq="9">
+<p class="listing-caption"><strong>Listing 12.9:</strong> DC motor: augmented system and pole placement.</p>
+
+<pre class="matlab"><code>% Motor parameters
+m = 0.1; rd = 0.05;
+J = 0.5*m*rd^2;          % rotor inertia (kg m^2)
+b = 9.5e-6;              % viscous friction (N m s)
+kt = 0.0187;             % torque constant (N m/A)
+ke = 0.0191;             % back-EMF constant (V s/rad)
+R = 0.6;  L = 0.35e-3;   % armature resistance (ohm), inductance (H)
+
+A = [0     1      0;
+     0  -b/J   kt/J;
+     0 -ke/L  -R/L];
+B = [0; 0; 1/L];
+C = [1 0 0];
+
+% Augment with the integral state xI = int(r - y) dt
+Abar = [A zeros(3,1); -C 0];
+Bbar = [B; 0];
+
+rank(ctrb(A, B))              % 3  -- plant is controllable
+rank(ctrb(Abar, Bbar))        % 4  -- augmented system is controllable
+
+Kbar = place(Abar, Bbar, [-15 -16 -17 -18]);
+K  = Kbar(1:3);               % state feedback gains
+KI = -Kbar(4);                % integral gain</code></pre>
+</div>
+
+<p><strong>Step 3: Recognise that the design will saturate.</strong> The command is a step of <span class="math inline">\(15\pi \approx 47.1\)</span> rad (seven and a half turns) applied at <span class="math inline">\(t = 1\)</span> s, and at <span class="math inline">\(t = 2.5\)</span> s a constant load torque of <span class="math inline">\(0.1\)</span> N m is applied to the shaft. Simulated <em>without</em> any voltage limit, the design asks for a peak of <span class="math inline">\(8.28\)</span> V, roughly <span class="math inline">\(2.4\)</span> times what the <span class="math inline">\(3.5\)</span> V bridge can supply. Saturation is therefore not an edge case here; it is the normal operating condition for this manoeuvre, and windup is guaranteed unless something is done about it.</p>
+<p><strong>Step 4: Simulate with saturation and anti-windup.</strong> The essential detail in Listing <a class="xref" href="#lst:ch11_aw_sim">12.10</a> is that the saturation is applied <em>inside</em> the derivative function: the plant is driven by <code>usat</code> while the control law computes <code>u</code>, and the integral state is driven by Equation <a class="xref" href="#eq:sf_antiwindup">(12.4)</a>. Running the same code with <code>Kaw = 0</code> reproduces the unprotected design.</p>
+
+<div class="code-listing-block" id="lst:ch11_aw_sim" data-listing-seq="10">
+<p class="listing-caption"><strong>Listing 12.10:</strong> DC motor: closed-loop simulation with actuator saturation and
+back-calculation anti-windup.</p>
+
+<pre class="matlab"><code>v_max = 3.5;             % actuator limit (V)
+Kaw   = 40;              % back-calculation gain (0 disables anti-windup)
+r_amp = 15*pi;           % reference step (rad), applied at t = 1 s
+tau_d = 0.1;             % load torque (N m), applied at t = 2.5 s
+Bd    = [0; 1/J; 0];     % load torque enters the mechanical equation
+
+h = 5e-5;  t = (0:h:5)';           % fixed-step grid
+z = zeros(numel(t), 4);            % states [theta; omega; i; xI]
+
+f = @(tt, zz) dcmotor_aw(tt, zz, A, B, Bd, C, K, KI, ...
+                        r_amp, tau_d, v_max, Kaw);
+
+for k = 1:numel(t)-1               % classical RK4 integration
+    zk = z(k,:)';
+    k1 = f(t(k),     zk);
+    k2 = f(t(k)+h/2, zk + h/2*k1);
+    k3 = f(t(k)+h/2, zk + h/2*k2);
+    k4 = f(t(k)+h,   zk + h*k3);
+    z(k+1,:) = (zk + h/6*(k1 + 2*k2 + 2*k3 + k4))';
+end
+
+theta = z(:,1);                    % shaft angle
+u     = -z(:,1:3)*K' + KI*z(:,4);  % commanded voltage
+usat  = min(max(u, -v_max), v_max);% voltage actually applied
+
+function dz = dcmotor_aw(t, z, A, B, Bd, C, K, KI, ...
+                         r_amp, tau_d, v_max, Kaw)
+x = z(1:3);  xI = z(4);
+r  = r_amp * (t &gt;= 1.0);            % step reference
+td = tau_d * (t &gt;= 2.5);            % load torque disturbance
+u    = -K*x + KI*xI;                % what the control law asks for
+usat = min(max(u, -v_max), v_max);  % what the actuator delivers
+dz = [A*x + B*usat + Bd*td;         % plant is driven by usat, not u
+      (r - C*x) + Kaw*(usat - u)];  % back-calculation anti-windup
+end</code></pre>
+</div>
+
+<p><strong>Step 5: Compare the responses.</strong> Figure <a class="xref" href="#fig:sf_dc_motor_aw">12.10</a> shows the result. The blue trace is the unsaturated design, included as a benchmark for what the pole placement promised. The red trace is that same controller driving the real <span class="math inline">\(\pm 3.5\)</span> V actuator with no anti-windup, and the green trace adds back-calculation with <span class="math inline">\(K_{aw} = 40\)</span>. The quantitative comparison over the step (before the disturbance arrives) is:</p>
+<div class="center">
+<table>
+<thead>
+<tr>
+<th style="text-align: left;"></th>
+<th style="text-align: center;"><strong>Unsaturated</strong></th>
+<th style="text-align: center;"><strong>Saturated, no AW</strong></th>
+<th style="text-align: center;"><strong>Saturated, with AW</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Overshoot</td>
+<td style="text-align: center;"><span class="math inline">\(0.0\%\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(20.2\%\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0.6\%\)</span></td>
+</tr>
+<tr>
+<td style="text-align: left;">Settling time (2%)</td>
+<td style="text-align: center;"><span class="math inline">\(0.554\)</span> s</td>
+<td style="text-align: center;"><span class="math inline">\(0.868\)</span> s</td>
+<td style="text-align: center;"><span class="math inline">\(0.537\)</span> s</td>
+</tr>
+<tr>
+<td style="text-align: left;">Time on the limits</td>
+<td style="text-align: center;">n/a</td>
+<td style="text-align: center;"><span class="math inline">\(0.513\)</span> s</td>
+<td style="text-align: center;"><span class="math inline">\(0.296\)</span> s</td>
+</tr>
+<tr>
+<td style="text-align: left;">Peak <span class="math inline">\(|x_I|\)</span></td>
+<td style="text-align: center;">n/a</td>
+<td style="text-align: center;"><span class="math inline">\(13.76\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(11.54\)</span></td>
+</tr>
+<tr>
+<td style="text-align: left;">Peak <span class="math inline">\(|i|\)</span></td>
+<td style="text-align: center;">n/a</td>
+<td style="text-align: center;"><span class="math inline">\(9.20\)</span> A</td>
+<td style="text-align: center;"><span class="math inline">\(5.53\)</span> A</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Without anti-windup the motor overshoots the commanded position by more than nine radians and takes over half a second longer to settle than the nominal design predicted. With anti-windup the overshoot is essentially removed and the settling time is <span class="math inline">\(0.537\)</span> s, which is effectively the same as the <span class="math inline">\(0.554\)</span> s of the unsaturated benchmark. This is the point worth taking away: anti-windup does not make the motor slew any faster (the rise still takes as long as <span class="math inline">\(3.5\)</span> V permits), but by preventing the integrator from running away it removes the overshoot and the slow discharge that follow, so the limited design recovers essentially the settling behaviour that was designed for.</p>
+<p><strong>Step 6: The disturbance.</strong> From <span class="math inline">\(t = 2.5\)</span> s the load torque must be held by motor torque alone, requiring a steady current of <span class="math inline">\(\tau_d / k_t = 5.35\)</span> A and a steady terminal voltage of <span class="math inline">\(R \, i = 3.21\)</span> V, about <span class="math inline">\(92\%\)</span> of the available <span class="math inline">\(3.5\)</span> V. The initial excursion is <span class="math inline">\(7.81\%\)</span> of the commanded angle <em>for both designs</em>, and necessarily so: the actuator saturates immediately, and while it is on the limit no control law can do better than full voltage. Anti-windup cannot improve the part of the response that the hardware alone determines.</p>
+<p>The recovery is where the two differ. Without anti-windup the integrator winds up a second time during this saturated interval, so the angle then undershoots to <span class="math inline">\(-6.0\%\)</span> and takes <span class="math inline">\(1.162\)</span> s to return to the <span class="math inline">\(2\%\)</span> band. With anti-windup the undershoot is only <span class="math inline">\(-0.3\%\)</span> and recovery takes <span class="math inline">\(0.632\)</span> s. In both cases the final angle error is numerically zero (<span class="math inline">\(3.3\times 10^{-8}\)</span> and <span class="math inline">\(1.7\times 10^{-10}\)</span> rad respectively), confirming that anti-windup does not compromise the offset-free property that integral action was added to provide.</p>
+<figure class="book-figure" id="fig:sf_dc_motor_aw">
+<img src="figures/state_feedback_dc_motor_antiwindup.png" style="max-width:92%;" alt="DC motor position control with integral state feedback against a $\pm 3.5$ V actuator limit. Top: shaft angle. Middle: applied voltage, showing the extended period spent on the limit. Bottom: armature current. The unprotected design (red) overshoots by $20.2%$; back-calculation anti-windup (green) reduces this to $0.6%$ and also lowers the peak current during the step from $9.20$ A to $5.53$ A." loading="lazy" />
+<figcaption><strong>Figure 12.10:</strong> DC motor position control with integral state feedback against a
+<span class="math inline">\(\pm 3.5\)</span> V actuator limit. Top:
+shaft angle. Middle: applied voltage, showing the extended period spent
+on the limit. Bottom: armature current. The unprotected design (red)
+overshoots by <span class="math inline">\(20.2\%\)</span>;
+back-calculation anti-windup (green) reduces this to <span
+class="math inline">\(0.6\%\)</span> and also lowers the peak current
+during the step from <span class="math inline">\(9.20\)</span> A to
+<span class="math inline">\(5.53\)</span> A.</figcaption>
+</figure>
+<p><strong>Step 7: Confirm the mechanism.</strong> Figure <a class="xref" href="#fig:sf_dc_motor_windup">12.11</a> shows the two internal signals that explain the difference. The upper plot tracks the integral state: without anti-windup <span class="math inline">\(x_I\)</span> climbs to <span class="math inline">\(13.76\)</span> before the output ever reaches the reference, well past the steady value of <span class="math inline">\(10.76\)</span> that the design actually needs, and that excess has to be discharged by overshooting. With anti-windup <span class="math inline">\(x_I\)</span> peaks at <span class="math inline">\(11.54\)</span> and approaches its steady value directly. The lower plot shows the commanded voltage <span class="math inline">\(u\)</span>: without anti-windup it reaches <span class="math inline">\(4.09\)</span> V, well above a limit the hardware cannot exceed, so that demand does nothing but accumulate error inside the integrator.</p>
+<figure class="book-figure" id="fig:sf_dc_motor_windup">
+<img src="figures/state_feedback_dc_motor_windup_mechanism.png" style="max-width:92%;" alt="The windup mechanism. Top: the integral state $x_I$, which overshoots its required steady value of $10.76$ when the actuator limit is ignored. Bottom: the commanded voltage $u$, which exceeds the $\pm 3.5$ V limit that the hardware can actually deliver. The excess demand is precisely the signal $u_{\mathrm{sat}} - u$ that back-calculation feeds back." loading="lazy" />
+<figcaption><strong>Figure 12.11:</strong> The windup mechanism. Top: the integral state <span
+class="math inline">\(x_I\)</span>, which overshoots its required steady
+value of <span class="math inline">\(10.76\)</span> when the actuator
+limit is ignored. Bottom: the commanded voltage <span
+class="math inline">\(u\)</span>, which exceeds the <span
+class="math inline">\(\pm 3.5\)</span> V limit that the hardware can
+actually deliver. The excess demand is precisely the signal <span
+class="math inline">\(u_{\mathrm{sat}} - u\)</span> that
+back-calculation feeds back.</figcaption>
+</figure>
+<p><strong>Step 8: Sensitivity to <span class="math inline">\(K_{aw}\)</span>.</strong> Repeating the simulation over a range of back-calculation gains gives the trend predicted by Equation <a class="xref" href="#eq:sf_aw_tc">(12.5)</a>:</p>
+<div class="center">
+<table>
+<thead>
+<tr>
+<th style="text-align: left;"><span class="math inline">\(K_{aw}\)</span></th>
+<th style="text-align: center;"><span class="math inline">\(0\)</span></th>
+<th style="text-align: center;"><span class="math inline">\(5\)</span></th>
+<th style="text-align: center;"><span class="math inline">\(10\)</span></th>
+<th style="text-align: center;"><span class="math inline">\(20\)</span></th>
+<th style="text-align: center;"><span class="math inline">\(40\)</span></th>
+<th style="text-align: center;"><span class="math inline">\(100\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><span class="math inline">\(T_{aw} = 1/(K_{aw}K_I)\)</span> (s)</td>
+<td style="text-align: center;"><span class="math inline">\(\infty\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(1.164\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0.582\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0.291\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0.146\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0.058\)</span></td>
+</tr>
+<tr>
+<td style="text-align: left;">Overshoot (%)</td>
+<td style="text-align: center;"><span class="math inline">\(20.2\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(14.0\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(9.8\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(4.7\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0.6\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0.0\)</span></td>
+</tr>
+<tr>
+<td style="text-align: left;">Settling time (2%) (s)</td>
+<td style="text-align: center;"><span class="math inline">\(0.868\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0.857\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0.825\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0.750\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0.537\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0.639\)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The dominant closed-loop time constant is <span class="math inline">\(1/15 = 0.067\)</span> s, so the design rule given above suggests an unwinding time constant of the same order. The choice <span class="math inline">\(K_{aw} = 40\)</span> gives <span class="math inline">\(T_{aw} = 0.146\)</span> s and is the best compromise in the table: increasing <span class="math inline">\(K_{aw}\)</span> to <span class="math inline">\(100\)</span> removes the last <span class="math inline">\(0.6\%\)</span> of overshoot but lengthens the settling time again, because the integral state is held so close to the limit that it must be rebuilt before the motor can be brought smoothly to rest.</p>
+<p><strong>Conclusion.</strong> Pole placement fixes the behaviour of the closed loop only while the actuator is able to follow the control law. A design that exceeds its actuator limits needs both the nominal design and an anti-windup scheme, and Equation <a class="xref" href="#eq:sf_antiwindup">(12.4)</a> provides the second at the cost of one extra gain and no change whatsoever to the first.</p>
+</div>
+<h2 id="sec:mimo_state_feedback">Extension to Multi-Input Systems (MIMO State Feedback)</h2>
+<p>Up to this point every plant in this chapter has had a single actuator (<span class="math inline">\(m = 1\)</span>), so <span class="math inline">\(B \in \mathbb{R}^{n \times 1}\)</span> is a column vector and <span class="math inline">\(K \in \mathbb{R}^{1 \times n}\)</span> is a single row vector. Many real engineering systems—multi-rotor drones, twin-heater thermal chambers, coupled chemical reactors, and multi-axis robots—have <span class="math inline">\(m &gt; 1\)</span> independent actuators. One of the main advantages of state-space control over classical PID is that the state feedback law carries over unchanged in form to multi-input, multi-output (MIMO) systems.</p>
+<h3 id="control-law-controllability-and-non-uniqueness">Control Law, Controllability, and Non-Uniqueness</h3>
+<p>Consider a multi-input linear state-space model <span class="math display">\[\begin{equation*}
+
+    \dot{x}(t) = Ax(t) + Bu(t), \qquad x \in \mathbb{R}^n,\quad u \in \mathbb{R}^m,\quad A \in \mathbb{R}^{n \times n},\quad B \in \mathbb{R}^{n \times m}.
+    
+ \tag{12.6}
+\end{equation*}\]</span> The state feedback control law takes the exact same matrix form as <a class="xref" href="#eq:sf_law">(12.1)</a>, <span class="math display">\[\begin{equation*}
+
+    u(t) = -Kx(t), \qquad K \in \mathbb{R}^{m \times n},
+    
+ \tag{12.7}
+\end{equation*}\]</span> Substituting <a class="xref" href="#eq:mimo_sf_law">(12.7)</a> into <a class="xref" href="#eq:mimo_plant">(12.6)</a> gives the closed-loop state equation <span class="math inline">\(\dot{x} = (A - BK)x\)</span>. Now <span class="math inline">\(K\)</span> is an <span class="math inline">\(m \times n\)</span> <em>gain matrix</em>: row <span class="math inline">\(i\)</span> of <span class="math inline">\(K\)</span> defines how actuator <span class="math inline">\(u_i(t)\)</span> responds to all <span class="math inline">\(n\)</span> state variables.</p>
+<p>Arbitrary closed-loop pole placement is still possible if and only if <span class="math inline">\((A, B)\)</span> is controllable, meaning the <span class="math inline">\(n \times nm\)</span> controllability matrix <span class="math display">\[\mathcal{C} = \begin{bmatrix} B &amp; AB &amp; A^2 B &amp; \cdots &amp; A^{n-1}B \end{bmatrix} \in \mathbb{R}^{n \times nm}\]</span> has full row rank <span class="math inline">\(\operatorname{rank}(\mathcal{C}) = n\)</span>.</p>
+<p>There is, however, one fundamental structural difference from the single-input case:</p>
+<ul>
+<li><p><strong>Single-input (<span class="math inline">\(m = 1\)</span>):</strong> The row vector <span class="math inline">\(K\)</span> contains <span class="math inline">\(n\)</span> scalar gains, and fixing the <span class="math inline">\(n\)</span> coefficients of <span class="math inline">\(\det(sI - A + BK)\)</span> imposes <span class="math inline">\(n\)</span> equations. The gain <span class="math inline">\(K\)</span> is therefore <strong>unique</strong>.</p></li>
+<li><p><strong>Multi-input (<span class="math inline">\(m &gt; 1\)</span>):</strong> The matrix <span class="math inline">\(K \in \mathbb{R}^{m \times n}\)</span> contains <span class="math inline">\(mn\)</span> scalar gains, while fixing the <span class="math inline">\(n\)</span> closed-loop eigenvalues still imposes only <span class="math inline">\(n\)</span> scalar equations. That leaves <span class="math display">\[mn - n = n(m - 1)\]</span> <strong>extra degrees of freedom</strong>. Infinitely many gain matrices <span class="math inline">\(K\)</span> place all <span class="math inline">\(n\)</span> closed-loop poles at the exact same locations!</p></li>
+</ul>
+<p>This non-uniqueness has three immediate practical consequences:</p>
+<ol>
+<li><p><strong>Ackermann’s formula and CCF do not apply for <span class="math inline">\(m &gt; 1\)</span>:</strong> Both methods assume a unique solution for a single-column <span class="math inline">\(B\)</span>. Calling <code>acker(A, B, p)</code> in MATLAB on a multi-input plant produces an error.</p></li>
+<li><p><strong>Same poles, different transients:</strong> Two gain matrices <span class="math inline">\(K_1 \neq K_2\)</span> that give the exact same eigenvalues of <span class="math inline">\(A - BK\)</span> generally produce different closed-loop eigenvectors, different cross-coupling between channels, and very different actuator effort.</p></li>
+<li><p><strong>What MATLAB’s <code>place()</code> does:</strong> For <span class="math inline">\(m &gt; 1\)</span>, <code>place(A, B, p)</code> uses the Kautsky–Nichols–Van Dooren algorithm, which spends the <span class="math inline">\(n(m - 1)\)</span> extra degrees of freedom to make the closed-loop eigenvector matrix <span class="math inline">\(V\)</span> as well-conditioned (nearly orthogonal) as possible, reducing sensitivity of the poles to modelling errors. Because of this algorithm, the multiplicity of any repeated desired pole cannot exceed <span class="math inline">\(\operatorname{rank}(B)\)</span>.</p></li>
+</ol>
+<div class="example" id="ex:mimo_nonuniqueness">
+<div class="env-label env-label-example">Example 12.9: Non-uniqueness in a two-input system</div>
+<p>Consider the coupled two-state, two-input system <span class="math display">\[A = \begin{bmatrix} -1 &amp; 1 \\ 0 &amp; -2 \end{bmatrix}, \qquad
+        B = \begin{bmatrix} 1 &amp; 0 \\ 0 &amp; 1 \end{bmatrix},\]</span> where state <span class="math inline">\(x_2\)</span> feeds into <span class="math inline">\(\dot{x}_1\)</span> through the off-diagonal entry <span class="math inline">\(a_{12} = 1\)</span>. Place the closed-loop poles at <span class="math inline">\(s = -3\)</span> and <span class="math inline">\(s = -4\)</span> using <span class="math inline">\(u = -Kx\)</span> with <span class="math inline">\(K \in \mathbb{R}^{2 \times 2}\)</span>.</p>
+<p><strong>Solution.</strong> Since <span class="math inline">\(\operatorname{rank}(B) = 2 = n\)</span>, the pair <span class="math inline">\((A, B)\)</span> is controllable. Here <span class="math inline">\(K\)</span> has <span class="math inline">\(mn = 4\)</span> free entries for only <span class="math inline">\(n = 2\)</span> poles, leaving <span class="math inline">\(n(m - 1) = 2\)</span> extra degrees of freedom. Consider two distinct choices: <span class="math display">\[K_1 = \begin{bmatrix} 2 &amp; 1 \\ 0 &amp; 2 \end{bmatrix}, \qquad
+        K_2 = \begin{bmatrix} 2 &amp; 0 \\ 0 &amp; 2 \end{bmatrix}.\]</span> Their closed-loop matrices are <span class="math display">\[A - BK_1 = \begin{bmatrix} -3 &amp; 0 \\ 0 &amp; -4 \end{bmatrix}, \qquad
+        A - BK_2 = \begin{bmatrix} -3 &amp; 1 \\ 0 &amp; -4 \end{bmatrix}.\]</span> Both matrices are upper triangular with diagonal entries <span class="math inline">\(-3\)</span> and <span class="math inline">\(-4\)</span>, so both satisfy <span class="math display">\[\det(sI - A + BK_1) = \det(sI - A + BK_2) = (s + 3)(s + 4)\]</span> and achieve the <em>exact same closed-loop poles</em>. Yet their transient behaviours differ sharply when the system is perturbed from <span class="math inline">\(x(0) = [0,\; 1]^\top\)</span> (Figure <a class="xref" href="#fig:sf_mimo_nonuniqueness">12.12</a>):</p>
+<ul>
+<li><p><span class="math inline">\(K_1\)</span> uses entry <span class="math inline">\(k_{12} = 1\)</span> to cancel the plant coupling <span class="math inline">\(a_{12} = 1\)</span> completely: <span class="math inline">\(x_1(t) \equiv 0\)</span> for all <span class="math inline">\(t \ge 0\)</span>, and its eigenvectors are orthogonal (condition number <span class="math inline">\(\kappa(V_1) = 1.00\)</span>). Indeed, MATLAB’s <code>place(A, B, [-3, -4])</code> returns <span class="math inline">\(K_1\)</span> identically. The price is an immediate control kick <span class="math inline">\(u_1(0) = -1.0\)</span> (Frobenius norm <span class="math inline">\(\|K_1\|_F = 3.00\)</span>).</p></li>
+<li><p><span class="math inline">\(K_2\)</span> leaves the coupling intact (<span class="math inline">\(\kappa(V_2) = 2.41\)</span>), so <span class="math inline">\(x_2\)</span> leaks into channel 1 as <span class="math inline">\(x_1(t) = e^{-3t} - e^{-4t}\)</span>, peaking at <span class="math inline">\(27/256 \approx 0.105\)</span>. In return, it starts with <span class="math inline">\(u_1(0) = 0\)</span> and uses smaller overall gains (<span class="math inline">\(\|K_2\|_F = 2\sqrt{2} \approx 2.83\)</span>).</p></li>
+</ul>
+<figure class="book-figure" id="fig:sf_mimo_nonuniqueness">
+<img src="figures/state_feedback_mimo_nonuniqueness.png" style="max-width:95%;" alt="Initial-condition response from $x(0) = [0, 1]^\top$ for two $2 \times 2$ state-feedback gains $K_1$ and $K_2$ that yield the exact same closed-loop poles $\{-3, -4\}$. (a) $K_1$ eliminates cross-coupling into $x_1(t)$, whereas $K_2$ allows a transient excursion peaking at $0.105$. (b) Decoupling requires higher initial effort on actuator $u_1$." loading="lazy" />
+<figcaption><strong>Figure 12.12:</strong> Initial-condition response from <span class="math inline">\(x(0) =
+[0,\; 1]^\top\)</span> for two <span class="math inline">\(2 \times
+2\)</span> state-feedback gains <span class="math inline">\(K_1\)</span>
+and <span class="math inline">\(K_2\)</span> that yield the exact same
+closed-loop poles <span class="math inline">\(\{-3, -4\}\)</span>.
+(a) <span class="math inline">\(K_1\)</span> eliminates cross-coupling
+into <span class="math inline">\(x_1(t)\)</span>, whereas <span
+class="math inline">\(K_2\)</span> allows a transient excursion peaking
+at <span class="math inline">\(0.105\)</span>. (b) Decoupling requires
+higher initial effort on actuator <span
+class="math inline">\(u_1\)</span>.</figcaption>
+</figure>
+</div>
+<h3 id="multi-output-integral-tracking-and-using-the-extra-freedom">Multi-Output Integral Tracking and Using the Extra Freedom</h3>
+<p>Integral tracking generalises cleanly to tracking <span class="math inline">\(p\)</span> independent reference signals <span class="math inline">\(r(t) \in \mathbb{R}^p\)</span> for the tracked output vector <span class="math inline">\(y_r(t) = C_r x(t) \in \mathbb{R}^p\)</span>. Introducing a <span class="math inline">\(p\)</span>-component integral state <span class="math inline">\(\dot{x}_I = r - C_r x\)</span> yields the <span class="math inline">\((n + p)\)</span>-state augmented system <span class="math display">\[\begin{equation*}
+
+    \begin{bmatrix} \dot{x} \\ \dot{x}_I \end{bmatrix}
+    =
+    \underbrace{\begin{bmatrix} A &amp; 0 \\ -C_r &amp; 0 \end{bmatrix}}_{\bar{A}}
+    \begin{bmatrix} x \\ x_I \end{bmatrix}
+    +
+    \underbrace{\begin{bmatrix} B \\ 0 \end{bmatrix}}_{\bar{B}} u
+    +
+    \begin{bmatrix} 0 \\ I_p \end{bmatrix} r,
+    \qquad
+    u = -Kx + K_I x_I = -\underbrace{\begin{bmatrix} K &amp; -K_I \end{bmatrix}}_{\bar{K} \in \mathbb{R}^{m \times (n+p)}}
+    \begin{bmatrix} x \\ x_I \end{bmatrix}.
+    
+ \tag{12.8}
+\end{equation*}\]</span> Independent offset-free tracking of <span class="math inline">\(p\)</span> outputs requires at least as many independent actuators (<span class="math inline">\(m \ge p\)</span>) and full controllability <span class="math inline">\(\operatorname{rank}(\mathcal{C}(\bar{A}, \bar{B})) = n + p\)</span>.</p>
+<p>Because <code>place()</code> chooses among the infinitely many multi-input gains purely by numerical eigenvector conditioning, applying it blindly to a multi-channel plant can introduce unwanted cross-coupling between physically separate channels. Whenever the plant has natural decoupled or weakly coupled channels (or when actuator effort matters), the extra <span class="math inline">\((n + p)(m - 1)\)</span> degrees of freedom of the augmented gain matrix should be used intentionally—as the next example demonstrates on the planar duorotor from Chapter <a class="xref" href="#ch04" onclick="loadChapter('ch04'); return false;">4</a>.</p>
+<div class="example" id="ex:mimo_duorotor">
+<div class="env-label env-label-example">Example 12.10: Two-input tracking for the planar duorotor</div>
+<p>Revisit the hover-linearised planar duorotor derived in Example <a class="xref" href="#ch04" onclick="loadChapter('ch04'); return false;">4.4</a> of Chapter <a class="xref" href="#ch04" onclick="loadChapter('ch04'); return false;">4</a>, with <span class="math inline">\(m = 1.0\,\mathrm{kg}\)</span>, <span class="math inline">\(J = 0.02\,\mathrm{kg\,m^2}\)</span>, half-arm length <span class="math inline">\(\ell = 0.25\,\mathrm{m}\)</span>, and <span class="math inline">\(g = 9.81\,\mathrm{m/s^2}\)</span>. The six states are <span class="math inline">\(x = [x_1, x_2, x_3, x_4, x_5, x_6]^\top = [x, \dot{x}, z, \dot{z}, \theta, \dot{\theta}]^\top\)</span>, and the two virtual inputs are <span class="math inline">\(u_1 = F - mg\)</span> (thrust deviation from hover) and <span class="math inline">\(u_2 = \tau\)</span> (pitch torque), giving <span class="math display">\[A = \begin{bmatrix}
+            0 &amp; 1 &amp; 0 &amp; 0 &amp; 0 &amp; 0 \\
+            0 &amp; 0 &amp; 0 &amp; 0 &amp; g &amp; 0 \\
+            0 &amp; 0 &amp; 0 &amp; 1 &amp; 0 &amp; 0 \\
+            0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 \\
+            0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 1 \\
+            0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0
+        \end{bmatrix},
+        \qquad
+        B = \begin{bmatrix}
+            0 &amp; 0 \\
+            0 &amp; 0 \\
+            0 &amp; 0 \\
+            1/m &amp; 0 \\
+            0 &amp; 0 \\
+            0 &amp; 1/J
+        \end{bmatrix},
+        \qquad
+        C_r = \begin{bmatrix}
+            1 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 \\
+            0 &amp; 0 &amp; 1 &amp; 0 &amp; 0 &amp; 0
+        \end{bmatrix},\]</span> where <span class="math inline">\(y_r = C_r x = [x,\; z]^\top\)</span> are the two tracked coordinates (horizontal position and altitude). Design an integral state-feedback controller <span class="math inline">\(\bar{K} \in \mathbb{R}^{2 \times 8}\)</span> to track simultaneous step commands <span class="math inline">\(r = [1.0,\; 0.5]^\top\,\mathrm{m}\)</span> and reject a <span class="math inline">\(-0.5\,\mathrm{N}\)</span> vertical downdraft arriving at <span class="math inline">\(t = 6\,\mathrm{s}\)</span>.</p>
+<p><strong>Step 1 (Controllability and pole selection):</strong> Forming <span class="math inline">\(\bar{A} \in \mathbb{R}^{8 \times 8}\)</span> and <span class="math inline">\(\bar{B} \in \mathbb{R}^{8 \times 2}\)</span> from <a class="xref" href="#eq:mimo_integral">(12.8)</a> yields <span class="math inline">\(\operatorname{rank}(\mathcal{C}(A, B)) = 6\)</span> and <span class="math inline">\(\operatorname{rank}(\mathcal{C}(\bar{A}, \bar{B})) = 8\)</span>, so all eight poles can be placed arbitrarily. Choose three altitude poles and five horizontal/pitch poles (with faster inner pitch dynamics): <span class="math display">\[p_z = \{-2.0 \pm j1.5,\; -4.5\}, \qquad
+        p_x = \{-1.4 \pm j1.1,\; -3.5,\; -6.0,\; -7.0\}.\]</span></p>
+<p><strong>Step 2 (Blind full-matrix <code>place()</code> vs. structured decoupled placement):</strong> Here <span class="math inline">\(\bar{K} \in \mathbb{R}^{2 \times 8}\)</span> has <span class="math inline">\(16\)</span> entries for <span class="math inline">\(8\)</span> poles, leaving <span class="math inline">\(8\)</span> extra degrees of freedom. Listing <a class="xref" href="#lst:ch11_mimo_duorotor">12.11</a> computes two gain matrices that achieve the <em>exact same eight eigenvalues</em> (matching to <span class="math inline">\(5.1 \times 10^{-13}\)</span>):</p>
+<ol>
+<li><p><em>Blind <span class="upright"><code>place(Abar, Bbar, [p_z, p_x])</code></span></em> returns <span class="math display">\[\bar{K}_{\mathrm{place}} = \begin{bmatrix}
+                74.164 &amp; 37.128 &amp; 33.913 &amp; 10.693 &amp; 79.440 &amp; 5.906 &amp; -66.185 &amp; -33.370 \\
+                1.012 &amp; 0.668 &amp; -0.016 &amp; 0.000 &amp; 2.168 &amp; 0.342 &amp; -0.641 &amp; 0.080
+            \end{bmatrix}.\]</span> Notice that row 1 (<span class="math inline">\(u_1\)</span>, vertical thrust) carries large cross-coupling gains (<span class="math inline">\(74.2\)</span>, <span class="math inline">\(79.4\)</span>, <span class="math inline">\(-66.2\)</span>) on horizontal and pitch states purely to optimise eigenvector conditioning. Even on a pure horizontal step <span class="math inline">\(r = [1.0,\; 0]^\top\,\mathrm{m}\)</span>, this drives a <span class="math inline">\(0.48\,\mathrm{m}\)</span> unintended altitude jump.</p></li>
+<li><p><em>Structured decoupled placement</em> exploits the physical decoupling noted in Chapter <a class="xref" href="#ch04" onclick="loadChapter('ch04'); return false;">4</a>: altitude states <span class="math inline">\((z, \dot{z}, x_{I,z})\)</span> depend only on <span class="math inline">\(u_1\)</span>, while horizontal/pitch states <span class="math inline">\((x, \dot{x}, \theta, \dot{\theta}, x_{I,x})\)</span> depend only on <span class="math inline">\(u_2\)</span>. Placing <span class="math inline">\(p_z\)</span> on the 3-state altitude block and <span class="math inline">\(p_x\)</span> on the 5-state lateral block assembles <span class="math display">\[\bar{K}_{\mathrm{dec}} = \begin{bmatrix}
+                0 &amp; 0 &amp; 24.250 &amp; 8.500 &amp; 0 &amp; 0 &amp; 0 &amp; -28.125 \\
+                1.405 &amp; 0.906 &amp; 0 &amp; 0 &amp; 2.737 &amp; 0.386 &amp; -0.950 &amp; 0
+            \end{bmatrix}.\]</span></p></li>
+</ol>
+
+<div class="code-listing-block" id="lst:ch11_mimo_duorotor" data-listing-seq="11">
+<p class="listing-caption"><strong>Listing 12.11:</strong> Multi-input pole placement for the planar duorotor: blind
+<code>place()</code> versus decoupled block design.</p>
+<div class="pyodide-runner">
+<pre><code>import numpy as np
+from scipy.signal import place_poles
+
+# Planar duorotor (Chapter 4 Example 4.4): m=1 kg, J=0.02 kg*m^2, g=9.81
+m, J, g = 1.0, 0.02, 9.81
+A = np.array([
+    [0, 1, 0, 0, 0, 0],
+    [0, 0, 0, 0, g, 0],
+    [0, 0, 0, 1, 0, 0],
+    [0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 1],
+    [0, 0, 0, 0, 0, 0],
+], dtype=float)
+B = np.array([[0,0],[0,0],[0,0],[1/m,0],[0,0],[0,1/J]], dtype=float)
+Cr = np.array([[1,0,0,0,0,0],[0,0,1,0,0,0]], dtype=float)
+
+Abar = np.block([[A, np.zeros((6, 2))], [-Cr, np.zeros((2, 2))]])
+Bbar = np.vstack([B, np.zeros((2, 2))])
+
+p_z = np.array([-2.0+1.5j, -2.0-1.5j, -4.5])
+p_x = np.array([-1.4+1.1j, -1.4-1.1j, -3.5, -6.0, -7.0])
+
+# (i) Blind full-matrix MIMO placement
+Kbar_place = place_poles(Abar, Bbar, np.concatenate([p_z, p_x])).gain_matrix
+
+# (ii) Structured decoupled placement (exact same 8 closed-loop poles)
+iz = [2, 3, 7]             # [z, zdot, xi_z]
+ix = [0, 1, 4, 5, 6]       # [x, xdot, theta, thetadot, xi_x]
+Kbar_dec = np.zeros((2, 8))
+Kbar_dec[0, iz] = place_poles(Abar[np.ix_(iz, iz)], Bbar[iz, 0:1], p_z).gain_matrix.ravel()
+Kbar_dec[1, ix] = place_poles(Abar[np.ix_(ix, ix)], Bbar[ix, 1:2], p_x).gain_matrix.ravel()
+
+eig1 = np.sort_complex(np.linalg.eigvals(Abar - Bbar @ Kbar_place))
+eig2 = np.sort_complex(np.linalg.eigvals(Abar - Bbar @ Kbar_dec))
+print("Blind MIMO place() gain Kbar:\n", np.round(Kbar_place, 3))
+print("\nDecoupled block design Kbar (exact zeros in cross-channels):\n", np.round(Kbar_dec, 3))
+print(f"\nMax eigenvalue difference: {np.max(np.abs(eig1 - eig2)):.2e}")</code></pre>
+</div>
+<pre class="matlab"><code>% Planar duorotor (Chapter 4 Example 4.4): m=1 kg, J=0.02 kg*m^2, g=9.81
+m = 1.0;  J = 0.02;  g = 9.81;
+A = [0 1 0 0 0 0;  0 0 0 0 g 0;  0 0 0 1 0 0;
+     0 0 0 0 0 0;  0 0 0 0 0 1;  0 0 0 0 0 0];
+B = [0 0; 0 0; 0 0; 1/m 0; 0 0; 0 1/J];
+Cr = [1 0 0 0 0 0;  0 0 1 0 0 0];          % track y_r = [x; z]
+
+Abar = [A, zeros(6,2); -Cr, zeros(2,2)];   % 8-state augmented plant
+Bbar = [B; zeros(2,2)];
+fprintf('rank(ctrb) = %d\n', rank(ctrb(Abar, Bbar)));  % 8 (controllable)
+
+p_z = [-2.0+1.5j, -2.0-1.5j, -4.5];
+p_x = [-1.4+1.1j, -1.4-1.1j, -3.5, -6.0, -7.0];
+
+% (i) Blind full-matrix MIMO place()
+Kbar_place = place(Abar, Bbar, [p_z, p_x]);
+
+% (ii) Structured decoupled placement (exact same 8 closed-loop poles)
+iz = [3 4 8];  ix = [1 2 5 6 7];
+Kbar_dec = zeros(2, 8);
+Kbar_dec(1, iz) = place(Abar(iz, iz), Bbar(iz, 1), p_z);
+Kbar_dec(2, ix) = place(Abar(ix, ix), Bbar(ix, 2), p_x);
+max_eig_diff = max(abs(sort(eig(Abar-Bbar*Kbar_place)) ...
+                     - sort(eig(Abar-Bbar*Kbar_dec))));  % ~5.1e-13</code></pre>
+</div>
+
+<p><strong>Step 3 (Simulation and nonlinear verification):</strong> Figure <a class="xref" href="#fig:sf_mimo_duorotor">12.13</a> compares both designs on the simultaneous step <span class="math inline">\(r = [1.0,\; 0.5]^\top\,\mathrm{m}\)</span> followed by a <span class="math inline">\(-0.5\,\mathrm{N}\)</span> downdraft at <span class="math inline">\(t = 6\,\mathrm{s}\)</span>, and tests <span class="math inline">\(\bar{K}_{\mathrm{dec}}\)</span> against the full nonlinear duorotor equations <a class="xref" href="#ch04" onclick="loadChapter('ch04'); return false;">(4.21)</a>:</p>
+<ul>
+<li><p>Blind <code>place()</code> produces a <span class="math inline">\(70\%\)</span> altitude overshoot (peaking at <span class="math inline">\(0.85\,\mathrm{m}\)</span>) and a <span class="math inline">\(4.48\,\mathrm{N}\)</span> peak thrust spike solely from horizontal-to-vertical cross-coupling.</p></li>
+<li><p>The decoupled design tracks both <span class="math inline">\(x\)</span> and <span class="math inline">\(z\)</span> smoothly with peak thrust deviation <span class="math inline">\(1.14\,\mathrm{N}\)</span> (nearly four times smaller) and peak torque <span class="math inline">\(0.033\,\mathrm{N\,m}\)</span>. Nonlinear pitch stays within <span class="math inline">\(5.1^\circ\)</span> (<span class="math inline">\(5.3^\circ\)</span> linear), so the full nonlinear response agrees with the hover-linearised model to within <span class="math inline">\(5.0\,\mathrm{mm}\)</span> in <span class="math inline">\(x\)</span> and <span class="math inline">\(1.1\,\mathrm{mm}\)</span> in <span class="math inline">\(z\)</span>, while individual rotor thrusts <span class="math inline">\(f_L, f_R = \frac{1}{2}(mg + u_1) \pm \frac{1}{2\ell}u_2\)</span> stay strictly positive in <span class="math inline">\([4.67,\; 5.51]\,\mathrm{N}\)</span>.</p></li>
+<li><p>At <span class="math inline">\(t = 6\,\mathrm{s}\)</span>, the <span class="math inline">\(-0.5\,\mathrm{N}\)</span> downdraft causes only a <span class="math inline">\(1.6\,\mathrm{cm}\)</span> dip before integral action raises steady <span class="math inline">\(u_1\)</span> to <span class="math inline">\(+0.50\,\mathrm{N}\)</span> and restores exact zero steady-state error.</p></li>
+</ul>
+<figure class="book-figure" id="fig:sf_mimo_duorotor">
+<img src="figures/state_feedback_mimo_duorotor.png" style="max-width:98%;" alt="Simultaneous horizontal ($r_x = 1.0\mathrm{m}$) and altitude ($r_z = 0.5\mathrm{m}$) tracking for the planar duorotor with a $-0.5\mathrm{N}$ vertical downdraft at $t = 6\mathrm{s}$. Blind place() (red dashed) and decoupled placement (blue solid) share the exact same eight closed-loop poles, yet blind place() injects cross-coupling that causes $70%$ altitude overshoot and nearly four times higher thrust demand. Testing the decoupled gain on the full nonlinear duorotor (green dash-dot) confirms close agreement ($|\theta| \le 5.1^\circ$)." loading="lazy" />
+<figcaption><strong>Figure 12.13:</strong> Simultaneous horizontal (<span class="math inline">\(r_x =
+1.0\,\mathrm{m}\)</span>) and altitude (<span class="math inline">\(r_z
+= 0.5\,\mathrm{m}\)</span>) tracking for the planar duorotor with a
+<span class="math inline">\(-0.5\,\mathrm{N}\)</span> vertical downdraft
+at <span class="math inline">\(t = 6\,\mathrm{s}\)</span>. Blind
+<code>place()</code> (red dashed) and decoupled placement (blue solid)
+share the exact same eight closed-loop poles, yet blind
+<code>place()</code> injects cross-coupling that causes <span
+class="math inline">\(70\%\)</span> altitude overshoot and nearly four
+times higher thrust demand. Testing the decoupled gain on the full
+nonlinear duorotor (green dash-dot) confirms close agreement (<span
+class="math inline">\(|\theta| \le 5.1^\circ\)</span>).</figcaption>
+</figure>
+</div>
+<div class="remark">
+<div class="env-label env-label-remark">Remark 12.7</div>
+<p><strong>Resolving MIMO freedom systematically via LQR (Chapter <a class="xref" href="#ch14" onclick="loadChapter('ch14'); return false;">14</a>):</strong> When a multi-input plant is strongly coupled and cannot be split into independent blocks by inspection, pole placement leaves no straightforward way to choose among the infinitely many valid gains. The linear quadratic regulator in Chapter <a class="xref" href="#ch14" onclick="loadChapter('ch14'); return false;">14</a> solves this directly: <code>K = lqr(A, B, Q, R)</code> works identically for any number of inputs <span class="math inline">\(m \ge 1\)</span>, using a diagonal (or positive-definite) <span class="math inline">\(m \times m\)</span> penalty matrix <span class="math inline">\(R\)</span> to balance effort across actuators. Applied to the augmented duorotor with diagonal <span class="math inline">\(Q\)</span> and <span class="math inline">\(R\)</span>, <code>lqr()</code> automatically recovers the exact block-zero decoupled structure of <span class="math inline">\(\bar{K}_{\mathrm{dec}}\)</span> without manual partitioning.</p>
+</div>
+<h2 id="sec:sf_vs_pid">State Feedback vs PID: When to Use Which?</h2>
 <div class="summarybox">
-<p><span>Chapter Summary</span></p>
+<div class="box-badge box-badge-summary">State Feedback (with Integral Action) vs PID</div>
+<div class="center">
+<table>
+<thead>
+<tr>
+<th style="text-align: left;"><strong>PID</strong></th>
+<th style="text-align: left;"><strong>State Feedback + Integral</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Feeds back the output error only</td>
+<td style="text-align: left;">Feeds back all states + integral of error</td>
+</tr>
+<tr>
+<td style="text-align: left;">Three gains to tune</td>
+<td style="text-align: left;"><span class="math inline">\(n + 1\)</span> gains (systematic)</td>
+</tr>
+<tr>
+<td style="text-align: left;">Limited pole placement capability</td>
+<td style="text-align: left;">Places <em>all</em> <span class="math inline">\(n+1\)</span> poles exactly</td>
+</tr>
+<tr>
+<td style="text-align: left;">Does not need a model</td>
+<td style="text-align: left;">Requires a state-space model</td>
+</tr>
+<tr>
+<td style="text-align: left;">Built-in integral action</td>
+<td style="text-align: left;">Integral action added explicitly</td>
+</tr>
+<tr>
+<td style="text-align: left;">SISO only</td>
+<td style="text-align: left;">Extends naturally to MIMO</td>
+</tr>
+<tr>
+<td style="text-align: left;">Industry standard, widely understood</td>
+<td style="text-align: left;">Foundation for modern control</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="remark">
+<div class="env-label env-label-remark">Remark 12.8</div>
+<p>State feedback requires measurement of all states <span class="math inline">\(x(t)\)</span>. In practice, we often cannot measure all states directly. Chapter <a class="xref" href="#ch13" onclick="loadChapter('ch13'); return false;">13</a> solves this problem by introducing an <em>observer</em>, a system that estimates <span class="math inline">\(x(t)\)</span> from the measured output <span class="math inline">\(y(t)\)</span>.</p>
+</div>
+<h2 id="sec:ch9_summary">Summary</h2>
+<div class="summarybox">
+<div class="box-badge box-badge-summary">Chapter Summary</div>
 <ul>
-<li><p>An <strong>observer</strong> (Luenberger observer) estimates the unmeasured states from the known input <span class="math inline">\(u\)</span> and measured output <span class="math inline">\(y\)</span>.</p></li>
-<li><p>The observer equation is <span class="math inline">\(\dot{\hat{x}} = A\hat{x} + Bu + L(y - C\hat{x})\)</span>.</p></li>
-<li><p>The estimation error decays according to <span class="math inline">\(\dot{e} = (A - LC)e\)</span>. The gain <span class="math inline">\(L\)</span> is chosen to place the eigenvalues of <span class="math inline">\(A - LC\)</span> at desired locations.</p></li>
-<li><p>Observer design requires <strong>observability</strong> of <span class="math inline">\((A, C)\)</span>.</p></li>
-<li><p>Observer poles are typically placed <span class="math inline">\(3\)</span>–<span class="math inline">\(5\times\)</span> faster than the controller poles.</p></li>
-<li><p>The <strong>separation principle</strong> guarantees that the controller <span class="math inline">\((K)\)</span> and observer <span class="math inline">\((L)\)</span> can be designed independently. The closed-loop poles are the union of both sets.</p></li>
-<li><p>For zero steady-state error, add <strong>integral action</strong>: <span class="math inline">\(u = -K\hat{x} + K_I x_I\)</span>, where <span class="math inline">\(\dot{x}_I = r - y\)</span>.</p></li>
-<li><p>MATLAB: <code>L = place(A’, C’, po)’</code> for the observer gain.</p></li>
+<li><p>State feedback uses <span class="math inline">\(u = -Kx\)</span> to place all closed-loop poles at desired locations. The closed-loop system matrix is <span class="math inline">\(A_{cl} = A - BK\)</span>.</p></li>
+<li><p>Pole placement requires controllability of <span class="math inline">\((A,B)\)</span>.</p></li>
+<li><p><span class="math inline">\(K\)</span> can be found by direct comparison of characteristic polynomials, via the CCF shortcut, or by Ackermann’s formula.</p></li>
+<li><p>MATLAB: <code>place(A,B,p)</code> or <code>acker(A,B,p)</code>.</p></li>
+<li><p>State feedback alone does not guarantee zero steady-state tracking error.</p></li>
+<li><p><em>Integral action</em> solves this: augment the state with <span class="math inline">\(x_I = \int(r-y)\,dt\)</span>, then design <span class="math inline">\(\bar{K} = [K \;\; {-K_I}]\)</span> on the augmented system. The result is robust zero steady-state error.</p></li>
+<li><p>If the actuator saturates, the integral state winds up and the placed poles no longer describe the response. <em>Back-calculation anti-windup</em>, <span class="math inline">\(\dot{x}_I = (r-y) + K_{aw}(u_{\mathrm{sat}} - u)\)</span>, removes the problem without altering the nominal design, since the correction term is zero whenever the actuator is not saturated.</p></li>
+<li><p>For multi-input systems (<span class="math inline">\(m &gt; 1\)</span>), the feedback gain becomes a matrix <span class="math inline">\(K \in \mathbb{R}^{m \times n}\)</span> with <span class="math inline">\(n(m - 1)\)</span> extra degrees of freedom, so the pole-placing gain is no longer unique. Use <code>place()</code> (not <code>acker()</code>), inspect cross-coupling and actuator effort, or resolve the freedom systematically with MIMO LQR (Chapter <a class="xref" href="#ch14" onclick="loadChapter('ch14'); return false;">14</a>).</p></li>
+<li><p>State feedback requires full state measurement; Chapter <a class="xref" href="#ch13" onclick="loadChapter('ch13'); return false;">13</a> introduces observers to estimate unmeasured states.</p></li>
 </ul>
 </div>
-<h2 id="sec:beyond">Beyond This Module: A Glimpse of Advanced Control</h2>
-<p>The tools from this module — transfer functions, state-space models, stability analysis, PID tuning, pole placement, observers, and integral action — form the foundation of control engineering. This section briefly introduces directions you may encounter in advanced modules or industry. None are examinable.</p>
-<h3 id="discrete-time-control">Discrete-time control</h3>
-<p>In practice, controllers run on digital processors that sample at discrete intervals. Discrete-time control replaces the Laplace transform with the <strong><span class="math inline">\(z\)</span>-transform</strong> and differential equations with difference equations. The design concepts (pole placement, observers, integral action) carry over directly. MATLAB’s <code>c2d()</code> converts continuous-time designs to discrete-time equivalents.</p>
-<h3 id="linear-quadratic-regulator-lqr">Linear Quadratic Regulator (LQR)</h3>
-<p>LQR finds the optimal state feedback gain <span class="math inline">\(K\)</span> by minimising a cost function: <span class="math display">\[J = \int_0^\infty \bigl[ x^\top Q\, x + u^\top R\, u \bigr]\,dt,\]</span> where <span class="math inline">\(Q\)</span> penalises state deviations and <span class="math inline">\(R\)</span> penalises control effort. LQR produces guaranteed stability margins and avoids trial-and-error pole selection. In MATLAB: <code>K = lqr(A, B, Q, R)</code>.</p>
-<h3 id="kalman-filter">Kalman filter</h3>
-<p>The Luenberger observer assumes deterministic signals. The <strong>Kalman filter</strong> is the optimal observer for systems with Gaussian noise — it minimises the mean-squared estimation error. It is the dual of LQR: LQR optimises <span class="math inline">\(K\)</span>, the Kalman filter optimises <span class="math inline">\(L\)</span>. Applications include GPS, inertial navigation, robotics, and financial modelling.</p>
-<h3 id="linear-quadratic-gaussian-lqg-control">Linear Quadratic Gaussian (LQG) control</h3>
-<p>Combining LQR with the Kalman filter gives the <strong>LQG controller</strong>. By the separation principle, the two designs remain independent. LQG is widely used in aerospace, process control, and robotics.</p>
-<h3 id="robust-control-h_infty">Robust control (<span class="math inline">\(H_\infty\)</span>)</h3>
-<p><strong>Robust control</strong> explicitly accounts for model uncertainty. The <span class="math inline">\(H_\infty\)</span> framework guarantees stability and performance for all plants within a defined uncertainty set — essential in aerospace and automotive applications requiring worst-case guarantees.</p>
-<h3 id="model-predictive-control-mpc">Model Predictive Control (MPC)</h3>
-<p>At each time step, MPC solves an optimisation problem over a finite prediction horizon, explicitly handling:</p>
-<ul>
-<li><p>constraints on inputs (actuator limits),</p></li>
-<li><p>constraints on states and outputs (safety limits),</p></li>
-<li><p>a cost function balancing tracking performance and control effort.</p></li>
-</ul>
-<p>Only the first control action is applied; the optimisation repeats at the next step. MPC is standard in chemical process control, building energy management, autonomous vehicles, and robotics.</p>
-<h3 id="nonlinear-and-adaptive-control">Nonlinear and adaptive control</h3>
-<p>All methods in this module assume linearity. Advanced nonlinear techniques include feedback linearisation, sliding mode control, backstepping, and Lyapunov-based design. <strong>Adaptive control</strong> adjusts controller parameters online as the plant changes.</p>
-<h3 id="machine-learning-and-data-driven-control">Machine learning and data-driven control</h3>
-<p>Reinforcement learning can discover control policies from interaction with the environment, and neural networks can approximate complex nonlinear dynamics. Safety-critical applications still require model-based guarantees — ML methods are most powerful when combined with the classical foundations from this module.</p>
-<div class="remark"><div class="env-label env-label-remark">Remark</div>
-<p>Every method above builds on the concepts from this module. State-space models, controllability, observability, stability, pole placement, and observers are the language of modern control theory.</p>
-</div>
-<h2 id="sec:ch12_problems">End-of-Chapter Problems</h2>
+<h2 class="unnumbered" id="end-of-chapter-problems">End-of-Chapter Problems</h2>
 <ol>
-<li><p><strong>Open-loop vs closed-loop observer.</strong> Consider <span class="math inline">\(A = \left[\begin{smallmatrix} 0 &amp; 1 \\ -5 &amp; -6 \end{smallmatrix}\right]\)</span>, <span class="math inline">\(C = \left[\begin{smallmatrix} 1 &amp; 0 \end{smallmatrix}\right]\)</span>.</p>
+<li><p><strong>(Direct comparison: 2nd order)</strong> A system has <span class="math display">\[A = \begin{bmatrix} 0 &amp; 1 \\ -3 &amp; -4 \end{bmatrix}, \quad B = \begin{bmatrix} 0 \\ 1 \end{bmatrix}.\]</span></p>
 <ol>
-<li><p>Write the error dynamics for the open-loop estimator (no correction term). What are the eigenvalues?</p></li>
-<li><p>Now design a Luenberger observer with poles at <span class="math inline">\(-20\)</span> and <span class="math inline">\(-25\)</span>. Find <span class="math inline">\(L\)</span>.</p></li>
-<li><p>Compare the convergence speed of both approaches.</p></li>
+<li><p>Find the open-loop poles.</p></li>
+<li><p>Design <span class="math inline">\(K\)</span> to place the closed-loop poles at <span class="math inline">\(s = -5 \pm j5\)</span>.</p></li>
+<li><p>Verify by computing <span class="math inline">\(\det(sI - A + BK)\)</span>.</p></li>
 </ol></li>
-<li><p><strong>Observability check.</strong> For each system, determine whether an observer can be designed:</p>
+<li><p><strong>(Specifications to poles)</strong> For the system in Problem 1 with <span class="math inline">\(C = \begin{bmatrix} 1 &amp; 0 \end{bmatrix}\)</span>:</p>
 <ol>
-<li><p><span class="math inline">\(A = \left[\begin{smallmatrix} -1 &amp; 0 \\ 0 &amp; -2 \end{smallmatrix}\right]\)</span>, <span class="math inline">\(C = \left[\begin{smallmatrix} 1 &amp; 1 \end{smallmatrix}\right]\)</span>.</p></li>
-<li><p><span class="math inline">\(A = \left[\begin{smallmatrix} -1 &amp; 0 \\ 0 &amp; -2 \end{smallmatrix}\right]\)</span>, <span class="math inline">\(C = \left[\begin{smallmatrix} 1 &amp; 0 \end{smallmatrix}\right]\)</span>.</p></li>
-<li><p><span class="math inline">\(A = \left[\begin{smallmatrix} 0 &amp; 1 \\ -6 &amp; -5 \end{smallmatrix}\right]\)</span>, <span class="math inline">\(C = \left[\begin{smallmatrix} 0 &amp; 1 \end{smallmatrix}\right]\)</span>.</p></li>
+<li><p>Find the desired pole locations for <span class="math inline">\(t_s \leq 0.8\)</span> s and <span class="math inline">\(M_p \leq 15\%\)</span>.</p></li>
+<li><p>Design <span class="math inline">\(K\)</span> for these specifications.</p></li>
+<li><p>Apply a unit step reference using <span class="math inline">\(u = -Kx + r\)</span> (no integral action). What is <span class="math inline">\(y_{ss}\)</span>?</p></li>
 </ol></li>
-<li><p><strong>Observer gain computation.</strong> Given <span class="math inline">\(A = \left[\begin{smallmatrix} 0 &amp; 1 \\ -10 &amp; -7 \end{smallmatrix}\right]\)</span>, <span class="math inline">\(B = \left[\begin{smallmatrix} 0 \\ 1 \end{smallmatrix}\right]\)</span>, <span class="math inline">\(C = \left[\begin{smallmatrix} 1 &amp; 0 \end{smallmatrix}\right]\)</span>:</p>
+<li><p><strong>(Ackermann’s formula)</strong> For the system <span class="math display">\[A = \begin{bmatrix} -1 &amp; 2 \\ 0 &amp; -3 \end{bmatrix}, \quad B = \begin{bmatrix} 0 \\ 1 \end{bmatrix}:\]</span></p>
 <ol>
-<li><p>Verify observability.</p></li>
-<li><p>Compute <span class="math inline">\(L\)</span> so that the observer poles are at <span class="math inline">\(-30\)</span> and <span class="math inline">\(-35\)</span>.</p></li>
-<li><p>Verify using MATLAB: <code>L = place(A’, C’, [-30, -35])’</code>.</p></li>
+<li><p>Verify controllability.</p></li>
+<li><p>Use Ackermann’s formula to find <span class="math inline">\(K\)</span> that places the poles at <span class="math inline">\(s = -4, -6\)</span>.</p></li>
+<li><p>Verify using direct comparison.</p></li>
 </ol></li>
-<li><p><strong>Separation principle verification.</strong> Using the system from Problem 3:</p>
+<li><p><strong>(CCF pole placement)</strong> A third-order system in CCF has <span class="math display">\[A = \begin{bmatrix} 0 &amp; 1 &amp; 0 \\ 0 &amp; 0 &amp; 1 \\ -2 &amp; -5 &amp; -4 \end{bmatrix}, \quad B = \begin{bmatrix} 0 \\ 0 \\ 1 \end{bmatrix}.\]</span></p>
 <ol>
-<li><p>Design <span class="math inline">\(K\)</span> to place the controller poles at <span class="math inline">\(-5 \pm j5\)</span>.</p></li>
-<li><p>Design <span class="math inline">\(L\)</span> to place the observer poles at <span class="math inline">\(-25\)</span> and <span class="math inline">\(-30\)</span>.</p></li>
-<li><p>Write the <span class="math inline">\(4 \times 4\)</span> closed-loop system matrix in coordinates <span class="math inline">\((x, e)\)</span>.</p></li>
-<li><p>Verify that the eigenvalues are exactly <span class="math inline">\(\{-5+5j,\; -5-5j,\; -25,\; -30\}\)</span>.</p></li>
+<li><p>Find the open-loop poles.</p></li>
+<li><p>Place the poles at <span class="math inline">\(s = -3, -3, -3\)</span> using the CCF shortcut (subtract coefficients).</p></li>
+<li><p>Verify with MATLAB.</p></li>
 </ol></li>
-<li><p><strong>Observer-based controller with integral action.</strong> For the system <span class="math inline">\(A = \left[\begin{smallmatrix} 0 &amp; 1 \\ -4 &amp; -5 \end{smallmatrix}\right]\)</span>, <span class="math inline">\(B = \left[\begin{smallmatrix} 0 \\ 1 \end{smallmatrix}\right]\)</span>, <span class="math inline">\(C = \left[\begin{smallmatrix} 1 &amp; 0 \end{smallmatrix}\right]\)</span>:</p>
+<li><p><strong>(Integral action: 2nd order)</strong> For the system in Problem 1 with <span class="math inline">\(C = \begin{bmatrix} 1 &amp; 0 \end{bmatrix}\)</span>:</p>
 <ol>
-<li><p>Form the augmented system for integral action.</p></li>
-<li><p>Compute <span class="math inline">\(\bar{K} = [K \;\; {-K_I}]\)</span> with controller poles at <span class="math inline">\(-4 \pm j4\)</span> and <span class="math inline">\(-6\)</span>.</p></li>
-<li><p>Compute <span class="math inline">\(L\)</span> with observer poles at <span class="math inline">\(-20\)</span> and <span class="math inline">\(-25\)</span>.</p></li>
-<li><p>Simulate the step response in MATLAB. Verify zero steady-state error.</p></li>
+<li><p>Form the augmented system <span class="math inline">\((\bar{A}, \bar{B})\)</span> by adding the integral state.</p></li>
+<li><p>Verify that <span class="math inline">\((\bar{A}, \bar{B})\)</span> is controllable.</p></li>
+<li><p>Place the three closed-loop poles at <span class="math inline">\(s = -5 \pm j5\)</span> and <span class="math inline">\(s = -12\)</span>. Find <span class="math inline">\(K\)</span> and <span class="math inline">\(K_I\)</span>.</p></li>
+<li><p>Simulate the step response in MATLAB and verify <span class="math inline">\(y_{ss} = 1\)</span>.</p></li>
 </ol></li>
-<li><p><strong>Effect of observer speed.</strong> Using the system and controller from Problem 5:</p>
+<li><p><strong>(Uncontrollable system)</strong> Consider <span class="math display">\[A = \begin{bmatrix} -2 &amp; 0 \\ 0 &amp; -5 \end{bmatrix}, \quad B = \begin{bmatrix} 1 \\ 0 \end{bmatrix}.\]</span></p>
 <ol>
-<li><p>Simulate with observer poles at <span class="math inline">\(-8\)</span> and <span class="math inline">\(-10\)</span> (slow observer).</p></li>
-<li><p>Simulate with observer poles at <span class="math inline">\(-40\)</span> and <span class="math inline">\(-50\)</span> (fast observer).</p></li>
-<li><p>Compare the transient responses. What do you observe about the initial transient?</p></li>
-<li><p>Discuss the trade-off between convergence speed and noise sensitivity.</p></li>
+<li><p>Show that the system is not controllable.</p></li>
+<li><p>Try to place both poles at <span class="math inline">\(s = -10\)</span>. What happens?</p></li>
+<li><p>Which pole can be moved by state feedback? Which cannot?</p></li>
 </ol></li>
-<li><p><strong>Robustness test.</strong> Using the design from Problem 5, suppose the true plant has <span class="math inline">\(A_{true} = \left[\begin{smallmatrix} 0 &amp; 1 \\ -5 &amp; -6 \end{smallmatrix}\right]\)</span> (a <span class="math inline">\(25\%\)</span> parameter error).</p>
+<li><p><strong>(Robustness of integral action)</strong> For the system <span class="math inline">\(A = \begin{bmatrix} 0 &amp; 1 \\ -6 &amp; -5 \end{bmatrix}\)</span>, <span class="math inline">\(B = \begin{bmatrix} 0 \\ 1 \end{bmatrix}\)</span>, <span class="math inline">\(C = \begin{bmatrix} 1 &amp; 0 \end{bmatrix}\)</span>:</p>
 <ol>
-<li><p>Simulate the step response with the controller designed for the nominal plant.</p></li>
-<li><p>Is the system still stable?</p></li>
-<li><p>What happens to the steady-state error? Explain why integral action helps.</p></li>
+<li><p>Design state feedback with integral action (place poles at <span class="math inline">\(-3.5 \pm j3.57\)</span> and <span class="math inline">\(-8\)</span>).</p></li>
+<li><p>Simulate with the nominal plant. Verify <span class="math inline">\(y_{ss} = 1\)</span>.</p></li>
+<li><p>Now change the plant to <span class="math inline">\(A_{\text{true}} = \begin{bmatrix} 0 &amp; 1 \\ -7.5 &amp; -6 \end{bmatrix}\)</span> (the entries <span class="math inline">\(-6\)</span> and <span class="math inline">\(-5\)</span> changed by <span class="math inline">\(25\%\)</span> and <span class="math inline">\(20\%\)</span>) but keep the same controller. Simulate again. Does <span class="math inline">\(y_{ss}\)</span> still equal <span class="math inline">\(1\)</span>?</p></li>
+<li><p>Repeat part (c) but without integral action (use state feedback with a fixed gain only). Compare.</p></li>
 </ol></li>
-<li><p><strong>MATLAB comprehensive exercise.</strong> Consider the third-order system: <span class="math display">\[A = \begin{bmatrix} 0 &amp; 1 &amp; 0 \\ 0 &amp; 0 &amp; 1 \\ -6 &amp; -11 &amp; -6 \end{bmatrix}, \quad
-    B = \begin{bmatrix} 0 \\ 0 \\ 1 \end{bmatrix}, \quad
-    C = \begin{bmatrix} 1 &amp; 0 &amp; 0 \end{bmatrix}.\]</span></p>
+<li><p><strong>(MATLAB: complete design)</strong> A system has <span class="math display">\[A = \begin{bmatrix} 0 &amp; 1 &amp; 0 \\ 0 &amp; 0 &amp; 1 \\ -10 &amp; -17 &amp; -8 \end{bmatrix}, \quad B = \begin{bmatrix} 0 \\ 0 \\ 1 \end{bmatrix}, \quad C = \begin{bmatrix} 1 &amp; 0 &amp; 0 \end{bmatrix}.\]</span></p>
 <ol>
-<li><p>Verify controllability and observability.</p></li>
-<li><p>Design state feedback with poles at <span class="math inline">\(-4\)</span>, <span class="math inline">\(-5\)</span>, <span class="math inline">\(-6\)</span>.</p></li>
-<li><p>Design an observer with poles at <span class="math inline">\(-20\)</span>, <span class="math inline">\(-25\)</span>, <span class="math inline">\(-30\)</span>.</p></li>
-<li><p>Add integral action with an additional pole at <span class="math inline">\(-8\)</span>.</p></li>
-<li><p>Simulate the complete observer-based controller with integral action for a unit step reference.</p></li>
-<li><p>Plot the true state <span class="math inline">\(x(t)\)</span> and estimated state <span class="math inline">\(\hat{x}(t)\)</span> on the same graph. Verify that the estimation error converges quickly.</p></li>
+<li><p>Check controllability of the original and augmented systems.</p></li>
+<li><p>Design state feedback with integral action. Place the original poles at <span class="math inline">\(s = -6 \pm j4\)</span> and <span class="math inline">\(s = -8\)</span>, and the integral pole at <span class="math inline">\(s = -15\)</span>.</p></li>
+<li><p>Simulate the step response and verify zero steady-state error.</p></li>
+<li><p>Add a step disturbance of magnitude <span class="math inline">\(0.5\)</span> at <span class="math inline">\(t = 5\)</span> s (entering at the plant input). Show that the integral action rejects it.</p></li>
+</ol></li>
+<li><p><strong>(Anti-windup)</strong> Take the design of Problem 5 and add an actuator limit of <span class="math inline">\(|u| \le 5\)</span>.</p>
+<ol>
+<li><p>Simulate the unit-step response with the limit in place but no anti-windup, applying the saturation inside the derivative function so that the plant is driven by <span class="math inline">\(u_{\mathrm{sat}}\)</span> while the control law computes <span class="math inline">\(u\)</span>. Record the overshoot and the peak value of the integral state <span class="math inline">\(x_I\)</span>.</p></li>
+<li><p>Add back-calculation anti-windup, <span class="math inline">\(\dot{x}_I = (r-y) + K_{aw}(u_{\mathrm{sat}} - u)\)</span>. Using Equation <a class="xref" href="#eq:sf_aw_tc">(12.5)</a>, choose <span class="math inline">\(K_{aw}\)</span> so that the unwinding time constant <span class="math inline">\(T_{aw}\)</span> is roughly equal to the dominant closed-loop time constant. State the value you used and why.</p></li>
+<li><p>Repeat the simulation for <span class="math inline">\(K_{aw} \in \{0, 0.002, 0.02, 0.1\}\)</span> and for your value from part (b), and tabulate overshoot and <span class="math inline">\(2\%\)</span> settling time. At what point do the returns stop?</p></li>
+<li><p>Confirm that the steady-state error is zero in every case, and explain why anti-windup cannot destroy the offset-free property.</p></li>
+</ol></li>
+<li><p><strong>(Multi-input state feedback and non-uniqueness)</strong> Consider the two-state, two-input system <span class="math display">\[A = \begin{bmatrix} 0 &amp; 1 \\ -2 &amp; -3 \end{bmatrix}, \qquad
+        B = \begin{bmatrix} 1 &amp; 0 \\ 0 &amp; 1 \end{bmatrix}.\]</span></p>
+<ol>
+<li><p>Form the controllability matrix <span class="math inline">\(\mathcal{C} = \begin{bmatrix} B &amp; AB \end{bmatrix}\)</span> and verify that <span class="math inline">\((A, B)\)</span> is controllable. How many extra degrees of freedom remain in <span class="math inline">\(K \in \mathbb{R}^{2 \times 2}\)</span> after fixing two closed-loop poles?</p></li>
+<li><p>Find <em>two different</em> gain matrices <span class="math inline">\(K_1, K_2 \in \mathbb{R}^{2 \times 2}\)</span> by hand that both place the closed-loop poles at <span class="math inline">\(s = -4\)</span> and <span class="math inline">\(s = -5\)</span>: choose <span class="math inline">\(K_1\)</span> so that <span class="math inline">\(A - BK_1 = \operatorname{diag}(-4, -5)\)</span> (decoupled), and choose <span class="math inline">\(K_2\)</span> so that <span class="math inline">\(A - BK_2\)</span> is upper triangular with diagonal entries <span class="math inline">\(-4\)</span> and <span class="math inline">\(-5\)</span> and <span class="math inline">\((1,2)\)</span>-entry equal to <span class="math inline">\(1\)</span>.</p></li>
+<li><p>Run <code>K = place(A, B, [-4, -5])</code> in MATLAB and check which of your two designs it matches. What happens if you try <code>acker(A, B, [-4, -5])</code>, and why?</p></li>
+<li><p>Simulate the initial-condition response from <span class="math inline">\(x(0) = [0,\; 1]^\top\)</span> for <span class="math inline">\(K_1\)</span> and <span class="math inline">\(K_2\)</span> in MATLAB, and compare the cross-coupling into <span class="math inline">\(x_1(t)\)</span> and the peak control effort <span class="math inline">\(|u_1(t)|\)</span>.</p></li>
 </ol></li>
 </ol>
