@@ -133,22 +133,36 @@
 
         .course-card-footer {
             padding: 0 1.5rem 1.25rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
         }
         .course-card-footer a {
+            flex: 1 1 140px;
             display: block;
             text-align: center;
-            padding: 0.6rem 1.25rem;
+            padding: 0.6rem 1.1rem;
             background: var(--accent);
             color: #fff;
+            border: 1px solid var(--accent);
             border-radius: var(--radius);
             font-size: 0.85rem;
             font-weight: 600;
             text-decoration: none;
             letter-spacing: 0.3px;
-            transition: background 0.2s ease;
+            transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
         }
         .course-card-footer a:hover {
             background: var(--accent-hover);
+            border-color: var(--accent-hover);
+            color: #fff;
+        }
+        .course-card-footer a.btn-zenodo {
+            background: transparent;
+            color: var(--accent);
+        }
+        .course-card-footer a.btn-zenodo:hover {
+            background: var(--accent);
             color: #fff;
         }
 
@@ -206,24 +220,25 @@
                     </div>
                 </a>
                 <div class="course-card-body">
-                    <p>A comprehensive course covering classical and modern control theory &mdash; from Laplace transforms and transfer functions through PID tuning, frequency-domain design, state feedback, and observer-based control.</p>
+                    <p>A comprehensive course covering classical and modern control theory &mdash; from Laplace transforms and transfer functions through PID tuning, root locus, frequency-domain design, state feedback, observer-based control, and optimal control.</p>
                     <div class="course-tags">
                         <span>Laplace Transform</span>
                         <span>Transfer Functions</span>
                         <span>PID Control</span>
-                        <span>Bode Plots</span>
+                        <span>Root Locus &amp; Bode</span>
                         <span>State Space</span>
-                        <span>Observer Design</span>
+                        <span>LQR &amp; Kalman</span>
                     </div>
                     <div class="course-stats">
-                        <div class="stat"><span class="stat-num">12</span><span class="stat-label">Chapters</span></div>
+                        <div class="stat"><span class="stat-num">14</span><span class="stat-label">Chapters</span></div>
                         <div class="stat"><span class="stat-num">260+</span><span class="stat-label">Figures</span></div>
                         <div class="stat"><span class="stat-num">2</span><span class="stat-label">Simulators</span></div>
-                        <div class="stat"><span class="stat-num">CC BY</span><span class="stat-label">License</span></div>
+                        <div class="stat"><span class="stat-num">CC BY-NC</span><span class="stat-label">License</span></div>
                     </div>
                 </div>
                 <div class="course-card-footer">
                     <a href="control-systems.html">Open Course &rarr;</a>
+                    <a href="https://doi.org/10.5281/zenodo.24861122" target="_blank" rel="noopener noreferrer" class="btn-zenodo">Latest PDF (Zenodo) &nearr;</a>
                 </div>
             </div>
 

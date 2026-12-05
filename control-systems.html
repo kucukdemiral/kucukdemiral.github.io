@@ -34,6 +34,7 @@
     <style>
     .embed-mode header,
     .embed-mode footer,
+    .embed-mode .book-notice-banner,
     .embed-mode .sidebar,
     .embed-mode .sidebar-toggle,
     .embed-mode .chapter-nav { display: none !important; }
@@ -79,14 +80,22 @@
         </nav>
     </header>
 
+    <!-- Book notice banner -->
+    <div class="book-notice-banner" style="background:#1a3a5c;color:#fff;text-align:center;padding:0.6rem 1rem;font-size:0.85rem;">
+        The latest open-access PDF edition (14 chapters, CC BY-NC 4.0) is hosted on Zenodo &mdash;
+        <a href="https://doi.org/10.5281/zenodo.24861122" target="_blank" rel="noopener noreferrer"
+           style="color:#7ec8f0;font-weight:600;">Download Latest Edition on Zenodo</a>
+    </div>
+
     <div class="cs-layout">
         <!-- Sidebar TOC -->
         <aside class="sidebar" id="sidebar">
             <div class="sidebar-header">
                 <h3>Control Systems</h3>
                 <div style="font-size:0.7rem;color:var(--text-light);margin-bottom:0.4rem;">Feedback Control: Modelling, Analysis &amp; Design</div>
-                <a href="cs-notes/CS_Lecture_Notes.pdf" target="_blank" class="dl-link">Download PDF</a>
-                <a href="cs-notes/CS_Lecture_Notes.pdf" target="_blank" style="display:block;margin-top:0.6rem;">
+                <a href="https://doi.org/10.5281/zenodo.24861122" target="_blank" rel="noopener noreferrer" class="dl-link">Latest PDF on Zenodo &nearr;</a>
+                <div style="font-size:0.68rem;color:var(--text-light);margin-top:0.2rem;">DOI: 10.5281/zenodo.24861122</div>
+                <a href="https://doi.org/10.5281/zenodo.24861122" target="_blank" rel="noopener noreferrer" aria-label="Download latest Feedback Control PDF edition on Zenodo" style="display:block;margin-top:0.6rem;">
                     <img src="cs-notes/figures/cs_book_cover.jpg" alt="Feedback Control Book Cover" style="width:100%;border-radius:4px;box-shadow:0 2px 8px rgba(0,0,0,0.15);">
                 </a>
             </div>

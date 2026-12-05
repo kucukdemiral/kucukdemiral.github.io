@@ -15,7 +15,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/styles.css?v=20261125a">
     <link rel="stylesheet" href="css/demos.css?v=20261125a">
-    <link rel="stylesheet" href="css/home.css?v=20261125a">
+    <link rel="stylesheet" href="css/home.css?v=20261205a">
 </head>
 <body class="home">
     <header>
@@ -546,14 +546,21 @@
                 </div>
 
                 <div class="books">
-                    <a class="book" href="control-systems.html">
-                        <img src="cs-notes/figures/cs_book_cover.jpg" alt="" width="565" height="800" loading="lazy">
-                        <span class="book-text">
+                    <div class="book">
+                        <a class="book-cover-link" href="control-systems.html">
+                            <img src="cs-notes/figures/cs_book_cover.jpg" alt="Feedback Control: Modelling, Analysis, and Design with MATLAB/Simulink cover" width="565" height="800" loading="lazy">
+                        </a>
+                        <div class="book-text">
                             <span class="book-kicker">Control Systems</span>
-                            <span class="book-title">Feedback Control: Modelling, Analysis, and Design with MATLAB/Simulink</span>
-                            <span class="book-more">Open course &rarr;</span>
-                        </span>
-                    </a>
+                            <a class="book-title-link" href="control-systems.html">
+                                <span class="book-title">Feedback Control: Modelling, Analysis, and Design with MATLAB/Simulink</span>
+                            </a>
+                            <div class="book-actions">
+                                <a class="book-more" href="control-systems.html">Open course &rarr;</a>
+                                <a class="book-more book-more-secondary" href="https://doi.org/10.5281/zenodo.24861122" target="_blank" rel="noopener noreferrer">Latest PDF (Zenodo) &nearr;</a>
+                            </div>
+                        </div>
+                    </div>
                     <a class="book" href="model-predictive-control.html">
                         <img src="mpc-notes/figures/mpc_book_cover.jpg" alt="" width="1000" height="1329" loading="lazy">
                         <span class="book-text">
