@@ -93,8 +93,8 @@ y_{\mathrm{ss}}(t)=B(\omega)\sin(\omega t+\phi(\omega)).\]</span> We then record
 </div>
 <p>Figure <a class="xref" href="#fig:sin-response-overview">10.1</a> shows the measurement made at one test frequency. Repeating this measurement at the five frequencies in the example produces the quantitative Bode plot in Figure <a class="xref" href="#fig:frequency-sweep-bode">10.2</a>.</p>
 <figure class="book-figure" id="fig:sin-response-overview">
-<img src="figures/ch10_tikz_01.png" style="max-width:92%;" alt="A single-frequency response experiment. The waveforms use the \(\omega=1 \mathrm{rad/s}\) point for \(G(s)=1/(s+1)\) from the adjacent example: \(A=1\), \(B=0.707\), and \(\phi=-45^\circ\). The later output peak therefore represents a negative phase shift (a lag), while both signals retain the same frequency." loading="lazy" />
-<img src="figures/sin_response_overview.png" style="max-width:94%;" alt="A single-frequency response experiment. The waveforms use the \(\omega=1 \mathrm{rad/s}\) point for \(G(s)=1/(s+1)\) from the adjacent example: \(A=1\), \(B=0.707\), and \(\phi=-45^\circ\). The later output peak therefore represents a negative phase shift (a lag), while both signals retain the same frequency." loading="lazy" />
+<img src="figures/ch10_tikz_01.png" style="max-width:92%;" alt="A single-frequency response experiment. The waveforms use the \omega=1 \mathrm{rad/s} point for G(s)=1/(s+1) from the adjacent example: A=1, B=0.707, and \phi=-45^\circ. The later output peak therefore represents a negative phase shift (a lag), while both signals retain the same frequency." loading="lazy" />
+<img src="figures/sin_response_overview.png" style="max-width:94%;" alt="A single-frequency response experiment. The waveforms use the \omega=1 \mathrm{rad/s} point for G(s)=1/(s+1) from the adjacent example: A=1, B=0.707, and \phi=-45^\circ. The later output peak therefore represents a negative phase shift (a lag), while both signals retain the same frequency." loading="lazy" />
 <figcaption><strong>Figure 10.1:</strong> A single-frequency response experiment. The waveforms use the <span
 class="math inline">\(\omega=1~\mathrm{rad/s}\)</span> point for <span
 class="math inline">\(G(s)=1/(s+1)\)</span> from the adjacent example:
@@ -145,13 +145,13 @@ dashed lines show the asymptotic approximation.</figcaption>
 </div>
 <p>Figure <a class="xref" href="#fig:bode-reading-procedure">10.4</a> summarises this four-step procedure visually: locate the input frequency on the horizontal axis, read the magnitude and phase from the two panels, then construct the steady-state output.</p>
 <figure class="book-figure" id="fig:bode-reading-procedure">
-<img src="figures/ch10_tikz_02.png" style="max-width:92%;" alt="Step-by-step procedure for using a Bode plot to determine the sinusoidal steady-state output, illustrated for $G(s)=1/(1+s/a)$ with $a=5/\sqrt{3}$ rad/s at $\omega_0=5$ rad/s (matching Example <a class="xref" href="#ex:reading-bode-point">10.4</a>: $M_{\mathrm{dB}}\approx -6$ dB and $\phi=-60^\circ$). The input and output share the same frequency $\omega_0$; only the amplitude and phase change." loading="lazy" />
+<img src="figures/ch10_tikz_02.png" style="max-width:92%;" alt="Step-by-step procedure for using a Bode plot to determine the sinusoidal steady-state output, illustrated for G(s)=1/(1+s/a) with a=5/\sqrt{3} rad/s at \omega_0=5 rad/s (matching Example 10.4: M_{\mathrm{dB}}\approx -6 dB and \phi=-60^\circ). The input and output share the same frequency \omega_0; only the amplitude and phase change." loading="lazy" />
 <figcaption><strong>Figure 10.4:</strong> Step-by-step procedure for using a Bode plot to determine the
 sinusoidal steady-state output, illustrated for <span
 class="math inline">\(G(s)=1/(1+s/a)\)</span> with <span
 class="math inline">\(a=5/\sqrt{3}\)</span> rad/s at <span
-class="math inline">\(\omega_0=5\)</span> rad/s (matching Example &lt;a
-class="xref" href="#ex:reading-bode-point"&gt;10.4&lt;/a&gt;: <span
+class="math inline">\(\omega_0=5\)</span> rad/s (matching
+Example <a class="xref" href="#ex:reading-bode-point">10.4</a>: <span
 class="math inline">\(M_{\mathrm{dB}}\approx -6\)</span> dB and <span
 class="math inline">\(\phi=-60^\circ\)</span>). The input and output
 share the same frequency <span class="math inline">\(\omega_0\)</span>;
@@ -204,7 +204,7 @@ identical.</figcaption>
 <p>The asymptotic magnitude approximation is straightforward: the magnitude is <span class="math inline">\(0\)</span> dB for <span class="math inline">\(\omega \ll a\)</span> (the factor has not yet “turned on”), and it drops at <span class="math inline">\(-20\)</span> dB/decade for <span class="math inline">\(\omega \gg a\)</span>. The transition between these two regimes happens at the break frequency <span class="math inline">\(\omega = a\)</span>, where the exact magnitude is <span class="math inline">\(-3\)</span> dB while the asymptote still reads <span class="math inline">\(0\)</span> dB. This <span class="math inline">\(3\)</span> dB error at the corner is the largest discrepancy between the exact and asymptotic curves.</p>
 <p>The phase transitions more gradually. A useful hand-sketch rule places the phase at <span class="math inline">\(0^\circ\)</span> until one decade below the break frequency (<span class="math inline">\(0.1a\)</span>), draws a straight line from <span class="math inline">\(0^\circ\)</span> to <span class="math inline">\(-90^\circ\)</span> between <span class="math inline">\(0.1a\)</span> and <span class="math inline">\(10a\)</span>, and holds <span class="math inline">\(-90^\circ\)</span> after <span class="math inline">\(10a\)</span>. The exact phase at the break frequency itself is <span class="math inline">\(-45^\circ\)</span>. Figure <a class="xref" href="#fig:first-order-pole-asymptotic">10.6</a> illustrates both the magnitude and phase plots for a pole at <span class="math inline">\(a=10\)</span> rad/s, showing how the asymptotic straight-line approximation compares with the exact curves.</p>
 <figure class="book-figure" id="fig:first-order-pole-asymptotic">
-<img src="figures/first_order_pole_bode.png" style="max-width:88%;" alt="Exact and asymptotic Bode plots for a first-order pole \(1/(1+s/10)\). The break frequency is \(a=10\) rad/s. At that frequency, the exact magnitude is \(-3\) dB and the exact phase is \(-45^\circ\). The phase settles to \(-90^\circ\) well above \(10a=100\) rad/s." loading="lazy" />
+<img src="figures/first_order_pole_bode.png" style="max-width:88%;" alt="Exact and asymptotic Bode plots for a first-order pole 1/(1+s/10). The break frequency is a=10 rad/s. At that frequency, the exact magnitude is -3 dB and the exact phase is -45^\circ. The phase settles to -90^\circ well above 10a=100 rad/s." loading="lazy" />
 <figcaption><strong>Figure 10.6:</strong> Exact and asymptotic Bode plots for a first-order pole <span
 class="math inline">\(1/(1+s/10)\)</span>. The break frequency is <span
 class="math inline">\(a=10\)</span> rad/s. At that frequency, the exact
@@ -219,7 +219,7 @@ settles to <span class="math inline">\(-90^\circ\)</span> well above
 \qquad
 \angle G_z(j\omega)=+\tan^{-1}\!\left(\frac{\omega}{a}\right).\]</span> The asymptotic magnitude is <span class="math inline">\(0\)</span> dB before the break frequency and <span class="math inline">\(+20\)</span> dB/decade after it. The phase rises from <span class="math inline">\(0^\circ\)</span> to <span class="math inline">\(+90^\circ\)</span> between <span class="math inline">\(0.1a\)</span> and <span class="math inline">\(10a\)</span>. Figure <a class="xref" href="#fig:first-order-zero-asymptotic">10.7</a> confirms the mirror-image relationship with the first-order pole.</p>
 <figure class="book-figure" id="fig:first-order-zero-asymptotic">
-<img src="figures/first_order_zero_bode.png" style="max-width:88%;" alt="Exact and asymptotic Bode plots for a first-order zero \(1+s/10\). The phase settles to \(+90^\circ\) above \(10a=100\) rad/s." loading="lazy" />
+<img src="figures/first_order_zero_bode.png" style="max-width:88%;" alt="Exact and asymptotic Bode plots for a first-order zero 1+s/10. The phase settles to +90^\circ above 10a=100 rad/s." loading="lazy" />
 <figcaption><strong>Figure 10.7:</strong> Exact and asymptotic Bode plots for a first-order zero <span
 class="math inline">\(1+s/10\)</span>. The phase settles to <span
 class="math inline">\(+90^\circ\)</span> above <span
@@ -238,7 +238,7 @@ class="math inline">\(10a=100\)</span> rad/s.</figcaption>
 <p>The asymptotic magnitude is <span class="math inline">\(0\)</span> dB for <span class="math inline">\(\omega&lt;\omega_n\)</span> and drops at <span class="math inline">\(-40\)</span> dB/decade for <span class="math inline">\(\omega&gt;\omega_n\)</span>. The phase moves from <span class="math inline">\(0^\circ\)</span> to <span class="math inline">\(-180^\circ\)</span>, passing through <span class="math inline">\(-90^\circ\)</span> at <span class="math inline">\(\omega_n\)</span>.</p>
 <p>The critical feature is the resonant peak. When the damping ratio <span class="math inline">\(\zeta\)</span> is small, the exact magnitude can rise well above <span class="math inline">\(0\)</span> dB near <span class="math inline">\(\omega_n\)</span>. The peak magnitude is approximately <span class="math inline">\(1/(2\zeta)\)</span>, or <span class="math inline">\(-20\log_{10}(2\zeta)\)</span> dB. For example, <span class="math inline">\(\zeta=0.1\)</span> gives a peak of about <span class="math inline">\(14\)</span> dB. The asymptotic plot does <em>not</em> show this peak, so the exact response must always be checked for lightly damped systems. Figure <a class="xref" href="#fig:second-order-pole-asymptotic">10.8</a> shows an example with <span class="math inline">\(\zeta=0.4\)</span>, where a moderate peak is visible near <span class="math inline">\(\omega_n\)</span>.</p>
 <figure class="book-figure" id="fig:second-order-pole-asymptotic">
-<img src="figures/second_order_pole_bode.png" style="max-width:88%;" alt="Exact and asymptotic Bode plots for a second-order pole pair with \(\omega_n=10\) rad/s and \(\zeta=0.4\). The phase settles to \(-180^\circ\) well above \(\omega_n\)." loading="lazy" />
+<img src="figures/second_order_pole_bode.png" style="max-width:88%;" alt="Exact and asymptotic Bode plots for a second-order pole pair with \omega_n=10 rad/s and \zeta=0.4. The phase settles to -180^\circ well above \omega_n." loading="lazy" />
 <figcaption><strong>Figure 10.8:</strong> Exact and asymptotic Bode plots for a second-order pole pair with
 <span class="math inline">\(\omega_n=10\)</span> rad/s and <span
 class="math inline">\(\zeta=0.4\)</span>. The phase settles to <span
@@ -247,7 +247,7 @@ class="math inline">\(\omega_n\)</span>.</figcaption>
 </figure>
 <p>Figure <a class="xref" href="#fig:second-order-pole-zeta-family">10.9</a> shows how both the magnitude and phase change as <span class="math inline">\(\zeta\)</span> varies from <span class="math inline">\(0.05\)</span> to <span class="math inline">\(1.0\)</span>. Two trends are visible. First, the resonant peak grows rapidly as <span class="math inline">\(\zeta\)</span> decreases: at <span class="math inline">\(\zeta=0.05\)</span> the peak is about <span class="math inline">\(20\)</span> dB, while at <span class="math inline">\(\zeta=0.7\)</span> it has essentially disappeared. Second, the phase transition near <span class="math inline">\(\omega_n\)</span> becomes increasingly abrupt for small <span class="math inline">\(\zeta\)</span>; at <span class="math inline">\(\zeta=0.05\)</span> the phase drops almost vertically through <span class="math inline">\(-90^\circ\)</span>, whereas at <span class="math inline">\(\zeta=1.0\)</span> the transition is gradual and spread over several decades. In all cases, the asymptotic approximation (dashed black) ignores these damping-dependent effects entirely.</p>
 <figure class="book-figure" id="fig:second-order-pole-zeta-family">
-<img src="figures/second_order_pole_zeta_family.png" style="max-width:85%;" alt="Effect of damping ratio on the Bode plot of a second-order pole pair with \(\omega_n=10\) rad/s. As \(\zeta\) decreases, the resonant peak grows and the phase transition near \(\omega_n\) becomes steeper. The asymptotic approximation (dashed) is independent of \(\zeta\)." loading="lazy" />
+<img src="figures/second_order_pole_zeta_family.png" style="max-width:85%;" alt="Effect of damping ratio on the Bode plot of a second-order pole pair with \omega_n=10 rad/s. As \zeta decreases, the resonant peak grows and the phase transition near \omega_n becomes steeper. The asymptotic approximation (dashed) is independent of \zeta." loading="lazy" />
 <figcaption><strong>Figure 10.9:</strong> Effect of damping ratio on the Bode plot of a second-order pole pair
 with <span class="math inline">\(\omega_n=10\)</span> rad/s. As <span
 class="math inline">\(\zeta\)</span> decreases, the resonant peak grows
@@ -265,7 +265,7 @@ pair.</figcaption>
 </figure>
 <p>Figure <a class="xref" href="#fig:second-order-zero-zeta-family">10.11</a> shows the mirror-image behaviour across a range of damping ratios: the notch deepens and the phase transition sharpens as <span class="math inline">\(\zeta\)</span> decreases, exactly the inverse of the pole pair.</p>
 <figure class="book-figure" id="fig:second-order-zero-zeta-family">
-<img src="figures/second_order_zero_zeta_family.png" style="max-width:85%;" alt="Effect of damping ratio on the Bode plot of a second-order zero pair with \(\omega_n=10\) rad/s. As \(\zeta\) decreases, the anti-resonance notch deepens and the phase transition near \(\omega_n\) becomes steeper." loading="lazy" />
+<img src="figures/second_order_zero_zeta_family.png" style="max-width:85%;" alt="Effect of damping ratio on the Bode plot of a second-order zero pair with \omega_n=10 rad/s. As \zeta decreases, the anti-resonance notch deepens and the phase transition near \omega_n becomes steeper." loading="lazy" />
 <figcaption><strong>Figure 10.11:</strong> Effect of damping ratio on the Bode plot of a second-order zero pair
 with <span class="math inline">\(\omega_n=10\)</span> rad/s. As <span
 class="math inline">\(\zeta\)</span> decreases, the anti-resonance notch
@@ -374,13 +374,13 @@ legend('1st-order pole','1st-order zero', ...
 <p><strong>Step 4: Sketch the phase.</strong> The integrator contributes <span class="math inline">\(-90^\circ\)</span> at all frequencies. The zero at <span class="math inline">\(2\)</span> adds positive phase between <span class="math inline">\(0.2\)</span> and <span class="math inline">\(20\)</span> rad/s. The poles at <span class="math inline">\(10\)</span> and <span class="math inline">\(50\)</span> each subtract phase in their respective transition bands. The total phase starts near <span class="math inline">\(-90^\circ\)</span> and eventually approaches <span class="math inline">\(-180^\circ\)</span> at high frequencies. Figure <a class="xref" href="#fig:complex-asymptotic-example">10.12</a> compares the resulting asymptotic sketch with the exact Bode plot, and Figure <a class="xref" href="#fig:bode-construction-example1">10.13</a> shows the individual factor contributions that build up the cumulative asymptote.</p>
 </div>
 <figure class="book-figure" id="fig:complex-asymptotic-example">
-<img src="figures/complex_asymptotic_example.png" style="max-width:88%;" alt="Exact and asymptotic Bode plots for \(G(s)=100(1+s/2)/(s(1+s/10)(1+s/50))\)." loading="lazy" />
+<img src="figures/complex_asymptotic_example.png" style="max-width:88%;" alt="Exact and asymptotic Bode plots for G(s)=100(1+s/2)/(s(1+s/10)(1+s/50))." loading="lazy" />
 <figcaption><strong>Figure 10.12:</strong> Exact and asymptotic Bode plots for <span
 class="math inline">\(G(s)=100(1+s/2)/(s(1+s/10)(1+s/50))\)</span>.</figcaption>
 </figure>
 <p>Figure <a class="xref" href="#fig:bode-construction-example1">10.13</a> shows how each individual factor contributes its own asymptotic magnitude and phase segment, and how these are summed to produce the cumulative asymptotic Bode plot. Comparing the cumulative asymptote (dashed black) with the exact response confirms that the hand-sketch procedure captures the essential shape of the frequency response.</p>
 <figure class="book-figure" id="fig:bode-construction-example1">
-<img src="figures/bode_construction_example1.png" style="max-width:92%;" alt="Asymptotic Bode construction for \(G(s)=100(1+s/2)/(s(1+s/10)(1+s/50))\). Thin coloured lines show the individual factor contributions; the dashed black line is the cumulative asymptotic approximation; the solid blue/red line is the exact response." loading="lazy" />
+<img src="figures/bode_construction_example1.png" style="max-width:92%;" alt="Asymptotic Bode construction for G(s)=100(1+s/2)/(s(1+s/10)(1+s/50)). Thin coloured lines show the individual factor contributions; the dashed black line is the cumulative asymptotic approximation; the solid blue/red line is the exact response." loading="lazy" />
 <figcaption><strong>Figure 10.13:</strong> Asymptotic Bode construction for <span
 class="math inline">\(G(s)=100(1+s/2)/(s(1+s/10)(1+s/50))\)</span>. Thin
 coloured lines show the individual factor contributions; the dashed
@@ -411,7 +411,7 @@ bode(G), grid on</code></pre>
 <p>Figure <a class="xref" href="#fig:higher-order-bode-construction">10.14</a> shows each factor’s individual contribution (coloured curves) together with the cumulative asymptotic and exact Bode plots (black dashed and solid). The resonant peak near <span class="math inline">\(\omega_n=10\)</span> rad/s in the exact total is clearly absent from the asymptotic total, illustrating why the exact plot must always be checked for lightly damped modes. Listing <a class="xref" href="#lst:matlab-complex-bode">10.4</a> reproduces the exact plot and computes the stability margins.</p>
 </div>
 <figure class="book-figure" id="fig:higher-order-bode-construction">
-<img src="figures/higher_order_bode_construction.png" style="max-width:99%;" alt="Construction of the Bode plot for \(G(s)=50(s+3)/[s(s+1)(s^2+4s+100)]\). Each factor's magnitude and phase contribution is shown individually (coloured curves), with asymptotic approximations as dashed lines. The thick black curves are the total exact and asymptotic Bode plots. Vertical dotted lines mark the break frequencies at \(1\), \(3\), and \(10\) rad/s." loading="lazy" />
+<img src="figures/higher_order_bode_construction.png" style="max-width:99%;" alt="Construction of the Bode plot for G(s)=50(s+3)/[s(s+1)(s^2+4s+100)]. Each factor's magnitude and phase contribution is shown individually (coloured curves), with asymptotic approximations as dashed lines. The thick black curves are the total exact and asymptotic Bode plots. Vertical dotted lines mark the break frequencies at 1, 3, and 10 rad/s." loading="lazy" />
 <figcaption><strong>Figure 10.14:</strong> Construction of the Bode plot for <span
 class="math inline">\(G(s)=50(s+3)/[s(s+1)(s^2+4s+100)]\)</span>. Each
 factor’s magnitude and phase contribution is shown individually
@@ -467,14 +467,13 @@ resonant peak.</figcaption>
 </figure>
 <p>Figure <a class="xref" href="#fig:second-order-step-comparison">10.16</a> shows the corresponding closed-loop step responses. With <span class="math inline">\(\zeta=0.2\)</span>, the resonant peak in the Bode plot translates directly into large overshoot and prolonged oscillation. With <span class="math inline">\(\zeta=0.7\)</span>, the monotonic magnitude roll-off corresponds to a well-damped response with only about <span class="math inline">\(5\%\)</span> overshoot.</p>
 <figure class="book-figure" id="fig:second-order-step-comparison">
-<img src="figures/second_order_step_comparison.png" style="max-width:75%;" alt="Step responses of the standard second-order system for \(\zeta=0.2\) and \(\zeta=0.7\) (\(\omega_n=10\) rad/s). The lightly damped case exhibits significant overshoot and oscillation, consistent with the resonant peak in Figure <a class="xref" href="#fig:second-order-bode-peak">10.15</a>." loading="lazy" />
+<img src="figures/second_order_step_comparison.png" style="max-width:75%;" alt="Step responses of the standard second-order system for \zeta=0.2 and \zeta=0.7 (\omega_n=10 rad/s). The lightly damped case exhibits significant overshoot and oscillation, consistent with the resonant peak in Figure 10.15." loading="lazy" />
 <figcaption><strong>Figure 10.16:</strong> Step responses of the standard second-order system for <span
 class="math inline">\(\zeta=0.2\)</span> and <span
 class="math inline">\(\zeta=0.7\)</span> (<span
 class="math inline">\(\omega_n=10\)</span> rad/s). The lightly damped
 case exhibits significant overshoot and oscillation, consistent with the
-resonant peak in Figure &lt;a class="xref"
-href="#fig:second-order-bode-peak"&gt;10.15&lt;/a&gt;.</figcaption>
+resonant peak in Figure <a class="xref" href="#fig:second-order-bode-peak">10.15</a>.</figcaption>
 </figure>
 <p>Listing <a class="xref" href="#lst:matlab-second-order-bode">10.5</a> reproduces these plots in MATLAB, making it easy to experiment with other damping values.</p>
 
@@ -630,7 +629,7 @@ fprintf('isstable(T): %d\n', isstable(T))</code></pre>
 <p><strong>Contrast:</strong> If the plant had a third pole, e.g. <span class="math inline">\(L(s)=10/(s(s+1)(s/5+1))\)</span>, the phase would reach <span class="math inline">\(-180^\circ\)</span> at a finite frequency, and the gain margin would be finite and important.</p>
 </div>
 <figure class="book-figure" id="fig:bode-margin-example">
-<img src="figures/bode_margin_example.png" style="max-width:94%;" alt="Bode plot of \(L(s)=10/(s(s+1))\) showing the phase margin of \(18^\circ\) at \(\omega_{gc}\approx 3.08\) rad/s." loading="lazy" />
+<img src="figures/bode_margin_example.png" style="max-width:94%;" alt="Bode plot of L(s)=10/(s(s+1)) showing the phase margin of 18^\circ at \omega_{gc}\approx 3.08 rad/s." loading="lazy" />
 <figcaption><strong>Figure 10.17:</strong> Bode plot of <span class="math inline">\(L(s)=10/(s(s+1))\)</span>
 showing the phase margin of <span
 class="math inline">\(18^\circ\)</span> at <span
@@ -784,14 +783,13 @@ frequencies.</div>
 <li><p>The point <span class="math inline">\(-1\)</span>, with magnitude <span class="math inline">\(1\)</span> and phase <span class="math inline">\(-180^\circ\)</span>, corresponds to the magnitude curve crossing <span class="math inline">\(0\)</span> dB at the same frequency at which the phase curve crosses <span class="math inline">\(-180^\circ\)</span>. As explained at the start of Section <a class="xref" href="#sec:bode-stability-margins">10.7</a>, <span class="math inline">\(L(j\omega)=-1\)</span> means a closed-loop pole on the imaginary axis.</p></li>
 </ul>
 <figure class="book-figure" id="fig:nyq-bode-link">
-<img src="figures/nyq_bode_link.png" style="max-width:90%;" alt="Bode plot (left) and Nyquist plot (right) of \(L(s)=4/(s+1)^3\). The dots mark five frequencies of Table <a class="xref" href="#tab:bode-nyquist">10.2</a>; on the Nyquist plot each dot is labelled with its frequency in rad/s. The unit circle (dotted) corresponds to the \(0\) dB line, the negative real axis to the \(-180^\circ\) line, and the red marker is the point \(-1\). The solid branch is for \(\omega&gt;0\) and the dashed branch, its mirror image, for \(\omega&lt;0\)." loading="lazy" />
+<img src="figures/nyq_bode_link.png" style="max-width:90%;" alt="Bode plot (left) and Nyquist plot (right) of L(s)=4/(s+1)^3. The dots mark five frequencies of Table 10.2; on the Nyquist plot each dot is labelled with its frequency in rad/s. The unit circle (dotted) corresponds to the 0 dB line, the negative real axis to the -180^\circ line, and the red marker is the point -1. The solid branch is for \omega&gt;0 and the dashed branch, its mirror image, for \omega&lt;0." loading="lazy" />
 <figcaption><strong>Figure 10.18:</strong> Bode plot (left) and Nyquist plot (right) of <span
 class="math inline">\(L(s)=4/(s+1)^3\)</span>. The dots mark five
-frequencies of Table &lt;a class="xref"
-href="#tab:bode-nyquist"&gt;10.2&lt;/a&gt;; on the Nyquist plot each dot
-is labelled with its frequency in rad/s. The unit circle (dotted)
-corresponds to the <span class="math inline">\(0\)</span> dB line, the
-negative real axis to the <span
+frequencies of Table <a class="xref" href="#tab:bode-nyquist">10.2</a>; on the Nyquist plot
+each dot is labelled with its frequency in rad/s. The unit circle
+(dotted) corresponds to the <span class="math inline">\(0\)</span> dB
+line, the negative real axis to the <span
 class="math inline">\(-180^\circ\)</span> line, and the red marker is
 the point <span class="math inline">\(-1\)</span>. The solid branch is
 for <span class="math inline">\(\omega&gt;0\)</span> and the dashed
@@ -821,7 +819,7 @@ class="math inline">\(\omega&lt;0\)</span>.</figcaption>
 \end{equation*}\]</span> where <span class="math inline">\(N_0\)</span> is the number of clockwise encirclements of the origin by the image of <span class="math inline">\(\Gamma\)</span> under <span class="math inline">\(F\)</span>, with each anticlockwise encirclement counted as <span class="math inline">\(-1\)</span>.</p>
 <p>Finally, <span class="math inline">\(L(s)=F(s)-1\)</span>. The image of <span class="math inline">\(\Gamma\)</span> under <span class="math inline">\(L\)</span> is the image under <span class="math inline">\(F\)</span> shifted one unit to the left, so encirclements of the origin by <span class="math inline">\(F\)</span> become encirclements of the point <span class="math inline">\(-1\)</span> by <span class="math inline">\(L\)</span>. This is why <span class="math inline">\(-1\)</span> is called the critical point of the Nyquist plot.</p>
 <figure class="book-figure" id="fig:nyq-argument">
-<img src="figures/ch10_tikz_03.png" style="max-width:92%;" alt="A closed curve \(\Gamma\) traversed clockwise. As \(s\) goes once round \(\Gamma\), the vector from the zero \(z_1\) inside the curve turns through one full revolution (small arrow), while the vector from the zero \(z_2\) outside the curve swings to and fro and returns to its starting angle." loading="lazy" />
+<img src="figures/ch10_tikz_03.png" style="max-width:92%;" alt="A closed curve \Gamma traversed clockwise. As s goes once round \Gamma, the vector from the zero z_1 inside the curve turns through one full revolution (small arrow), while the vector from the zero z_2 outside the curve swings to and fro and returns to its starting angle." loading="lazy" />
 <figcaption><strong>Figure 10.19:</strong> A closed curve <span class="math inline">\(\Gamma\)</span> traversed
 clockwise. As <span class="math inline">\(s\)</span> goes once round
 <span class="math inline">\(\Gamma\)</span>, the vector from the zero
@@ -876,7 +874,7 @@ and returns to its starting angle.</figcaption>
 <p><strong>Step 5: Check.</strong> The first column of the Routh array of <span class="math inline">\(s^3+3s^2+3s+(1+K)\)</span> is <span class="math inline">\(1\)</span>, <span class="math inline">\(3\)</span>, <span class="math inline">\((8-K)/3\)</span>, <span class="math inline">\(1+K\)</span>, and all four entries are positive if and only if <span class="math inline">\(-1&lt;K&lt;8\)</span>. For <span class="math inline">\(K=12\)</span>, the closed-loop poles are <span class="math inline">\(-3.289\)</span> and <span class="math inline">\(0.145\pm j1.983\)</span>: two in the right half-plane, as the Nyquist count predicted. The right panel of Figure <a class="xref" href="#fig:nyq-cubic-gain">10.21</a> shows the plots for <span class="math inline">\(K=4\)</span>, <span class="math inline">\(8\)</span> and <span class="math inline">\(12\)</span> near <span class="math inline">\(-1\)</span>.</p>
 </div>
 <figure class="book-figure" id="fig:nyq-cubic-gain">
-<img src="figures/nyq_cubic_gain.png" style="max-width:90%;" alt="Nyquist plots of \(L(s)=K/(s+1)^3\). Left: \(K=4\), with the gain margin (crossing at \(-0.5\)), the phase margin (arc at the origin) and the shortest distance \(d_{\min}=1/3\) from the plot to \(-1\) (the dashed circle has radius \(1/3\)). Right: \(K=4\), \(8\) and \(12\) near \(-1\), with the crossings at \(-K/8\) and the ray from \(-1\) used to count encirclements." loading="lazy" />
+<img src="figures/nyq_cubic_gain.png" style="max-width:90%;" alt="Nyquist plots of L(s)=K/(s+1)^3. Left: K=4, with the gain margin (crossing at -0.5), the phase margin (arc at the origin) and the shortest distance d_{\min}=1/3 from the plot to -1 (the dashed circle has radius 1/3). Right: K=4, 8 and 12 near -1, with the crossings at -K/8 and the ray from -1 used to count encirclements." loading="lazy" />
 <figcaption><strong>Figure 10.21:</strong> Nyquist plots of <span class="math inline">\(L(s)=K/(s+1)^3\)</span>.
 Left: <span class="math inline">\(K=4\)</span>, with the gain margin
 (crossing at <span class="math inline">\(-0.5\)</span>), the phase
@@ -936,7 +934,7 @@ class="math inline">\(-1\)</span> used to count encirclements.</figcaption>
 <p><strong>Step 5: Distance to <span class="math inline">\(-1\)</span>.</strong> The right panel of Figure <a class="xref" href="#fig:nyq-integrator">10.22</a> shows the plot near <span class="math inline">\(-1\)</span>. The plot passes the critical point at the distance <span class="math inline">\(d_{\min}=0.298\)</span>, at <span class="math inline">\(\omega=3.24\)</span> rad/s, so <span class="math inline">\(M_s=3.35\)</span>. Equation <a class="xref" href="#eq:nyq-margin-bounds">(10.3)</a> gives <span class="math inline">\(PM\ge 17.2^\circ\)</span>, just below the actual <span class="math inline">\(18.0^\circ\)</span>. The gain margin is infinite, but the plot is close to <span class="math inline">\(-1\)</span>: the loop has little tolerance to extra phase lag, and its closed-loop damping ratio is only <span class="math inline">\(0.158\)</span>.</p>
 </div>
 <figure class="book-figure" id="fig:nyq-integrator">
-<img src="figures/nyq_integrator.png" style="max-width:90%;" alt="Nyquist plot of \(L(s)=10/(s(s+1))\). Left: the whole contour. The image of the small semicircle round the pole at the origin is a half circle of infinite radius, drawn here at a finite radius (dotted); as \(\omega\to 0^+\) the solid branch approaches the line \(\mathrm{Re}L=-10\). Right: the region near \(-1\), with the phase margin and the shortest distance to \(-1\)." loading="lazy" />
+<img src="figures/nyq_integrator.png" style="max-width:90%;" alt="Nyquist plot of L(s)=10/(s(s+1)). Left: the whole contour. The image of the small semicircle round the pole at the origin is a half circle of infinite radius, drawn here at a finite radius (dotted); as \omega\to 0^+ the solid branch approaches the line \mathrm{Re}L=-10. Right: the region near -1, with the phase margin and the shortest distance to -1." loading="lazy" />
 <figcaption><strong>Figure 10.22:</strong> Nyquist plot of <span
 class="math inline">\(L(s)=10/(s(s+1))\)</span>. Left: the whole
 contour. The image of the small semicircle round the pole at the origin
@@ -960,7 +958,7 @@ the shortest distance to <span class="math inline">\(-1\)</span>.</figcaption>
 <p>For <span class="math inline">\(K=30\)</span>, the gain margin is reported at <span class="math inline">\(\omega=0\)</span> as <span class="math inline">\(0.667\)</span> (<span class="math inline">\(-3.52\)</span> dB), and the phase margin is <span class="math inline">\(91.7^\circ\)</span> at <span class="math inline">\(29.9\)</span> rad/s. A gain margin below one does not mean that the loop is unstable: this loop has a lower gain limit instead of an upper one, and the gain can fall by the factor <span class="math inline">\(0.667\)</span>, to <span class="math inline">\(K=20\)</span>, before stability is lost.</p>
 </div>
 <figure class="book-figure" id="fig:nyq-unstable">
-<img src="figures/nyq_unstable.png" style="max-width:90%;" alt="Nyquist plots of \(L(s)=K(s+0.1)/((s-1)(s+2))\), which has one open-loop pole in the right half-plane. Left: \(K=3.5\); the plot does not encircle \(-1\), so \(N=0\) and \(Z=1\). Centre: \(K=30\); the grey rectangle marks the region shown on the right. Right: \(K=30\) near \(-1\); the plot passes through \(-1.5\) at \(\omega=0\) moving downwards, one anticlockwise encirclement, so \(N=-1\) and \(Z=0\)." loading="lazy" />
+<img src="figures/nyq_unstable.png" style="max-width:90%;" alt="Nyquist plots of L(s)=K(s+0.1)/((s-1)(s+2)), which has one open-loop pole in the right half-plane. Left: K=3.5; the plot does not encircle -1, so N=0 and Z=1. Centre: K=30; the grey rectangle marks the region shown on the right. Right: K=30 near -1; the plot passes through -1.5 at \omega=0 moving downwards, one anticlockwise encirclement, so N=-1 and Z=0." loading="lazy" />
 <figcaption><strong>Figure 10.23:</strong> Nyquist plots of <span
 class="math inline">\(L(s)=K(s+0.1)/((s-1)(s+2))\)</span>, which has one
 open-loop pole in the right half-plane. Left: <span
@@ -982,7 +980,7 @@ and <span class="math inline">\(Z=0\)</span>.</figcaption>
 <p>With a delay, <span class="math inline">\(1+L(s)\)</span> is no longer a ratio of polynomials. The characteristic equation has infinitely many roots, so Routh’s test cannot be applied, and the root locus of Chapter <a class="xref" href="#ch09" onclick="loadChapter('ch09'); return false;">9</a> was drawn for a delayed loop only after the delay had been replaced by a Padé approximation (Section <a class="xref" href="#ch09" onclick="loadChapter('ch09'); return false;">9.9</a>). The Nyquist criterion needs only the frequency response, which is known exactly, so it treats the delay without approximation.</p>
 <p>Consider the unity negative-feedback loop <span class="math display">\[L(s)=\frac{K\,e^{-s}}{s+1},\]</span> a first-order process with a delay of <span class="math inline">\(1\)</span> s, which is a common model of thermal and chemical processes. Without the delay, the phase of <span class="math inline">\(K/(s+1)\)</span> lies between <span class="math inline">\(0\)</span> and <span class="math inline">\(-90^\circ\)</span>, and the closed loop is stable for every <span class="math inline">\(K&gt;0\)</span>. With the delay, the left panel of Figure <a class="xref" href="#fig:nyq-delay">10.24</a> shows that the plot for <span class="math inline">\(K=1\)</span> spirals into the origin and crosses the negative real axis infinitely many times. The first three crossings are at <span class="math inline">\(\omega=2.029\)</span>, <span class="math inline">\(7.979\)</span> and <span class="math inline">\(14.207\)</span> rad/s, at the distances <span class="math inline">\(0.442\)</span>, <span class="math inline">\(0.124\)</span> and <span class="math inline">\(0.070\)</span> from the origin. Each crossing lies closer to the origin than the one before, so the first decides the gain limit. With <span class="math inline">\(P=0\)</span>, the loop is stable as long as the first crossing lies to the right of <span class="math inline">\(-1\)</span>: <span class="math display">\[K&lt;K_u=\frac{1}{0.4421}=2.262\quad(7.09~\text{dB}).\]</span> For <span class="math inline">\(K=2\)</span>, the gain margin is <span class="math inline">\(1.131\)</span> (<span class="math inline">\(1.07\)</span> dB) and the phase margin is <span class="math inline">\(20.8^\circ\)</span> at <span class="math inline">\(\omega_{gc}=\sqrt{3}=1.732\)</span> rad/s. For <span class="math inline">\(K=2.5\)</span>, the first crossing lies to the left of <span class="math inline">\(-1\)</span>, so <span class="math inline">\(N=2\)</span> and <span class="math inline">\(Z=2\)</span>. The right panel of Figure <a class="xref" href="#fig:nyq-delay">10.24</a> shows the closed-loop step responses. For <span class="math inline">\(K=1\)</span> the overshoot is <span class="math inline">\(38.5\%\)</span> and the output settles in about <span class="math inline">\(6.6\)</span> s. For <span class="math inline">\(K=2\)</span> the overshoot is <span class="math inline">\(99.2\%\)</span> and the output takes about <span class="math inline">\(43\)</span> s to settle. For <span class="math inline">\(K=2.5\)</span> the oscillation grows. The final values, <span class="math inline">\(0.5\)</span> and <span class="math inline">\(2/3\)</span>, are <span class="math inline">\(K/(1+K)\)</span>, because the loop has no integrator.</p>
 <figure class="book-figure" id="fig:nyq-delay">
-<img src="figures/nyq_delay.png" style="max-width:90%;" alt="Loop \(L(s)=K e^{-s}/(s+1)\) with a delay of \(1\) s. Left: Nyquist plot for \(K=1\) and \(\omega&gt;0\), which spirals into the origin and first crosses the negative real axis at \(-0.442\); without the delay (grey dashed) the plot stays in the fourth quadrant. Right: closed-loop unit-step responses for \(K=1\), \(2\) and \(2.5\)." loading="lazy" />
+<img src="figures/nyq_delay.png" style="max-width:90%;" alt="Loop L(s)=K e^{-s}/(s+1) with a delay of 1 s. Left: Nyquist plot for K=1 and \omega&gt;0, which spirals into the origin and first crosses the negative real axis at -0.442; without the delay (grey dashed) the plot stays in the fourth quadrant. Right: closed-loop unit-step responses for K=1, 2 and 2.5." loading="lazy" />
 <figcaption><strong>Figure 10.24:</strong> Loop <span class="math inline">\(L(s)=K e^{-s}/(s+1)\)</span> with a
 delay of <span class="math inline">\(1\)</span> s. Left: Nyquist plot
 for <span class="math inline">\(K=1\)</span> and <span
@@ -1211,7 +1209,7 @@ fprintf('Bandwidth = %.2f rad/s, Ts = %.2f s\n', ...
 <p><strong>Engineering rule (sufficient for design):</strong> <span class="math display">\[PM \approx 100\,\zeta \quad \text{(degrees)}, \qquad \text{for } 0 &lt; \zeta &lt; 0.7.\]</span></p>
 <p><strong>Exact second-order formula</strong> (used when higher accuracy is needed): <span class="math display">\[PM = \tan^{-1}\!\left(\frac{2\zeta}{\sqrt{\sqrt{1+4\zeta^4}-2\zeta^2}}\right).\]</span> For design purposes, the simple rule <span class="math inline">\(PM \approx 100\zeta\)</span> is usually sufficient. For example, a specification of no more than <span class="math inline">\(16\%\)</span> overshoot corresponds to <span class="math inline">\(\zeta \ge 0.5\)</span> (from the overshoot formula), which translates to a phase margin target of about <span class="math inline">\(50^\circ\)</span>. Figure <a class="xref" href="#fig:pm-zeta-step-visual">10.25</a> illustrates this relationship visually. The left panel shows a family of unit step responses sweeping from low phase margin (red, highly oscillatory) to high phase margin (blue, well damped). The right panel maps phase margin to overshoot percentage, with shaded regions indicating design quality: margins below <span class="math inline">\(25^\circ\)</span> are generally unacceptable, <span class="math inline">\(45^\circ\)</span> to <span class="math inline">\(70^\circ\)</span> is the preferred design region, and values above <span class="math inline">\(70^\circ\)</span> are conservative.</p>
 <figure class="book-figure" id="fig:pm-zeta-step-visual">
-<img src="figures/pm_zeta_step_response_visual.png" alt="Phase margin, damping ratio, and step response character for second-order systems. Left: step responses evolve from oscillatory (red, low \(PM\)) to well-damped (blue, high \(PM\)). Right: the overshoot-phase margin curve with design-quality zones." loading="lazy" />
+<img src="figures/pm_zeta_step_response_visual.png" alt="Phase margin, damping ratio, and step response character for second-order systems. Left: step responses evolve from oscillatory (red, low PM) to well-damped (blue, high PM). Right: the overshoot-phase margin curve with design-quality zones." loading="lazy" />
 <figcaption><strong>Figure 10.25:</strong> Phase margin, damping ratio, and step response character for
 second-order systems. Left: step responses evolve from oscillatory (red,
 low <span class="math inline">\(PM\)</span>) to well-damped (blue, high
@@ -1277,13 +1275,13 @@ reference inputs.</div>
 <div class="solution-sep">Solution</div>
 <p><strong>(a) Type 0: position constant <span class="math inline">\(K_p\)</span>.</strong> There are no free integrators, so this is a type-0 system. The relevant reference is a unit step. At very low frequencies, all poles and zeros are inactive and the magnitude settles to a flat value: <span class="math display">\[|L_0(j\omega)|\big|_{\omega\to 0} = \frac{20}{1 \cdot 5} = 4 \quad \Longrightarrow \quad K_p = 4 \;(12\;\text{dB}).\]</span> On the Bode plot (Figure <a class="xref" href="#fig:error-constant-type0">10.26</a>), <span class="math inline">\(K_p\)</span> is simply the height of the low-frequency flat region (shaded). The steady-state step error is <span class="math display">\[e_{\mathrm{ss}} = \frac{1}{1+K_p} = \frac{1}{1+4} = 0.2 \quad (20\%).\]</span></p>
 <figure class="book-figure" id="fig:error-constant-type0">
-<img src="figures/error_constant_type0.png" style="max-width:82%;" alt="Type-0 system: \(K_p\) is the DC gain, read from the low-frequency flat region of the magnitude plot." loading="lazy" />
+<img src="figures/error_constant_type0.png" style="max-width:82%;" alt="Type-0 system: K_p is the DC gain, read from the low-frequency flat region of the magnitude plot." loading="lazy" />
 <figcaption><strong>Figure 10.26:</strong> Type-0 system: <span class="math inline">\(K_p\)</span> is the DC
 gain, read from the low-frequency flat region of the magnitude plot.</figcaption>
 </figure>
 <p><strong>(b) Type 1: velocity constant <span class="math inline">\(K_v\)</span>.</strong> One free integrator <span class="math inline">\(1/s\)</span> is present, so this is a type-1 system. The relevant reference is a unit ramp. At low frequencies the magnitude plot has a <span class="math inline">\(-20\)</span> dB/dec slope due to the integrator. Extrapolating this slope back to <span class="math inline">\(\omega = 1\)</span> rad/s gives the intercept: <span class="math display">\[K_v = \lim_{s\to 0} s\,L_1(s) = \frac{50}{10} = 5 \quad \Longrightarrow \quad 20\log_{10}(5) = 14.0\;\text{dB at } \omega=1.\]</span> On the Bode plot (Figure <a class="xref" href="#fig:error-constant-type1">10.27</a>), follow the <span class="math inline">\(-20\)</span> dB/dec asymptote (dashed red) and read off the value where it crosses <span class="math inline">\(\omega = 1\)</span> rad/s. The steady-state ramp error is <span class="math display">\[e_{\mathrm{ss}} = \frac{1}{K_v} = \frac{1}{5} = 0.2.\]</span></p>
 <figure class="book-figure" id="fig:error-constant-type1">
-<img src="figures/error_constant_type1.png" style="max-width:82%;" alt="Type-1 system: \(K_v\) is the value of the \(-20\) dB/dec asymptote extrapolated to \(\omega = 1\) rad/s (red dot)." loading="lazy" />
+<img src="figures/error_constant_type1.png" style="max-width:82%;" alt="Type-1 system: K_v is the value of the -20 dB/dec asymptote extrapolated to \omega = 1 rad/s (red dot)." loading="lazy" />
 <figcaption><strong>Figure 10.27:</strong> Type-1 system: <span class="math inline">\(K_v\)</span> is the value
 of the <span class="math inline">\(-20\)</span> dB/dec asymptote
 extrapolated to <span class="math inline">\(\omega = 1\)</span> rad/s
@@ -1291,7 +1289,7 @@ extrapolated to <span class="math inline">\(\omega = 1\)</span> rad/s
 </figure>
 <p><strong>(c) Type 2: acceleration constant <span class="math inline">\(K_a\)</span>.</strong> Two free integrators <span class="math inline">\(1/s^2\)</span> are present, so this is a type-2 system. The relevant reference is a unit parabola. At low frequencies the magnitude plot has a <span class="math inline">\(-40\)</span> dB/dec slope. Extrapolating this slope back to <span class="math inline">\(\omega = 1\)</span> rad/s: <span class="math display">\[K_a = \lim_{s\to 0} s^2\,L_2(s) = \frac{900}{30} = 30 \quad \Longrightarrow \quad 20\log_{10}(30) = 29.5\;\text{dB at } \omega=1.\]</span> On the Bode plot (Figure <a class="xref" href="#fig:error-constant-type2">10.28</a>), follow the <span class="math inline">\(-40\)</span> dB/dec asymptote (dashed red) to <span class="math inline">\(\omega = 1\)</span> rad/s. The steady-state parabolic error is <span class="math display">\[e_{\mathrm{ss}} = \frac{1}{K_a} = \frac{1}{30} \approx 0.033.\]</span></p>
 <figure class="book-figure" id="fig:error-constant-type2">
-<img src="figures/error_constant_type2.png" style="max-width:82%;" alt="Type-2 system: \(K_a\) is the value of the \(-40\) dB/dec asymptote extrapolated to \(\omega = 1\) rad/s (red dot)." loading="lazy" />
+<img src="figures/error_constant_type2.png" style="max-width:82%;" alt="Type-2 system: K_a is the value of the -40 dB/dec asymptote extrapolated to \omega = 1 rad/s (red dot)." loading="lazy" />
 <figcaption><strong>Figure 10.28:</strong> Type-2 system: <span class="math inline">\(K_a\)</span> is the value
 of the <span class="math inline">\(-40\)</span> dB/dec asymptote
 extrapolated to <span class="math inline">\(\omega = 1\)</span> rad/s
@@ -1354,7 +1352,7 @@ extrapolated to <span class="math inline">\(\omega = 1\)</span> rad/s
 <p><strong>Step 4: Fix the vertical position (anchor point).</strong> At <span class="math inline">\(\omega = 1\)</span> rad/s (below all break frequencies), the magnitude is determined by <span class="math inline">\(K_B/\omega^{2}\)</span>: <span class="math display">\[20\log_{10}\!\left(\frac{12.5}{1^{2}}\right) = 21.9~\text{dB}.\]</span> From this anchor, draw the <span class="math inline">\(-40\)</span> dB/dec line until <span class="math inline">\(\omega = 5\)</span>: <span class="math display">\[\text{At } \omega=5:\quad 21.9 - 40\log_{10}(5) = 21.9 - 28.0 = -6.0~\text{dB}.\]</span> Continue with <span class="math inline">\(-20\)</span> dB/dec from 5 to 10: <span class="math display">\[\text{At } \omega=10:\quad -6.0 - 20\log_{10}\!\left(\frac{10}{5}\right) = -6.0 - 6.0 = -12.0~\text{dB}.\]</span> The slope is <span class="math inline">\(0\)</span> dB/dec from 10 to 20, so the magnitude remains at <span class="math inline">\(-12.0\)</span> dB. After the pole at 20, the slope returns to <span class="math inline">\(-20\)</span> dB/dec.</p>
 <p>The resulting asymptotic sketch is compared with the exact Bode magnitude plot in Figure <a class="xref" href="#fig:bode-type2-asymptotic">10.29</a>.</p>
 <figure class="book-figure" id="fig:bode-type2-asymptotic">
-<img src="figures/bode_type2_asymptotic.png" style="max-width:88%;" alt="Asymptotic (dashed) and exact (solid) Bode magnitude plots for $G(s) = 12.5(1+s/5)(1+s/10)/[s^{2}(1+s/20)]$. The anchor point at $\omega=1$ is marked, along with the gain crossover frequency." loading="lazy" />
+<img src="figures/bode_type2_asymptotic.png" style="max-width:88%;" alt="Asymptotic (dashed) and exact (solid) Bode magnitude plots for G(s) = 12.5(1+s/5)(1+s/10)/[s^{2}(1+s/20)]. The anchor point at \omega=1 is marked, along with the gain crossover frequency." loading="lazy" />
 <figcaption><strong>Figure 10.29:</strong> Asymptotic (dashed) and exact (solid) Bode magnitude plots for <span
 class="math inline">\(G(s) =
 12.5(1+s/5)(1+s/10)/[s^{2}(1+s/20)]\)</span>. The anchor point at <span
@@ -1467,7 +1465,7 @@ targets.</div>
 </ol>
 <p>Checks 1 and 2 both lead to a lead compensator, so both “No” paths merge in the flowchart (Figure <a class="xref" href="#fig:design-decision-flowchart">10.30</a>).</p>
 <figure class="book-figure" id="fig:design-decision-flowchart">
-<img src="figures/ch10_tikz_06.png" style="max-width:92%;" alt="Compensator selection flowchart. PM and \(\omega_{gc}\) are checked separately, but both ``No'' paths merge because a lead compensator addresses both (it adds phase and tends to raise the crossover frequency). The final decision checks whether the low-frequency gain also needs boosting." loading="lazy" />
+<img src="figures/ch10_tikz_06.png" style="max-width:92%;" alt="Compensator selection flowchart. PM and \omega_{gc} are checked separately, but both ``No'' paths merge because a lead compensator addresses both (it adds phase and tends to raise the crossover frequency). The final decision checks whether the low-frequency gain also needs boosting." loading="lazy" />
 <figcaption><strong>Figure 10.30:</strong> Compensator selection flowchart. PM and <span
 class="math inline">\(\omega_{gc}\)</span> are checked separately, but
 both “No” paths merge because a lead compensator addresses both (it adds
@@ -1543,7 +1541,7 @@ properties.</div>
 \qquad
 \omega_m=\frac{1}{T\sqrt{\alpha}}.\]</span> At <span class="math inline">\(\omega_m\)</span> the compensator magnitude is <span class="math inline">\(10\log_{10}(1/\alpha)\)</span> dB, exactly half the high-frequency asymptotic gain of <span class="math inline">\(20\log_{10}(1/\alpha)\)</span> dB. Figure <a class="xref" href="#fig:lead-compensator-bode">10.31</a> summarises all these relationships on a parametric Bode plot.</p>
 <figure class="book-figure" id="fig:lead-compensator-bode">
-<img src="figures/lead_compensator_parametric.png" style="max-width:92%;" alt="Parametric Bode plot of a lead compensator \(C(s)=K_c(Ts+1)/(\alpha Ts+1)\) with \(0&lt;\alpha&lt;1\). Key design quantities (the corner frequencies \(1/T\) and \(1/(\alpha T)\), the peak frequency \(\omega_m=1/(T\sqrt{\alpha})\), and the maximum phase lead \(\phi_{\max}\)) are shown in terms of the compensator parameters." loading="lazy" />
+<img src="figures/lead_compensator_parametric.png" style="max-width:92%;" alt="Parametric Bode plot of a lead compensator C(s)=K_c(Ts+1)/(\alpha Ts+1) with 0&lt;\alpha&lt;1. Key design quantities (the corner frequencies 1/T and 1/(\alpha T), the peak frequency \omega_m=1/(T\sqrt{\alpha}), and the maximum phase lead \phi_{\max}) are shown in terms of the compensator parameters." loading="lazy" />
 <figcaption><strong>Figure 10.31:</strong> Parametric Bode plot of a lead compensator <span
 class="math inline">\(C(s)=K_c(Ts+1)/(\alpha Ts+1)\)</span> with <span
 class="math inline">\(0&lt;\alpha&lt;1\)</span>. Key design quantities
@@ -1597,7 +1595,7 @@ are shown in terms of the compensator parameters.</figcaption>
 <p><strong>Step 7: Verify.</strong> Figure <a class="xref" href="#fig:lead-design-bode">10.32</a> confirms <span class="math inline">\(\text{PM}\approx 54^{\circ}\)</span> at <span class="math inline">\(\omega_{gc}\approx 4.7\)</span> rad/s, so the <span class="math inline">\(10^{\circ}\)</span> safety margin was sufficient. Figure <a class="xref" href="#fig:lead-design-step">10.33</a> shows the closed-loop step response: about <span class="math inline">\(18\%\)</span> overshoot and <span class="math inline">\(1.3\)</span> s settling time, a large improvement over the uncompensated <span class="math inline">\(60\%+\)</span> overshoot.</p>
 </div>
 <figure class="book-figure" id="fig:lead-design-bode">
-<img src="figures/lead_bode.png" style="max-width:92%;" alt="Bode plots for the lead design example. The compensator shifts the crossover from \(3.1\) to \(4.7\) rad/s while lifting the phase at the new crossover from \(-168^\circ\) to \(-126^\circ\)." loading="lazy" />
+<img src="figures/lead_bode.png" style="max-width:92%;" alt="Bode plots for the lead design example. The compensator shifts the crossover from 3.1 to 4.7 rad/s while lifting the phase at the new crossover from -168^\circ to -126^\circ." loading="lazy" />
 <figcaption><strong>Figure 10.32:</strong> Bode plots for the lead design example. The compensator shifts the
 crossover from <span class="math inline">\(3.1\)</span> to <span
 class="math inline">\(4.7\)</span> rad/s while lifting the phase at the
@@ -1746,14 +1744,14 @@ figure, step(Tcl, 8), grid on         % step response</code></pre>
 
 </div>
 <figure class="book-figure" id="fig:lead-double-int-bode">
-<img src="figures/lead_double_integrator_bode.png" style="max-width:92%;" alt="Bode plots for the double-integrator lead design. The compensator lifts the phase at the new crossover to \(-125^{\circ}\), giving \(\text{PM}=55^{\circ}\)." loading="lazy" />
+<img src="figures/lead_double_integrator_bode.png" style="max-width:92%;" alt="Bode plots for the double-integrator lead design. The compensator lifts the phase at the new crossover to -125^{\circ}, giving \text{PM}=55^{\circ}." loading="lazy" />
 <figcaption><strong>Figure 10.35:</strong> Bode plots for the double-integrator lead design. The compensator
 lifts the phase at the new crossover to <span
 class="math inline">\(-125^{\circ}\)</span>, giving <span
 class="math inline">\(\text{PM}=55^{\circ}\)</span>.</figcaption>
 </figure>
 <figure class="book-figure" id="fig:lead-double-int-step">
-<img src="figures/lead_double_integrator_step.png" style="max-width:72%;" alt="Closed-loop step response of the double-integrator lead design: \(23%\) overshoot and \(t_s\approx 3.3\) s." loading="lazy" />
+<img src="figures/lead_double_integrator_step.png" style="max-width:72%;" alt="Closed-loop step response of the double-integrator lead design: 23% overshoot and t_s\approx 3.3 s." loading="lazy" />
 <figcaption><strong>Figure 10.36:</strong> Closed-loop step response of the double-integrator lead design: <span
 class="math inline">\(23\%\)</span> overshoot and <span
 class="math inline">\(t_s\approx 3.3\)</span> s.</figcaption>
@@ -1778,7 +1776,7 @@ class="math inline">\(t_s\approx 3.3\)</span> s.</figcaption>
 <p>Below both frequencies, the magnitude is <span class="math inline">\(20\log_{10}\beta\)</span> dB higher than above both. This is the low-frequency gain boost. Between the pole and zero, the magnitude transitions at <span class="math inline">\(-20\)</span> dB/dec. Both the zero and pole are placed <em>well below</em> the crossover frequency, so the lag section boosts low-frequency gain by <span class="math inline">\(\beta\)</span> while leaving the crossover region essentially unchanged.</p>
 <p>The lag section also introduces negative phase between its pole and zero, with a maximum lag of <span class="math display">\[\phi_{\min}=-\sin^{-1}\!\left(\frac{\beta-1}{\beta+1}\right),\]</span> occurring at the geometric mean frequency <span class="math inline">\(\omega_m=1/(T\sqrt{\beta})\)</span>. This negative phase must be kept well away from the crossover region; otherwise it will reduce the phase margin. Figure <a class="xref" href="#fig:lag-compensator-bode">10.37</a> summarises all these relationships on a parametric Bode plot.</p>
 <figure class="book-figure" id="fig:lag-compensator-bode">
-<img src="figures/lag_compensator_parametric.png" style="max-width:92%;" alt="Parametric Bode plot of a lag compensator \(C(s)=K_c(Ts+1)/(\beta Ts+1)\) with \(\beta&gt;1\), drawn with \(K_c=\beta\) so that the high-frequency gain is \(0\) dB. The low-frequency gain is boosted by \(20\log_{10}\beta\) dB. The negative phase dip between the pole \(1/(\beta T)\) and zero \(1/T\) must be kept well below the crossover frequency so that it does not reduce the phase margin." loading="lazy" />
+<img src="figures/lag_compensator_parametric.png" style="max-width:92%;" alt="Parametric Bode plot of a lag compensator C(s)=K_c(Ts+1)/(\beta Ts+1) with \beta&gt;1, drawn with K_c=\beta so that the high-frequency gain is 0 dB. The low-frequency gain is boosted by 20\log_{10}\beta dB. The negative phase dip between the pole 1/(\beta T) and zero 1/T must be kept well below the crossover frequency so that it does not reduce the phase margin." loading="lazy" />
 <figcaption><strong>Figure 10.37:</strong> Parametric Bode plot of a lag compensator <span
 class="math inline">\(C(s)=K_c(Ts+1)/(\beta Ts+1)\)</span> with <span
 class="math inline">\(\beta&gt;1\)</span>, drawn with <span
@@ -1834,7 +1832,7 @@ phase margin.</figcaption>
 <p><strong>Step 6: Verify.</strong> Figure <a class="xref" href="#fig:lag-design-bode">10.38</a> shows that the low-frequency magnitude is raised by <span class="math inline">\(20\)</span> dB (the factor of <span class="math inline">\(10\)</span>) while the crossover region is barely affected. The phase margin drops from <span class="math inline">\(52^{\circ}\)</span> to <span class="math inline">\(45^{\circ}\)</span>, a small cost for a tenfold improvement in <span class="math inline">\(K_v\)</span>. The step response in Figure <a class="xref" href="#fig:lag-design-step">10.39</a> (left) is more oscillatory than before: the overshoot rises from about <span class="math inline">\(16\%\)</span> to about <span class="math inline">\(28\%\)</span> and the <span class="math inline">\(2\%\)</span> settling time from about <span class="math inline">\(8\)</span> s to about <span class="math inline">\(15\)</span> s. Two effects add up here. The lower phase margin alone would give about <span class="math inline">\(23\%\)</span> by the second-order relation, and the slow closed-loop pole at <span class="math inline">\(s\approx-0.11\)</span>, next to the lag zero at <span class="math inline">\(-0.1\)</span>, adds a small component that decays slowly (see the tips above). Figure <a class="xref" href="#fig:lag-design-step">10.39</a> (right) plots the tracking error <span class="math inline">\(e(t)=t-y(t)\)</span> for a unit ramp: it settles at <span class="math inline">\(0.1\)</span> instead of <span class="math inline">\(1\)</span>, as predicted by the new <span class="math inline">\(K_v=10\)</span>. Because of the same slow pole, the error approaches <span class="math inline">\(0.1\)</span> slowly; it is still about <span class="math inline">\(0.36\)</span> at <span class="math inline">\(t=12\)</span> s and <span class="math inline">\(0.2\)</span> at <span class="math inline">\(t=20\)</span> s.</p>
 </div>
 <figure class="book-figure" id="fig:lag-design-bode">
-<img src="figures/lag_bode.png" style="max-width:92%;" alt="Bode plots for the lag design example. The \(20\) dB gain boost below about \(0.01\) rad/s is clearly visible, while the crossover region (near \(0.8\) rad/s) is almost unchanged." loading="lazy" />
+<img src="figures/lag_bode.png" style="max-width:92%;" alt="Bode plots for the lag design example. The 20 dB gain boost below about 0.01 rad/s is clearly visible, while the crossover region (near 0.8 rad/s) is almost unchanged." loading="lazy" />
 <figcaption><strong>Figure 10.38:</strong> Bode plots for the lag design example. The <span
 class="math inline">\(20\)</span> dB gain boost below about <span
 class="math inline">\(0.01\)</span> rad/s is clearly visible, while the
@@ -1842,7 +1840,7 @@ crossover region (near <span class="math inline">\(0.8\)</span> rad/s)
 is almost unchanged.</figcaption>
 </figure>
 <figure class="book-figure" id="fig:lag-design-step">
-<img src="figures/lag_step.png" style="max-width:98%;" alt="Closed-loop responses for the lag design example (unity feedback). Left: unit step response; the overshoot rises from about \(16%\) to about \(28%\), because the phase margin is about \(7^{\circ}\) lower and the slow closed-loop pole adds a slowly decaying component. Right: tracking error \(e(t)=t-y(t)\) for a unit ramp; it settles at \(e_{\mathrm{ss}}=1/K_v=1\) without compensation and at \(0.1\) with the lag compensator, reached slowly because of the slow closed-loop pole." loading="lazy" />
+<img src="figures/lag_step.png" style="max-width:98%;" alt="Closed-loop responses for the lag design example (unity feedback). Left: unit step response; the overshoot rises from about 16% to about 28%, because the phase margin is about 7^{\circ} lower and the slow closed-loop pole adds a slowly decaying component. Right: tracking error e(t)=t-y(t) for a unit ramp; it settles at e_{\mathrm{ss}}=1/K_v=1 without compensation and at 0.1 with the lag compensator, reached slowly because of the slow closed-loop pole." loading="lazy" />
 <figcaption><strong>Figure 10.39:</strong> Closed-loop responses for the lag design example (unity feedback).
 Left: unit step response; the overshoot rises from about <span
 class="math inline">\(16\%\)</span> to about <span
@@ -1953,7 +1951,7 @@ step(Tcl), grid on, title('Step response')</code></pre>
 <p>Figure <a class="xref" href="#fig:laglead-design-step">10.41</a> compares the time responses. The compensated step response overshoots by <span class="math inline">\(11\%\)</span> (<span class="math inline">\(\le 12\%\)</span> spec met) and is within <span class="math inline">\(5\%\)</span> of its final value after about <span class="math inline">\(0.8\)</span> s. The settling-time specification, however, is not met: a closed-loop pole at about <span class="math inline">\(s=-0.54\)</span>, close to the plant zero at <span class="math inline">\(-0.5\)</span>, adds a slow component with a time constant of about <span class="math inline">\(1.8\)</span> s, so the response stays within <span class="math inline">\(2\%\)</span> only after about <span class="math inline">\(3.1\)</span> s, against <span class="math inline">\(t_s \le 1.5\)</span> s. The second-order approximations of Step 1 do not account for such a pole-zero pair (see the remark at the end of Section <a class="xref" href="#subsec:translation-recipe">10.10.5</a>). The uncompensated response takes about <span class="math inline">\(7.4\)</span> s to settle. The tracking error <span class="math inline">\(e(t)=t-y(t)\)</span> for a unit ramp (right of the figure, logarithmic scale) confirms the steady-state tracking: it settles at <span class="math inline">\(1/K_v = 0.5\)</span> for the uncompensated system and at only <span class="math inline">\(1/50 = 0.02\)</span> for the compensated system (<span class="math inline">\(\le 2\%\)</span> spec met). The compensated error approaches <span class="math inline">\(0.02\)</span> slowly (about <span class="math inline">\(0.054\)</span> at <span class="math inline">\(t=10\)</span> s and <span class="math inline">\(0.024\)</span> at <span class="math inline">\(t=50\)</span> s), because a second slow closed-loop pole at about <span class="math inline">\(s=-0.05\)</span> lies next to the lag zero at <span class="math inline">\(-0.05\)</span>.</p>
 </div>
 <figure class="book-figure" id="fig:laglead-design-bode">
-<img src="figures/laglead_bode.png" style="max-width:92%;" alt="Bode plots for the lag-lead design. The lag section and gain \(K_c\) (orange, dotted) boost the low-frequency gain by \(28\) dB and push \(\omega_{gc}\) from \(0.9\) to \(3.8\) rad/s. The lead section then moves the crossover to \(5\) rad/s while lifting the phase margin from \(45^\circ\) to \(60^\circ\)." loading="lazy" />
+<img src="figures/laglead_bode.png" style="max-width:92%;" alt="Bode plots for the lag-lead design. The lag section and gain K_c (orange, dotted) boost the low-frequency gain by 28 dB and push \omega_{gc} from 0.9 to 3.8 rad/s. The lead section then moves the crossover to 5 rad/s while lifting the phase margin from 45^\circ to 60^\circ." loading="lazy" />
 <figcaption><strong>Figure 10.40:</strong> Bode plots for the lag-lead design. The lag section and gain <span
 class="math inline">\(K_c\)</span> (orange, dotted) boost the
 low-frequency gain by <span class="math inline">\(28\)</span> dB and
@@ -1966,7 +1964,7 @@ class="math inline">\(45^\circ\)</span> to <span
 class="math inline">\(60^\circ\)</span>.</figcaption>
 </figure>
 <figure class="book-figure" id="fig:laglead-design-step">
-<img src="figures/laglead_step.png" alt="Closed-loop time responses for the lag-lead design (unity feedback). Left: unit step response; \(11%\) overshoot and a \(2%\) settling time of about \(3.1\) s, against \(7.4\) s without compensation (dotted lines). Right: tracking error \(e(t)=t-y(t)\) for a unit ramp (log scale); it settles at \(1/K_v = 0.5\) without compensation and, slowly, at \(0.02\) with compensation." loading="lazy" />
+<img src="figures/laglead_step.png" alt="Closed-loop time responses for the lag-lead design (unity feedback). Left: unit step response; 11% overshoot and a 2% settling time of about 3.1 s, against 7.4 s without compensation (dotted lines). Right: tracking error e(t)=t-y(t) for a unit ramp (log scale); it settles at 1/K_v = 0.5 without compensation and, slowly, at 0.02 with compensation." loading="lazy" />
 <figcaption><strong>Figure 10.41:</strong> Closed-loop time responses for the lag-lead design (unity feedback).
 Left: unit step response; <span class="math inline">\(11\%\)</span>
 overshoot and a <span class="math inline">\(2\%\)</span> settling time
@@ -2091,7 +2089,7 @@ stepinfo(Tcl)</code></pre>
 <p><strong>Step 5: Combine and verify.</strong> <span class="math display">\[C(s) = 10 \cdot \frac{5s+1}{50s+1} \cdot \frac{1.21s+1}{0.49s+1}.\]</span> Figure <a class="xref" href="#fig:antenna-design-bode">10.42</a> (blue solid) confirms <span class="math inline">\(PM \approx 60^\circ\)</span> at <span class="math inline">\(\omega_{gc} \approx 1.3\)</span> rad/s, <span class="math inline">\(GM \approx 14\)</span> dB, <span class="math inline">\(K_v = 10\)</span>. Figure <a class="xref" href="#fig:antenna-design-step">10.43</a> shows about <span class="math inline">\(13\%\)</span> overshoot (well within the <span class="math inline">\(25\%\)</span> limit) and a ramp tracking error that converges to <span class="math inline">\(1/K_v = 10\%\)</span>.</p>
 </div>
 <figure class="book-figure" id="fig:antenna-design-bode">
-<img src="figures/antenna_bode.png" style="max-width:92%;" alt="Bode plots for the antenna design. The lag section raises the low-frequency gain by \(20\) dB but costs \(12^\circ\) of PM because the lag zero is relatively close to crossover. The lead section restores the phase and pushes \(\omega_{gc}\) from \(0.9\) to \(1.3\) rad/s." loading="lazy" />
+<img src="figures/antenna_bode.png" style="max-width:92%;" alt="Bode plots for the antenna design. The lag section raises the low-frequency gain by 20 dB but costs 12^\circ of PM because the lag zero is relatively close to crossover. The lead section restores the phase and pushes \omega_{gc} from 0.9 to 1.3 rad/s." loading="lazy" />
 <figcaption><strong>Figure 10.42:</strong> Bode plots for the antenna design. The lag section raises the
 low-frequency gain by <span class="math inline">\(20\)</span> dB but
 costs <span class="math inline">\(12^\circ\)</span> of PM because the
@@ -2101,7 +2099,7 @@ phase and pushes <span class="math inline">\(\omega_{gc}\)</span> from
 class="math inline">\(1.3\)</span> rad/s.</figcaption>
 </figure>
 <figure class="book-figure" id="fig:antenna-design-step">
-<img src="figures/antenna_step.png" style="max-width:92%;" alt="Closed-loop time responses for the antenna system (unity feedback). Left: unit step response with \(13%\) overshoot; the dash-dot line is the \(25%\) overshoot limit. Right: tracking error \(e(t)=t-y(t)\) for a unit ramp; it settles at \(1/K_v = 1\) without compensation and at \(1/K_v = 0.1\) with the lag-lead compensator." loading="lazy" />
+<img src="figures/antenna_step.png" style="max-width:92%;" alt="Closed-loop time responses for the antenna system (unity feedback). Left: unit step response with 13% overshoot; the dash-dot line is the 25% overshoot limit. Right: tracking error e(t)=t-y(t) for a unit ramp; it settles at 1/K_v = 1 without compensation and at 1/K_v = 0.1 with the lag-lead compensator." loading="lazy" />
 <figcaption><strong>Figure 10.43:</strong> Closed-loop time responses for the antenna system (unity feedback).
 Left: unit step response with <span class="math inline">\(13\%\)</span>
 overshoot; the dash-dot line is the <span
@@ -2196,7 +2194,7 @@ fprintf('Kv = %.1f, OS = %.1f%%, Ts = %.1f s\n', ...
 <h3 id="subsec:sensitivity-tradeoff">Why the Shape of <span class="math inline">\(L(j\omega)\)</span> Controls Everything: <span class="math inline">\(S + T = 1\)</span></h3>
 <p>To see exactly why different frequency bands require different loop gains, consider the standard unity negative-feedback loop in Figure <a class="xref" href="#fig:loop-shaping-loop">10.44</a>, where three external signals enter: the desired reference <span class="math inline">\(r(t)\)</span>, an external disturbance <span class="math inline">\(d(t)\)</span> added at the plant output, and sensor measurement noise <span class="math inline">\(n(t)\)</span>.</p>
 <figure class="book-figure" id="fig:loop-shaping-loop">
-<img src="figures/ch10_tikz_09.png" style="max-width:92%;" alt="Feedback loop with reference $R(s)$, output disturbance $D(s)$, and sensor noise $N(s)$. All three signals shape how $L(s) = C(s)G(s)$ must behave across frequency." loading="lazy" />
+<img src="figures/ch10_tikz_09.png" style="max-width:92%;" alt="Feedback loop with reference R(s), output disturbance D(s), and sensor noise N(s). All three signals shape how L(s) = C(s)G(s) must behave across frequency." loading="lazy" />
 <figcaption><strong>Figure 10.44:</strong> Feedback loop with reference <span
 class="math inline">\(R(s)\)</span>, output disturbance <span
 class="math inline">\(D(s)\)</span>, and sensor noise <span
@@ -2233,7 +2231,7 @@ frequency.</figcaption>
 <h3 id="subsec:three-regions">The Three Frequency Regions and the Loop-Shaping Toolkit</h3>
 <p>Separating tracking/disturbance rejection from noise rejection divides the Bode magnitude plot of <span class="math inline">\(|L(j\omega)|\)</span> into three regions, shown in Figure <a class="xref" href="#fig:loop-shaping-regions">10.45</a>.</p>
 <figure class="book-figure" id="fig:loop-shaping-regions">
-<img src="figures/ch10_tikz_10.png" style="max-width:92%;" alt="Ideal open-loop magnitude shape $|L(j\omega)|$ across the three frequency regions. Shaping $|L|$ above the low-frequency barrier ensures accurate tracking and disturbance rejection, crossing $0\mathrm{dB}$ at roughly $-20\mathrm{dB/dec}$ ensures healthy phase margin, and rolling off steeply below the high-frequency barrier suppresses sensor noise and unmodelled dynamics." loading="lazy" />
+<img src="figures/ch10_tikz_10.png" style="max-width:92%;" alt="Ideal open-loop magnitude shape |L(j\omega)| across the three frequency regions. Shaping |L| above the low-frequency barrier ensures accurate tracking and disturbance rejection, crossing 0\mathrm{dB} at roughly -20\mathrm{dB/dec} ensures healthy phase margin, and rolling off steeply below the high-frequency barrier suppresses sensor noise and unmodelled dynamics." loading="lazy" />
 <figcaption><strong>Figure 10.45:</strong> Ideal open-loop magnitude shape <span
 class="math inline">\(|L(j\omega)|\)</span> across the three frequency
 regions. Shaping <span class="math inline">\(|L|\)</span> above the
@@ -2394,7 +2392,7 @@ fprintf('|T(100)| = %.1f dB, |CS(100)| = %.2f\n', ...
 </div>
 
 <figure class="book-figure" id="fig:loop-shaping-servo">
-<img src="figures/loop_shaping_servo_design.png" style="max-width:96%;" alt="Three-band loop shaping of the DC servo $G(s) = 10/(s(s+2))$. (a) Open-loop $|L(j\omega)|$ across all three stages against the $+26\mathrm{dB}$ performance barrier and $-40\mathrm{dB}$ noise barrier: Stage 2 (lead alone) breaches the high-frequency ceiling, whereas Stage 3 (with the $50\mathrm{rad/s}$ roll-off pole) clears both barriers. (b) Final $|S(j\omega)|$ and $|T(j\omega)|$ showing $S + T = 1$ and $M_s = 1.48$ ($+3.4\mathrm{dB}$). (c) Closed-loop unit step with a $0.5\mathrm{rad/s}$ load disturbance starting at $t = 2.5\mathrm{s}$ and $100\mathrm{rad/s}$ sensor noise. (d) Actuator noise signal $u_n(t)$ from $0.02\sin(100t)$ sensor noise: the roll-off pole cuts chatter by more than half." loading="lazy" />
+<img src="figures/loop_shaping_servo_design.png" style="max-width:96%;" alt="Three-band loop shaping of the DC servo G(s) = 10/(s(s+2)). (a) Open-loop |L(j\omega)| across all three stages against the +26\mathrm{dB} performance barrier and -40\mathrm{dB} noise barrier: Stage 2 (lead alone) breaches the high-frequency ceiling, whereas Stage 3 (with the 50\mathrm{rad/s} roll-off pole) clears both barriers. (b) Final |S(j\omega)| and |T(j\omega)| showing S + T = 1 and M_s = 1.48 (+3.4\mathrm{dB}). (c) Closed-loop unit step with a 0.5\mathrm{rad/s} load disturbance starting at t = 2.5\mathrm{s} and 100\mathrm{rad/s} sensor noise. (d) Actuator noise signal u_n(t) from 0.02\sin(100t) sensor noise: the roll-off pole cuts chatter by more than half." loading="lazy" />
 <figcaption><strong>Figure 10.46:</strong> Three-band loop shaping of the DC servo <span
 class="math inline">\(G(s) = 10/(s(s+2))\)</span>. (a) Open-loop <span
 class="math inline">\(|L(j\omega)|\)</span> across all three stages
@@ -2489,7 +2487,7 @@ end</code></pre>
 </div>
 
 <figure class="book-figure" id="fig:loop-shaping-notch">
-<img src="figures/loop_shaping_notch_resonance.png" style="max-width:98%;" alt="Mechanical resonance suppression at $\omega_r = 45\mathrm{rad/s}$ ($\zeta_r = 0.02$). (a) Without the notch filter (red dashed), the flexible mode creates a $+10.2\mathrm{dB}$ spike above $0\mathrm{dB}$ that destabilises the loop; multiplying by $C_{\mathrm{notch}}(s)$ (dotted) carves out $21.3\mathrm{dB}$ and restores a $9.0\mathrm{dB}$ gain margin (blue solid). (b) Resulting unit step response: unstable oscillation without the notch versus $15.4%$ overshoot and $0.37\mathrm{s}$ settling with the notch." loading="lazy" />
+<img src="figures/loop_shaping_notch_resonance.png" style="max-width:98%;" alt="Mechanical resonance suppression at \omega_r = 45\mathrm{rad/s} (\zeta_r = 0.02). (a) Without the notch filter (red dashed), the flexible mode creates a +10.2\mathrm{dB} spike above 0\mathrm{dB} that destabilises the loop; multiplying by C_{\mathrm{notch}}(s) (dotted) carves out 21.3\mathrm{dB} and restores a 9.0\mathrm{dB} gain margin (blue solid). (b) Resulting unit step response: unstable oscillation without the notch versus 15.4% overshoot and 0.37\mathrm{s} settling with the notch." loading="lazy" />
 <figcaption><strong>Figure 10.47:</strong> Mechanical resonance suppression at <span
 class="math inline">\(\omega_r = 45\,\mathrm{rad/s}\)</span> (<span
 class="math inline">\(\zeta_r = 0.02\)</span>). (a) Without the notch

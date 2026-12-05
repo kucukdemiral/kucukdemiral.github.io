@@ -29,12 +29,10 @@
  \tag{14.1.3}
 \end{equation*}\]</span> which is the observer-based controller of Chapter <a class="xref" href="#ch13" onclick="loadChapter('ch13'); return false;">13</a>. The separation principle (Theorem <a class="xref" href="#ch13" onclick="loadChapter('ch13'); return false;">13.1</a>) still holds, so <span class="math inline">\(K\)</span> and <span class="math inline">\(L\)</span> can be designed separately. Figure <a class="xref" href="#fig:ch13_map">14.1</a> shows how the chapter fits with the two before it.</p>
 <figure class="book-figure" id="fig:ch13_map">
-<img src="figures/ch14_tikz_01.png" style="max-width:92%;" alt="Chapter map. The gains $K$ and $L$ of Chapters <a class="xref" href="#ch12" onclick="loadChapter('ch12'); return false;">12</a> and <a class="xref" href="#ch13" onclick="loadChapter('ch13'); return false;">13</a> were obtained by pole placement. Here they are obtained from a cost (LQR) and from noise levels (Kalman-Bucy filter), and the two designs are then combined (LQG)." loading="lazy" />
+<img src="figures/ch14_tikz_01.png" style="max-width:92%;" alt="Chapter map. The gains K and L of Chapters 12 and 13 were obtained by pole placement. Here they are obtained from a cost (LQR) and from noise levels (Kalman-Bucy filter), and the two designs are then combined (LQG)." loading="lazy" />
 <figcaption><strong>Figure 14.1:</strong> Chapter map. The gains <span class="math inline">\(K\)</span> and
-<span class="math inline">\(L\)</span> of Chapters &lt;a class="xref"
-href="#ch12" onclick="loadChapter(’ch12’); return
-false;"&gt;12&lt;/a&gt; and &lt;a class="xref" href="#ch13"
-onclick="loadChapter(’ch13’); return false;"&gt;13&lt;/a&gt; were
+<span class="math inline">\(L\)</span> of
+Chapters <a class="xref" href="#ch12" onclick="loadChapter('ch12'); return false;">12</a> and <a class="xref" href="#ch13" onclick="loadChapter('ch13'); return false;">13</a> were
 obtained by pole placement. Here they are obtained from a cost (LQR) and
 from noise levels (Kalman-Bucy filter), and the two designs are then
 combined (LQG).</figcaption>
@@ -55,15 +53,15 @@ B = \begin{bmatrix} 0 \\ 1 \end{bmatrix},\]</span> with <span class="math inline
 \end{equation*}\]</span> For a plant with two states and one input, and with the diagonal weights <span class="math inline">\(Q = \mathrm{diag}(q_1, q_2)\)</span> and <span class="math inline">\(R = r\)</span>, this reads <span class="math display">\[J = \int_0^\infty \bigl( q_1 x_1^2 + q_2 x_2^2 + r\,u^2 \bigr)\,dt.\]</span> The weights are chosen as follows. <span class="math inline">\(Q\)</span> is a symmetric matrix with no negative eigenvalues (a diagonal matrix with <span class="math inline">\(q_i \geq 0\)</span> is the usual choice), so that no state can lower the cost by growing. <span class="math inline">\(R\)</span> must be positive, <span class="math inline">\(R &gt; 0\)</span> (<span class="math inline">\(r &gt; 0\)</span> for one input); otherwise the cheapest input would be unbounded. A weight of zero means that state is not penalised. A large weight means that the corresponding signal is expensive, so the optimal gain keeps it small.</p>
 <p>Figure <a class="xref" href="#fig:lqr_cost_areas">14.2</a> shows the two areas for <span class="math inline">\(Q = \mathrm{diag}(1, 0)\)</span>, so that only the position is penalised, and for two values of <span class="math inline">\(R\)</span>. In both columns the gain is the optimal one for that <span class="math inline">\(R\)</span> (it is computed in Section <a class="xref" href="#sec:lqr">14.3</a>). With <span class="math inline">\(R = 0.1\)</span>, the area under <span class="math inline">\(x_1^2\)</span> is <span class="math inline">\(0.614\)</span> and the area under <span class="math inline">\(u^2\)</span> is <span class="math inline">\(1.083\)</span>, giving <span class="math inline">\(J = 0.614 + 0.1 \times 1.083 = 0.722\)</span>. With the cheaper input <span class="math inline">\(R = 0.01\)</span>, the position area falls to <span class="math inline">\(0.346\)</span> and the input area rises to <span class="math inline">\(10.76\)</span>. The cost <span class="math inline">\(J\)</span> itself cannot be compared between the two columns, because <span class="math inline">\(R\)</span> is part of its definition. What the figure shows is the exchange rate: a smaller <span class="math inline">\(R\)</span> buys a smaller position error and pays for it with a much larger input.</p>
 <figure class="book-figure" id="fig:lqr_cost_areas">
-<img src="figures/lqr_cost_areas.png" alt="Quadratic cost of the mass-spring-damper released from $x_1(0)=1$ with $Q=\mathrm{diag}(1,0)$. Top: the position term $x_1^2$. Bottom: the input term $u^2$. The shaded areas are the two integrals in <a class="xref" href="#eq:lqr_cost">(14.1)</a>. Left: $R=0.1$ (input expensive). Right: $R=0.01$ (input cheaper)." loading="lazy" />
+<img src="figures/lqr_cost_areas.png" alt="Quadratic cost of the mass-spring-damper released from x_1(0)=1 with Q=\mathrm{diag}(1,0). Top: the position term x_1^2. Bottom: the input term u^2. The shaded areas are the two integrals in (14.1). Left: R=0.1 (input expensive). Right: R=0.01 (input cheaper)." loading="lazy" />
 <figcaption><strong>Figure 14.2:</strong> Quadratic cost of the mass-spring-damper released from <span
 class="math inline">\(x_1(0)=1\)</span> with <span
 class="math inline">\(Q=\mathrm{diag}(1,0)\)</span>. Top: the position
 term <span class="math inline">\(x_1^2\)</span>. Bottom: the input term
 <span class="math inline">\(u^2\)</span>. The shaded areas are the two
-integrals in &lt;a class="xref" href="#eq:lqr_cost"&gt;(14.1)&lt;/a&gt;.
-Left: <span class="math inline">\(R=0.1\)</span> (input expensive).
-Right: <span class="math inline">\(R=0.01\)</span> (input cheaper).</figcaption>
+integrals in <a class="xref" href="#eq:lqr_cost">(14.1)</a>. Left: <span
+class="math inline">\(R=0.1\)</span> (input expensive). Right: <span
+class="math inline">\(R=0.01\)</span> (input cheaper).</figcaption>
 </figure>
 <h3 id="why-squares">Why squares?</h3>
 <p>Three reasons make the squared form the standard choice. First, it is positive for any sign of error. Second, it penalises one large error more than several small ones, which matches the intuition that a <span class="math inline">\(5^\circ\)</span> pendulum angle is much worse than five times a <span class="math inline">\(1^\circ\)</span> angle. Third, and most important, it leads to a control law that is linear in the state, <span class="math inline">\(u = -Kx\)</span>, which can be computed with standard linear algebra and implemented with the structure already used in Chapter <a class="xref" href="#ch12" onclick="loadChapter('ch12'); return false;">12</a>. Other cost functions are possible but generally give nonlinear controllers.</p>
@@ -150,7 +148,7 @@ q = 21; r = 1;                 % cost weights
 </ul>
 <p>Figure <a class="xref" href="#fig:lqr_scalar_pole">14.3</a> plots these two quantities against <span class="math inline">\(q/r\)</span>.</p>
 <figure class="book-figure" id="fig:lqr_scalar_pole">
-<img src="figures/lqr_scalar_pole.png" alt="Scalar LQR with $b = 1$. Left: the closed-loop pole $a - bK$ against $q/r$ for three plants. Right: the optimal gain $K$ for the unstable plant $a = +2$ (red) and the stable plant $a = -2$ (blue). As $q/r \to 0$ the gain tends to $2a/b = 4$ for the unstable plant and to zero for the stable one." loading="lazy" />
+<img src="figures/lqr_scalar_pole.png" alt="Scalar LQR with b = 1. Left: the closed-loop pole a - bK against q/r for three plants. Right: the optimal gain K for the unstable plant a = +2 (red) and the stable plant a = -2 (blue). As q/r \to 0 the gain tends to 2a/b = 4 for the unstable plant and to zero for the stable one." loading="lazy" />
 <figcaption><strong>Figure 14.3:</strong> Scalar LQR with <span class="math inline">\(b = 1\)</span>. Left: the
 closed-loop pole <span class="math inline">\(a - bK\)</span> against
 <span class="math inline">\(q/r\)</span> for three plants. Right: the
@@ -307,8 +305,7 @@ end
 Jmin = P(1,1)                          % minimum cost from x(0) = [1; 0]</code></pre>
 </div>
 
-<div class="table-caption" id="tab:ch13_msd_sweep"><strong>Table 14.2: </strong>Output of Listing &lt;a class="xref"
-href="#lst:ch13_msd_sweep"&gt;14.3&lt;/a&gt;: LQR designs for the
+<div class="table-caption" id="tab:ch13_msd_sweep"><strong>Table 14.2: </strong>Output of Listing <a class="xref" href="#lst:ch13_msd_sweep">14.3</a>: LQR designs for the
 mass-spring-damper with <span class="math inline">\(Q =
 \mathrm{diag}(1,0)\)</span>.</div>
 <table>
@@ -350,7 +347,7 @@ mass-spring-damper with <span class="math inline">\(Q =
 <p>With <span class="math inline">\(R = 1\)</span> the input is so expensive that the optimal gain is small and the poles stay close to the open-loop values <span class="math inline">\(-1\)</span> and <span class="math inline">\(-2\)</span>. Each tenfold reduction in <span class="math inline">\(R\)</span> moves the poles further left. The damping ratio is not a free choice here: it falls from <span class="math inline">\(0.91\)</span> towards <span class="math inline">\(0.73\)</span> as control becomes cheaper, which is the neighbourhood of the <span class="math inline">\(\zeta = 0.7\)</span> recommended in Chapter 6. The value <code>Jmin</code> <span class="math inline">\(= 0.7220\)</span> is the cost of the <span class="math inline">\(R = 0.1\)</span> design from <span class="math inline">\(x(0) = [1\;\;0]^\top\)</span>, equal to the sum of the two areas in Figure <a class="xref" href="#fig:lqr_cost_areas">14.2</a>, as Result <a class="xref" href="#res:lqr">14.1</a> says it should be.</p>
 <p>How good is the pole-placement design of Chapter <a class="xref" href="#ch12" onclick="loadChapter('ch12'); return false;">12</a> on this scale? The left tile of Figure <a class="xref" href="#fig:lqr_msd_tradeoff">14.4</a> plots, for each design, the position error <span class="math inline">\(\int x_1^2\,dt\)</span> against the effort <span class="math inline">\(\int u^2\,dt\)</span>. The blue curve is the LQR family as <span class="math inline">\(R\)</span> varies. It is the lower boundary of what any input can achieve from this initial condition, so every other design lies on or above it. The red squares are pole-placement designs with <span class="math inline">\(\omega_n = 5\)</span> rad/s and four values of <span class="math inline">\(\zeta\)</span>. Table <a class="xref" href="#tab:ch13_msd_vs_pp">14.3</a> compares each with the LQR design that uses the same effort.</p>
 <figure class="book-figure" id="fig:lqr_msd_tradeoff">
-<img src="figures/lqr_msd_tradeoff.png" alt="Mass-spring-damper released from $x_1(0)=1$. Left: error area against effort area. The blue curve is the LQR design as $R$ varies, with markers at $R = 1, 0.1, 0.01, 0.001$; the red squares are pole-placement designs with $\omega_n = 5$ rad/s and $\zeta = 0.3, 0.5, 0.7, 1.0$ (Example <a class="xref" href="#ch12" onclick="loadChapter('ch12'); return false;">12.1</a> is $\zeta = 0.7$). No input can reach the grey region. Right: position responses of the four LQR designs (darker blue is cheaper control) and of the $\zeta = 0.7$ pole-placement design (red dashed)." loading="lazy" />
+<img src="figures/lqr_msd_tradeoff.png" alt="Mass-spring-damper released from x_1(0)=1. Left: error area against effort area. The blue curve is the LQR design as R varies, with markers at R = 1, 0.1, 0.01, 0.001; the red squares are pole-placement designs with \omega_n = 5 rad/s and \zeta = 0.3, 0.5, 0.7, 1.0 (Example 12.1 is \zeta = 0.7). No input can reach the grey region. Right: position responses of the four LQR designs (darker blue is cheaper control) and of the \zeta = 0.7 pole-placement design (red dashed)." loading="lazy" />
 <figcaption><strong>Figure 14.4:</strong> Mass-spring-damper released from <span
 class="math inline">\(x_1(0)=1\)</span>. Left: error area against effort
 area. The blue curve is the LQR design as <span
@@ -358,8 +355,7 @@ class="math inline">\(R\)</span> varies, with markers at <span
 class="math inline">\(R = 1, 0.1, 0.01, 0.001\)</span>; the red squares
 are pole-placement designs with <span class="math inline">\(\omega_n =
 5\)</span> rad/s and <span class="math inline">\(\zeta = 0.3, 0.5, 0.7,
-1.0\)</span> (Example &lt;a class="xref" href="#ch12"
-onclick="loadChapter(’ch12’); return false;"&gt;12.1&lt;/a&gt; is <span
+1.0\)</span> (Example <a class="xref" href="#ch12" onclick="loadChapter('ch12'); return false;">12.1</a> is <span
 class="math inline">\(\zeta = 0.7\)</span>). No input can reach the grey
 region. Right: position responses of the four LQR designs (darker blue
 is cheaper control) and of the <span class="math inline">\(\zeta =
@@ -457,18 +453,17 @@ S = allmargin(ss(A, B, K, 0))          % loop broken at the plant input</code></
 <p>The gain is <span class="math inline">\(K = [-2.000 \;\; 33.438 \;\; -0.987 \;\; 2.130]\)</span> and the closed-loop poles are <span class="math inline">\(-2.47 \pm j2.24\)</span> and <span class="math inline">\(-25.31 \pm j19.50\)</span>. Compare them with the poles chosen by hand in Chapter <a class="xref" href="#ch12" onclick="loadChapter('ch12'); return false;">12</a>, <span class="math inline">\(-2.8 \pm j2.86\)</span>, <span class="math inline">\(-30\)</span> and <span class="math inline">\(-40\)</span>. The slow pair is nearly the same (<span class="math inline">\(\omega_n = 3.33\)</span> rad/s and <span class="math inline">\(\zeta = 0.74\)</span> here, against <span class="math inline">\(4\)</span> rad/s and <span class="math inline">\(0.7\)</span>). The fast poles differ in kind as well as in size: LQR has chosen a complex pair with a damping ratio of <span class="math inline">\(0.79\)</span>, where the hand design used two real poles.</p>
 <p>Figure <a class="xref" href="#fig:lqr_rip_response">14.5</a> shows the release response of the two designs, with the same initial condition. Table <a class="xref" href="#tab:ch13_rip_compare">14.4</a> gives the numbers. The responses are close, because the designs have similar poles. The LQR design needs a smaller peak voltage, <span class="math inline">\(1.75\)</span> V against <span class="math inline">\(2.17\)</span> V, and gives the lower cost: the pole-placement design costs <span class="math inline">\(2.2\,\%\)</span> more when measured with the same <span class="math inline">\(Q\)</span> and <span class="math inline">\(R\)</span>. The peak of <span class="math inline">\(1.75\)</span> V is above the <span class="math inline">\(1\)</span> V on which <span class="math inline">\(R\)</span> was based. Bryson’s rule does not guarantee that limit, and if the amplifier or the motor cannot supply <span class="math inline">\(1.75\)</span> V, <span class="math inline">\(R\)</span> must be increased and the response checked again.</p>
 <figure class="book-figure" id="fig:lqr_rip_response">
-<img src="figures/lqr_rip_response.png" alt="Rotary pendulum released $3^\circ$ from upright, arm at rest. LQR with Bryson weights (blue) and the pole-placement design of Chapter <a class="xref" href="#ch12" onclick="loadChapter('ch12'); return false;">12</a> (red dashed). Left: arm angle. Centre: pendulum angle. Right: motor voltage." loading="lazy" />
+<img src="figures/lqr_rip_response.png" alt="Rotary pendulum released 3^\circ from upright, arm at rest. LQR with Bryson weights (blue) and the pole-placement design of Chapter 12 (red dashed). Left: arm angle. Centre: pendulum angle. Right: motor voltage." loading="lazy" />
 <figcaption><strong>Figure 14.5:</strong> Rotary pendulum released <span class="math inline">\(3^\circ\)</span>
 from upright, arm at rest. LQR with Bryson weights (blue) and the
-pole-placement design of Chapter &lt;a class="xref" href="#ch12"
-onclick="loadChapter(’ch12’); return false;"&gt;12&lt;/a&gt; (red
+pole-placement design of Chapter <a class="xref" href="#ch12" onclick="loadChapter('ch12'); return false;">12</a> (red
 dashed). Left: arm angle. Centre: pendulum angle. Right: motor
 voltage.</figcaption>
 </figure>
 <div class="table-caption" id="tab:ch13_rip_compare"><strong>Table 14.4: </strong>Rotary pendulum released <span class="math inline">\(3^\circ\)</span>
 from upright: LQR against pole placement. <span
-class="math inline">\(J\)</span> is the cost &lt;a class="xref"
-href="#eq:lqr_cost"&gt;(14.1)&lt;/a&gt; with the Bryson weights.</div>
+class="math inline">\(J\)</span> is the cost <a class="xref" href="#eq:lqr_cost">(14.1)</a>
+with the Bryson weights.</div>
 <table>
 <thead>
 <tr>
@@ -508,7 +503,7 @@ href="#eq:lqr_cost"&gt;(14.1)&lt;/a&gt; with the Bryson weights.</div>
 <p>The margins in Table <a class="xref" href="#tab:ch13_rip_compare">14.4</a> are those of the loop broken at the plant input, with all states measured. The pendulum is unstable, so the gain cannot be reduced without limit: the LQR loop becomes unstable if its gain falls below <span class="math inline">\(0.253\)</span> of the nominal value. It has no upper limit. The phase margin of <span class="math inline">\(62.8^\circ\)</span> agrees with the guaranteed minimum of <span class="math inline">\(60^\circ\)</span>, and the lower gain margin is better than the guaranteed <span class="math inline">\(\tfrac{1}{2}\)</span>. The pole-placement design has a larger phase margin, <span class="math inline">\(71.4^\circ\)</span>; nothing guaranteed that, and a different choice of poles could have given a smaller one. The delay margin of the LQR loop is <span class="math inline">\(19.7\)</span> ms, which is the extra delay in the loop that would make it unstable.</p>
 <p>How do the poles move as the weights change? Figure <a class="xref" href="#fig:lqr_rip_pole_paths">14.6</a> shows them for <span class="math inline">\(R\)</span> from <span class="math inline">\(10^{4}\)</span> down to <span class="math inline">\(10^{-4}\)</span> with the same <span class="math inline">\(Q\)</span>. With very expensive control, the unstable open-loop pole at about <span class="math inline">\(+16\)</span> is reflected into the left half-plane and the other poles stay near the origin: the controller does just enough to stabilise the pendulum. As <span class="math inline">\(R\)</span> falls, one pair of poles runs outwards along straight lines at <span class="math inline">\(45^\circ\)</span> to the axes, reaching <span class="math inline">\(-222 \pm j222\)</span> at <span class="math inline">\(R = 10^{-4}\)</span>, while the other pair settles near <span class="math inline">\(-2.5 \pm j2.3\)</span>. A design with poles at several hundred rad/s would demand an amplifier and sensors far faster than the model assumes, so the weights should be chosen from what the hardware can do, not pushed to the limit.</p>
 <figure class="book-figure" id="fig:lqr_rip_pole_paths">
-<img src="figures/lqr_rip_pole_paths.png" alt="Closed-loop poles of the pendulum as $R$ is varied from $10^{4}$ to $10^{-4}$ with $Q = \mathrm{diag}(4,400,0,0)$. Left: all four poles. Right: close-up of the slow pair. Black crosses are the open-loop poles, blue dots the LQR design with $R = 1$, red squares the pole-placement design of Chapter <a class="xref" href="#ch12" onclick="loadChapter('ch12'); return false;">12</a>." loading="lazy" />
+<img src="figures/lqr_rip_pole_paths.png" alt="Closed-loop poles of the pendulum as R is varied from 10^{4} to 10^{-4} with Q = \mathrm{diag}(4,400,0,0). Left: all four poles. Right: close-up of the slow pair. Black crosses are the open-loop poles, blue dots the LQR design with R = 1, red squares the pole-placement design of Chapter 12." loading="lazy" />
 <figcaption><strong>Figure 14.6:</strong> Closed-loop poles of the pendulum as <span
 class="math inline">\(R\)</span> is varied from <span
 class="math inline">\(10^{4}\)</span> to <span
@@ -517,8 +512,7 @@ class="math inline">\(Q = \mathrm{diag}(4,400,0,0)\)</span>. Left: all
 four poles. Right: close-up of the slow pair. Black crosses are the
 open-loop poles, blue dots the LQR design with <span
 class="math inline">\(R = 1\)</span>, red squares the pole-placement
-design of Chapter &lt;a class="xref" href="#ch12"
-onclick="loadChapter(’ch12’); return false;"&gt;12&lt;/a&gt;.</figcaption>
+design of Chapter <a class="xref" href="#ch12" onclick="loadChapter('ch12'); return false;">12</a>.</figcaption>
 </figure>
 <h3 id="integral-action-with-lqi">Integral action with <code>lqi</code></h3>
 <p>Chapter <a class="xref" href="#ch12" onclick="loadChapter('ch12'); return false;">12</a> removed the steady-state error caused by a constant disturbance by adding the integral of the tracking error as a fifth state (Section <a class="xref" href="#ch12" onclick="loadChapter('ch12'); return false;">12.7</a>). The same augmented model can be given to LQR. The function <code>lqi</code> does this: it forms the augmented model, appends a weight <span class="math inline">\(q_I\)</span> on the integral state to <span class="math inline">\(Q\)</span>, and calls the same solver.</p>
@@ -543,19 +537,18 @@ KI = -Kbar(5)                          % integral gain in the Chapter 12 convent
 </div>
 <p>The test is the one of Example <a class="xref" href="#ch12" onclick="loadChapter('ch12'); return false;">12.7</a>: a <span class="math inline">\(20^\circ\)</span> arm-angle command and a constant <span class="math inline">\(0.30\)</span> V disturbance at the plant input, from rest. The structure is state feedback with integral action, all states measured. Figure <a class="xref" href="#fig:lqr_rip_lqi">14.7</a> shows the two designs and Table <a class="xref" href="#tab:ch13_rip_lqi">14.5</a> the numbers. Both remove the effect of the disturbance, since the arm settles at exactly <span class="math inline">\(20^\circ\)</span>. The LQR design keeps the pendulum nearer to upright (<span class="math inline">\(0.55^\circ\)</span> against <span class="math inline">\(0.95^\circ\)</span> at the worst point) for essentially the same peak voltage, and settles slightly more slowly, in <span class="math inline">\(1.91\)</span> s against <span class="math inline">\(1.74\)</span> s. The arm also dips further below zero before it rises (<span class="math inline">\(-1.18^\circ\)</span> against <span class="math inline">\(-0.72^\circ\)</span>), because it must first move away to tilt the pendulum towards the command. This is the trade the weights express: <span class="math inline">\(Q\)</span> penalises the pendulum angle heavily and says nothing about the arm’s speed.</p>
 <figure class="book-figure" id="fig:lqr_rip_lqi">
-<img src="figures/lqr_rip_lqi.png" alt="Rotary pendulum with integral action, $20^\circ$ arm-angle command and a constant $0.30$ V disturbance at the plant input. LQR with integral action (blue) and the pole-placement design of Example <a class="xref" href="#ch12" onclick="loadChapter('ch12'); return false;">12.7</a> (red dashed). Left: arm angle. Centre: pendulum angle. Right: motor voltage." loading="lazy" />
+<img src="figures/lqr_rip_lqi.png" alt="Rotary pendulum with integral action, 20^\circ arm-angle command and a constant 0.30 V disturbance at the plant input. LQR with integral action (blue) and the pole-placement design of Example 12.7 (red dashed). Left: arm angle. Centre: pendulum angle. Right: motor voltage." loading="lazy" />
 <figcaption><strong>Figure 14.7:</strong> Rotary pendulum with integral action, <span
 class="math inline">\(20^\circ\)</span> arm-angle command and a constant
 <span class="math inline">\(0.30\)</span> V disturbance at the plant
 input. LQR with integral action (blue) and the pole-placement design of
-Example &lt;a class="xref" href="#ch12" onclick="loadChapter(’ch12’);
-return false;"&gt;12.7&lt;/a&gt; (red dashed). Left: arm angle. Centre:
-pendulum angle. Right: motor voltage.</figcaption>
+Example <a class="xref" href="#ch12" onclick="loadChapter('ch12'); return false;">12.7</a> (red dashed). Left: arm angle.
+Centre: pendulum angle. Right: motor voltage.</figcaption>
 </figure>
-<div class="table-caption" id="tab:ch13_rip_lqi"><strong>Table 14.5: </strong>Rotary pendulum with integral action: the test of Figure &lt;a
-class="xref" href="#fig:lqr_rip_lqi"&gt;14.7&lt;/a&gt;. The settling
-time is the time after which <span class="math inline">\(\theta\)</span>
-stays within <span class="math inline">\(2\,\%\)</span> (<span
+<div class="table-caption" id="tab:ch13_rip_lqi"><strong>Table 14.5: </strong>Rotary pendulum with integral action: the test of
+Figure <a class="xref" href="#fig:lqr_rip_lqi">14.7</a>. The settling time is the time after
+which <span class="math inline">\(\theta\)</span> stays within <span
+class="math inline">\(2\,\%\)</span> (<span
 class="math inline">\(0.4^\circ\)</span>) of <span
 class="math inline">\(20^\circ\)</span>.</div>
 <table>
@@ -595,7 +588,7 @@ class="math inline">\(20^\circ\)</span>.</div>
 <h3 id="measurement-noise">Measurement noise</h3>
 <p>Every sensor reading is the true value plus a small random error. Figure <a class="xref" href="#fig:kalman_noise_record">14.8</a> shows <span class="math inline">\(1000\)</span> readings of a tachometer measuring a shaft that turns at exactly <span class="math inline">\(10\)</span> rad/s, one reading every <span class="math inline">\(T_s = 0.01\)</span> s. The readings scatter about the true value, with no pattern from one reading to the next.</p>
 <figure class="book-figure" id="fig:kalman_noise_record">
-<img src="figures/kalman_noise_record.png" alt="Left: $1000$ readings of a tachometer on a shaft turning at $10$ rad/s, with lines at $\pm\sigma$ and $\pm 2\sigma$. Right: the bell-shaped (Gaussian) density that the scatter follows, turned on its side." loading="lazy" />
+<img src="figures/kalman_noise_record.png" alt="Left: 1000 readings of a tachometer on a shaft turning at 10 rad/s, with lines at \pm\sigma and \pm 2\sigma. Right: the bell-shaped (Gaussian) density that the scatter follows, turned on its side." loading="lazy" />
 <figcaption><strong>Figure 14.8:</strong> Left: <span class="math inline">\(1000\)</span> readings of a
 tachometer on a shaft turning at <span
 class="math inline">\(10\)</span> rad/s, with lines at <span
@@ -635,7 +628,7 @@ rv = sigma^2*Ts                      % noise intensity: 0.01 (rad/s)^2 s</code><
  \tag{14.9}
 \end{equation*}\]</span> where <span class="math inline">\(w\)</span> is the process noise, which enters the plant through a matrix <span class="math inline">\(G\)</span>, and <span class="math inline">\(v\)</span> is the measurement noise (Figure <a class="xref" href="#fig:ch13_noise_model">14.9</a>). Both are taken to be white, with zero mean, independent of each other, and with intensities <span class="math inline">\(Q_w\)</span> and <span class="math inline">\(R_v\)</span> (scalars <span class="math inline">\(q_w\)</span> and <span class="math inline">\(r_v\)</span> when there is one noise source of each kind). For the rotary pendulum we take <span class="math inline">\(w\)</span> to be a random voltage added to the motor voltage, so <span class="math inline">\(G = B\)</span>.</p>
 <figure class="book-figure" id="fig:ch13_noise_model">
-<img src="figures/ch14_tikz_02.png" style="max-width:92%;" alt="The plant model with noise. The process noise $w$ acts on the plant; the measurement noise $v$ is added to the sensor output." loading="lazy" />
+<img src="figures/ch14_tikz_02.png" style="max-width:92%;" alt="The plant model with noise. The process noise w acts on the plant; the measurement noise v is added to the sensor output." loading="lazy" />
 <figcaption><strong>Figure 14.9:</strong> The plant model with noise. The process noise <span
 class="math inline">\(w\)</span> acts on the plant; the measurement
 noise <span class="math inline">\(v\)</span> is added to the sensor
@@ -699,7 +692,7 @@ L = a + sqrt(a^2 + qw/rv)               % the same gain from Equation (scalar_ka
 
 <p>Figure <a class="xref" href="#fig:kalman_scalar_tacho">14.10</a> compares three filters on the same record: a <span class="math inline">\(1\)</span> V step at <span class="math inline">\(1\)</span> s, then an unmodelled load at <span class="math inline">\(6\)</span> s that lowers the speed by <span class="math inline">\(2\)</span> rad/s. The middle filter, with <span class="math inline">\(L = 8\)</span>, is the Kalman filter for the actual noise. The other two are designed for the wrong <span class="math inline">\(q_w/r_v\)</span>. With <span class="math inline">\(L = 1\)</span> the filter trusts its model, so the estimate is smooth but slow, and it is slow to notice the load. With <span class="math inline">\(L = 48\)</span> it trusts the sensor, so the estimate follows the noise. The RMS errors over the record are <span class="math inline">\(0.78\)</span>, <span class="math inline">\(0.36\)</span> and <span class="math inline">\(0.53\)</span> rad/s, against <span class="math inline">\(0.96\)</span> rad/s for the tachometer alone.</p>
 <figure class="book-figure" id="fig:kalman_scalar_tacho">
-<img src="figures/kalman_scalar_tacho.png" alt="Motor speed estimated from the tachometer by three filters with $L = 1$, $8$ and $48$. The light-grey dots are the tachometer readings, the black curve is the true speed and the blue curve is the estimate. A $1$ V step is applied at $1$ s and an unmodelled load at $6$ s. The middle filter is the Kalman filter for the actual noise." loading="lazy" />
+<img src="figures/kalman_scalar_tacho.png" alt="Motor speed estimated from the tachometer by three filters with L = 1, 8 and 48. The light-grey dots are the tachometer readings, the black curve is the true speed and the blue curve is the estimate. A 1 V step is applied at 1 s and an unmodelled load at 6 s. The middle filter is the Kalman filter for the actual noise." loading="lazy" />
 <figcaption><strong>Figure 14.10:</strong> Motor speed estimated from the tachometer by three filters with <span
 class="math inline">\(L = 1\)</span>, <span
 class="math inline">\(8\)</span> and <span
@@ -712,12 +705,10 @@ the Kalman filter for the actual noise.</figcaption>
 </figure>
 <p>Table <a class="xref" href="#tab:ch13_tacho_variance">14.6</a> gives the error variance for each gain. Two things follow from it. First, the Kalman gain gives the smallest variance, as Equation <a class="xref" href="#eq:scalar_kalman">(14.11)</a> says. Second, <span class="math inline">\(P = r_v L\)</span> is the variance the filter <em>believes</em> it has. It is correct only when the filter was designed with the true noise intensities. The filter with <span class="math inline">\(L = 1\)</span> was designed for <span class="math inline">\(q_w/r_v = 5\)</span> and reports <span class="math inline">\(P = 0.01\)</span>, but its true error variance is sixteen times larger. A filter that is wrong about the noise is also wrong about how wrong it is.</p>
 <div class="table-caption" id="tab:ch13_tacho_variance"><strong>Table 14.6: </strong>Error variance of three filters for the tachometer. “Reported” is
-<span class="math inline">\(r_v L\)</span>; “theory” is Equation &lt;a
-class="xref" href="#eq:tacho_variance"&gt;(14.10)&lt;/a&gt; with the
-true noise; “simulated” is measured over <span
-class="math inline">\(2\times10^6\)</span> samples of the Euler loop of
-Section &lt;a class="xref"
-href="#sec:kalman_software"&gt;14.6.4&lt;/a&gt; at <span
+<span class="math inline">\(r_v L\)</span>; “theory” is
+Equation <a class="xref" href="#eq:tacho_variance">(14.10)</a> with the true noise; “simulated” is
+measured over <span class="math inline">\(2\times10^6\)</span> samples
+of the Euler loop of Section <a class="xref" href="#sec:kalman_software">14.6.4</a> at <span
 class="math inline">\(T_s = 0.01\)</span> s.</div>
 <table>
 <thead>
@@ -920,7 +911,7 @@ rms_vel = sqrt(mean(e(2,late).^2))               % 0.74 m/s</code></pre>
 
 <p>Figure <a class="xref" href="#fig:kalman_gps_car">14.11</a> shows the result. The estimate starts at zero speed and reaches the true speed within about <span class="math inline">\(2\)</span> s, which is the time scale of a filter with <span class="math inline">\(\omega_n = 1\)</span> rad/s. After <span class="math inline">\(10\)</span> s the position error has an RMS value of <span class="math inline">\(0.84\)</span> m, against <span class="math inline">\(1.97\)</span> m for the raw fixes, and the speed error is <span class="math inline">\(0.74\)</span> m/s. The <span class="math inline">\(\pm 2\sqrt{P_{ii}}\)</span> bands of the example contain <span class="math inline">\(92\,\%\)</span> of the position errors and <span class="math inline">\(99\,\%\)</span> of the speed errors in this record, close to the <span class="math inline">\(95\,\%\)</span> expected; the errors in neighbouring samples are strongly correlated, so a record of this length contains only a few independent values.</p>
 <figure class="book-figure" id="fig:kalman_gps_car">
-<img src="figures/kalman_gps_car.png" alt="Speed of a car estimated from GPS position fixes alone ($10$ per second, $\sigma = 2$ m). Top: true and estimated speed. Bottom left: error of the raw fixes (grey) and of the filtered position (blue) after $10$ s. Bottom right: error of the speed estimate. The red dashed lines are $\pm 2\sqrt{P_{ii}}$." loading="lazy" />
+<img src="figures/kalman_gps_car.png" alt="Speed of a car estimated from GPS position fixes alone (10 per second, \sigma = 2 m). Top: true and estimated speed. Bottom left: error of the raw fixes (grey) and of the filtered position (blue) after 10 s. Bottom right: error of the speed estimate. The red dashed lines are \pm 2\sqrt{P_{ii}}." loading="lazy" />
 <figcaption><strong>Figure 14.11:</strong> Speed of a car estimated from GPS position fixes alone (<span
 class="math inline">\(10\)</span> per second, <span
 class="math inline">\(\sigma = 2\)</span> m). Top: true and estimated
@@ -1001,15 +992,14 @@ xh = xh + Ts*(A*xh + B*u + L*(y - C*xh));</code></pre>
 <h5 id="results.">Results.</h5>
 <p>Figure <a class="xref" href="#fig:kalman_rip_velocity">14.12</a> shows the four estimates of the pendulum velocity <span class="math inline">\(\dot{\tilde{\alpha}}\)</span> against the true value, and Table <a class="xref" href="#tab:ch13_rip_velocity">14.7</a> gives the RMS errors. The last row is the difference between the voltage that the controller would command from the estimates, <span class="math inline">\(-K\hat{x}\)</span>, and the voltage it commands from the true states: it is the noise that the estimator would put into the motor.</p>
 <figure class="book-figure" id="fig:kalman_rip_velocity">
-<img src="figures/kalman_rip_velocity.png" alt="Estimates of the pendulum angular velocity $\dot{\tilde{\alpha}}$ from the two encoder angles (coloured) against the true value (black), for the first $3$ s of the release of Figure <a class="xref" href="#fig:lqr_rip_response">14.5</a>. Top left: finite difference, which runs off the scale. Top right: filtered derivative. Bottom left: Luenberger observer. Bottom right: Kalman-Bucy filter." loading="lazy" />
+<img src="figures/kalman_rip_velocity.png" alt="Estimates of the pendulum angular velocity \dot{\tilde{\alpha}} from the two encoder angles (coloured) against the true value (black), for the first 3 s of the release of Figure 14.5. Top left: finite difference, which runs off the scale. Top right: filtered derivative. Bottom left: Luenberger observer. Bottom right: Kalman-Bucy filter." loading="lazy" />
 <figcaption><strong>Figure 14.12:</strong> Estimates of the pendulum angular velocity <span
 class="math inline">\(\dot{\tilde{\alpha}}\)</span> from the two encoder
 angles (coloured) against the true value (black), for the first <span
-class="math inline">\(3\)</span> s of the release of Figure &lt;a
-class="xref" href="#fig:lqr_rip_response"&gt;14.5&lt;/a&gt;. Top left:
-finite difference, which runs off the scale. Top right: filtered
-derivative. Bottom left: Luenberger observer. Bottom right: Kalman-Bucy
-filter.</figcaption>
+class="math inline">\(3\)</span> s of the release of
+Figure <a class="xref" href="#fig:lqr_rip_response">14.5</a>. Top left: finite difference, which
+runs off the scale. Top right: filtered derivative. Bottom left:
+Luenberger observer. Bottom right: Kalman-Bucy filter.</figcaption>
 </figure>
 <div class="table-caption" id="tab:ch13_rip_velocity"><strong>Table 14.7: </strong>RMS error of the velocity estimates for <span class="math inline">\(t
 \ge 1\)</span> s (<span class="math inline">\(6\)</span> s run, one
@@ -1069,7 +1059,7 @@ class="math inline">\(-Kx\)</span>.</div>
     u &amp;= -K_x\hat{x} - k_I x_I. \tag{14.7.1}
 \end{align*}\]</span> Here <span class="math inline">\(y_1 = \theta\)</span> is the measured arm angle, <span class="math inline">\([K_x \;\; k_I]\)</span> is the gain <span class="math inline">\(\bar{K}\)</span> of <code>lqi</code> from Section <a class="xref" href="#sec:lqr_practice">14.4</a> (so <span class="math inline">\(K_x\)</span> is its first four entries and <span class="math inline">\(k_I\)</span> the last, in the sign convention of the note there), and <span class="math inline">\(L\)</span> is the filter gain of Section <a class="xref" href="#sec:kalman_rip">14.6.5</a>. The integrator is driven by the <em>measured</em> arm angle and not by an estimate. Figure <a class="xref" href="#fig:ch13_lqg_structure">14.13</a> shows the structure.</p>
 <figure class="book-figure" id="fig:ch13_lqg_structure">
-<img src="figures/ch14_tikz_03.png" style="max-width:92%;" alt="LQG controller with integral action for the rotary pendulum. The filter receives the motor voltage $u$ and the measured angles $y = (\theta, \tilde{\alpha})$; its estimate $\hat{x}$ goes to the state gain $-K_x$. The integrator uses the measured arm angle $y_1 = \theta$. The disturbances are the random voltage $w$ and a constant voltage $d$, both entering at the plant input, and the sensor noise $v$." loading="lazy" />
+<img src="figures/ch14_tikz_03.png" style="max-width:92%;" alt="LQG controller with integral action for the rotary pendulum. The filter receives the motor voltage u and the measured angles y = (\theta, \tilde{\alpha}); its estimate \hat{x} goes to the state gain -K_x. The integrator uses the measured arm angle y_1 = \theta. The disturbances are the random voltage w and a constant voltage d, both entering at the plant input, and the sensor noise v." loading="lazy" />
 <figcaption><strong>Figure 14.13:</strong> LQG controller with integral action for the rotary pendulum. The
 filter receives the motor voltage <span class="math inline">\(u\)</span>
 and the measured angles <span class="math inline">\(y = (\theta,
@@ -1123,7 +1113,7 @@ xh = xh + Ts*(A*xh + B*u + L*(yk - C*xh));</code></pre>
 <h3 id="example-lqg-control-of-the-pendulum">Example: LQG control of the pendulum</h3>
 <p>The test is the one used in Section <a class="xref" href="#sec:lqr_practice">14.4</a>: a <span class="math inline">\(20^\circ\)</span> arm-angle command and a constant <span class="math inline">\(0.30\)</span> V disturbance at the plant input, starting from rest. The noise of Section <a class="xref" href="#sec:kalman_rip">14.6.5</a> is now added (<span class="math inline">\(q_w = 10^{-3}\)</span> V<span class="math inline">\(^2\)</span>s and <span class="math inline">\(\sigma = 0.002\)</span> rad at <span class="math inline">\(1\)</span> kHz), and the loop is closed through the estimates. The reference is the same loop with all four states measured, with the same voltage noise <span class="math inline">\(w\)</span> and no encoder noise. Figure <a class="xref" href="#fig:lqg_rip_tracking">14.14</a> and Table <a class="xref" href="#tab:ch13_lqg_compare">14.8</a> give the results.</p>
 <figure class="book-figure" id="fig:lqg_rip_tracking">
-<img src="figures/lqg_rip_tracking.png" alt="Rotary pendulum with integral action and noise: all four states measured (red dashed) against LQG with the Kalman-Bucy filter in the loop (blue). Top left: arm angle and the $20^\circ$ command. Top right: pendulum angle. Bottom left: motor voltage. Bottom right: true and estimated pendulum velocity in a short window of the LQG run." loading="lazy" />
+<img src="figures/lqg_rip_tracking.png" alt="Rotary pendulum with integral action and noise: all four states measured (red dashed) against LQG with the Kalman-Bucy filter in the loop (blue). Top left: arm angle and the 20^\circ command. Top right: pendulum angle. Bottom left: motor voltage. Bottom right: true and estimated pendulum velocity in a short window of the LQG run." loading="lazy" />
 <figcaption><strong>Figure 14.14:</strong> Rotary pendulum with integral action and noise: all four states
 measured (red dashed) against LQG with the Kalman-Bucy filter in the
 loop (blue). Top left: arm angle and the <span
@@ -1131,8 +1121,7 @@ class="math inline">\(20^\circ\)</span> command. Top right: pendulum
 angle. Bottom left: motor voltage. Bottom right: true and estimated
 pendulum velocity in a short window of the LQG run.</figcaption>
 </figure>
-<div class="table-caption" id="tab:ch13_lqg_compare"><strong>Table 14.8: </strong>The test of Figure &lt;a class="xref"
-href="#fig:lqg_rip_tracking"&gt;14.14&lt;/a&gt; (<span
+<div class="table-caption" id="tab:ch13_lqg_compare"><strong>Table 14.8: </strong>The test of Figure <a class="xref" href="#fig:lqg_rip_tracking">14.14</a> (<span
 class="math inline">\(8\)</span> s, one noise record).</div>
 <table>
 <thead>
@@ -1182,11 +1171,10 @@ SG.GainMargin, SG.PhaseMargin                 % [0.3304 5.882] and 43.56 deg</co
 
 <p>Table <a class="xref" href="#tab:ch13_lqg_margins">14.9</a> repeats the calculation for several values of <span class="math inline">\(q_w\)</span>, with <span class="math inline">\(R_v\)</span> and the LQR design fixed. The gain margins are the factors by which the loop gain can be reduced or increased before the closed loop becomes unstable. The plant is unstable, so the loop gain cannot be reduced much: this is the first column.</p>
 <div class="table-caption" id="tab:ch13_lqg_margins"><strong>Table 14.9: </strong>Margins at the plant input for the rotary pendulum regulator. The LQR
-guarantee of Section &lt;a class="xref"
-href="#sec:lqr"&gt;14.3&lt;/a&gt; is a gain margin of at least <span
-class="math inline">\([0.5, \infty)\)</span> and a phase margin of at
-least <span class="math inline">\(60^\circ\)</span>. The LQG rows use
-the Kalman-Bucy gain for the stated <span
+guarantee of Section <a class="xref" href="#sec:lqr">14.3</a> is a gain margin of at
+least <span class="math inline">\([0.5, \infty)\)</span> and a phase
+margin of at least <span class="math inline">\(60^\circ\)</span>. The
+LQG rows use the Kalman-Bucy gain for the stated <span
 class="math inline">\(q_w\)</span> (<span class="math inline">\(R_v =
 4\times10^{-9}\,I\)</span> rad<span
 class="math inline">\(^2\)</span>s).</div>
@@ -1266,7 +1254,7 @@ class="math inline">\(^2\)</span>s).</div>
     \hat{x}[k{+}1] &amp;= \hat{x}^-[k{+}1] + M\big(y[k{+}1] - C\hat{x}^-[k{+}1]\big). \tag{14.16}
 \end{align*}\]</span> The gain <span class="math inline">\(M\)</span> comes from the Riccati equation of the sampled system. It plays the role of <span class="math inline">\(T_sL\)</span> in the Euler loop, but it is the exact answer for the sampled plant.</p>
 <figure class="book-figure" id="fig:ch13_predict_correct">
-<img src="figures/ch14_tikz_04.png" style="max-width:92%;" alt="One cycle of the filter designed for the sample time. The prediction uses the model and the known input $u$; the correction uses the new reading $y$. The corrected estimate is fed back to the next prediction." loading="lazy" />
+<img src="figures/ch14_tikz_04.png" style="max-width:92%;" alt="One cycle of the filter designed for the sample time. The prediction uses the model and the known input u; the correction uses the new reading y. The corrected estimate is fed back to the next prediction." loading="lazy" />
 <figcaption><strong>Figure 14.15:</strong> One cycle of the filter designed for the sample time. The prediction
 uses the model and the known input <span
 class="math inline">\(u\)</span>; the correction uses the new reading
@@ -1384,9 +1372,8 @@ variance is <span class="math inline">\(0.080\)</span>.</div>
 <p>Every row has a larger variance than the <span class="math inline">\(0.080\)</span> of the filter without a load state. The load estimate is paid for with noise in the speed estimate, and the price rises with <span class="math inline">\(q_d\)</span>. The “actual” column is smaller than the “reported” one because the filter is prepared for a load that drifts, and this one does not.</p>
 <p>Figure <a class="xref" href="#fig:ch13_tacho_load">14.16</a> repeats the record of Figure <a class="xref" href="#fig:kalman_scalar_tacho">14.10</a> with the load estimated. Before the load is applied the two filters perform alike. After it, the filter without a load state settles at an offset of <span class="math inline">\(4/(L+2) = 0.40\)</span> rad/s (the mean over the last two seconds of this record is <span class="math inline">\(0.36\)</span> rad/s), and the new filter returns to zero (<span class="math inline">\(0.06\)</span> rad/s). The RMS speed error over the record falls from <span class="math inline">\(0.36\)</span> to <span class="math inline">\(0.29\)</span> rad/s, although the new filter is noisier before <span class="math inline">\(6\)</span> s. The estimate of the load itself is rough. Its error has a standard deviation of <span class="math inline">\(0.71\)</span> rad/s<span class="math inline">\(^2\)</span> against the <span class="math inline">\(4\)</span> rad/s<span class="math inline">\(^2\)</span> being estimated, and it needs about <span class="math inline">\(1\)</span> s to respond (the slowest pole of Table <a class="xref" href="#tab:ch13_load_state">14.10</a>, for <span class="math inline">\(q_d = 1\)</span>). In this record the mean of <span class="math inline">\(\hat{d}\)</span> over the last second is <span class="math inline">\(-2.85\)</span> rad/s<span class="math inline">\(^2\)</span> against the true <span class="math inline">\(-4\)</span>.</p>
 <figure class="book-figure" id="fig:ch13_tacho_load">
-<img src="figures/kalman_tacho_load.png" alt="The record of Figure <a class="xref" href="#fig:kalman_scalar_tacho">14.10</a> with a filter that estimates the load. Top: error of the speed estimate for the filter without a load state ($L = 8$, red dashed) and with the load as a state ($q_d = 1$, blue). Bottom: the load of $-4$ rad/s$^2$ applied at $6$ s and its estimate." loading="lazy" />
-<figcaption><strong>Figure 14.16:</strong> The record of Figure &lt;a class="xref"
-href="#fig:kalman_scalar_tacho"&gt;14.10&lt;/a&gt; with a filter that
+<img src="figures/kalman_tacho_load.png" alt="The record of Figure 14.10 with a filter that estimates the load. Top: error of the speed estimate for the filter without a load state (L = 8, red dashed) and with the load as a state (q_d = 1, blue). Bottom: the load of -4 rad/s^2 applied at 6 s and its estimate." loading="lazy" />
+<figcaption><strong>Figure 14.16:</strong> The record of Figure <a class="xref" href="#fig:kalman_scalar_tacho">14.10</a> with a filter that
 estimates the load. Top: error of the speed estimate for the filter
 without a load state (<span class="math inline">\(L = 8\)</span>, red
 dashed) and with the load as a state (<span class="math inline">\(q_d =

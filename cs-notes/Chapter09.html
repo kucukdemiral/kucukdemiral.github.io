@@ -72,7 +72,7 @@ function <span class="math inline">\(K/(s(s+7)(s+11))\)</span>.</div>
  \tag{9.2}
 \end{equation*}\]</span></p>
 <figure class="book-figure" id="fig:rl_loop">
-<img src="figures/ch09_tikz_01.png" style="max-width:92%;" alt="The unity-feedback loops used in this chapter. (a) Proportional control with gain $K$. (b) A compensator $C(s)$ written as a gain $K$ times a fixed pattern of poles and zeros, for example $C(s) = K(s+4)/(s+16)$. In both cases the root locus shows how the closed-loop poles move as $K$ varies." loading="lazy" />
+<img src="figures/ch09_tikz_01.png" style="max-width:92%;" alt="The unity-feedback loops used in this chapter. (a) Proportional control with gain K. (b) A compensator C(s) written as a gain K times a fixed pattern of poles and zeros, for example C(s) = K(s+4)/(s+16). In both cases the root locus shows how the closed-loop poles move as K varies." loading="lazy" />
 <figcaption><strong>Figure 9.1:</strong> The unity-feedback loops used in this chapter. (a) Proportional
 control with gain <span class="math inline">\(K\)</span>. (b) A
 compensator <span class="math inline">\(C(s)\)</span> written as a gain
@@ -147,11 +147,11 @@ simulated step responses.</div>
 </tbody>
 </table>
 <figure class="book-figure" id="fig:rl_servo_p">
-<img src="figures/rl_servo_p.png" alt="Position servo $1/(s(s+2))$ under proportional control with unity feedback. Left: the root locus, with the closed-loop poles marked for the gains in Table <a class="xref" href="#tab:rl_servo">9.2</a>; the arrows show the direction of increasing $K$. Right: unit-step responses for $K = 1$, $2$, $5$ and $10$." loading="lazy" />
+<img src="figures/rl_servo_p.png" alt="Position servo 1/(s(s+2)) under proportional control with unity feedback. Left: the root locus, with the closed-loop poles marked for the gains in Table 9.2; the arrows show the direction of increasing K. Right: unit-step responses for K = 1, 2, 5 and 10." loading="lazy" />
 <figcaption><strong>Figure 9.2:</strong> Position servo <span class="math inline">\(1/(s(s+2))\)</span> under
 proportional control with unity feedback. Left: the root locus, with the
-closed-loop poles marked for the gains in Table &lt;a class="xref"
-href="#tab:rl_servo"&gt;9.2&lt;/a&gt;; the arrows show the direction of
+closed-loop poles marked for the gains in
+Table <a class="xref" href="#tab:rl_servo">9.2</a>; the arrows show the direction of
 increasing <span class="math inline">\(K\)</span>. Right: unit-step
 responses for <span class="math inline">\(K = 1\)</span>, <span
 class="math inline">\(2\)</span>, <span class="math inline">\(5\)</span>
@@ -172,7 +172,7 @@ and <span class="math inline">\(10\)</span>.</figcaption>
 \end{align*}\]</span> where the product in the denominator of <a class="xref" href="#eq:rl_magnitude">(9.5)</a> is taken as <span class="math inline">\(1\)</span> when there are no zeros.</p>
 <p>The angle condition does not contain <span class="math inline">\(K\)</span>. It decides, from geometry alone, which points of the <span class="math inline">\(s\)</span>-plane lie on the root locus. The magnitude condition is used only at points that pass the angle test, to find the gain that places a closed-loop pole there.</p>
 <figure class="book-figure" id="fig:rl_angle_vectors">
-<img src="figures/ch09_tikz_02.png" style="max-width:92%;" alt="Testing the point $s_0 = -1 + j2$ for the servo $1/(s(s+2))$. The vectors from the poles at $0$ and $-2$ to $s_0$ make angles $\theta_1 = 116.57^\circ$ and $\theta_2 = 63.43^\circ$ with the positive real direction, and both have length $\sqrt{5}$." loading="lazy" />
+<img src="figures/ch09_tikz_02.png" style="max-width:92%;" alt="Testing the point s_0 = -1 + j2 for the servo 1/(s(s+2)). The vectors from the poles at 0 and -2 to s_0 make angles \theta_1 = 116.57^\circ and \theta_2 = 63.43^\circ with the positive real direction, and both have length \sqrt{5}." loading="lazy" />
 <figcaption><strong>Figure 9.3:</strong> Testing the point <span class="math inline">\(s_0 = -1 + j2\)</span>
 for the servo <span class="math inline">\(1/(s(s+2))\)</span>. The
 vectors from the poles at <span class="math inline">\(0\)</span> and
@@ -285,12 +285,11 @@ class="math inline">\(m\)</span> zeros.</div>
 </div>
 <p>Figure <a class="xref" href="#fig:rl_ch7_sketch">9.4</a> shows the locus computed by MATLAB, with the features found by hand. The gains in Table <a class="xref" href="#tab:rl_intro">9.1</a> fit this picture: at <span class="math inline">\(K = 50\)</span>, which is below the breakaway gain of <span class="math inline">\(96.4\)</span>, all three poles are real, while at <span class="math inline">\(K = 200\)</span> the pair has already left the axis.</p>
 <figure class="book-figure" id="fig:rl_ch7_sketch">
-<img src="figures/rl_ch7_sketch.png" style="max-width:88%;" alt="Root locus of $K/(s(s+7)(s+11))$ with the features found in Example <a class="xref" href="#ex:rl_ch7_sketch">9.1</a>: the asymptotes at $\pm 60^\circ$ and $180^\circ$ from the centroid $\sigma_a = -6$, the breakaway point at $-2.79$ ($K = 96.4$), and the imaginary-axis crossings at $\pm j8.77$ ($K = 1386$)." loading="lazy" />
+<img src="figures/rl_ch7_sketch.png" style="max-width:88%;" alt="Root locus of K/(s(s+7)(s+11)) with the features found in Example 9.1: the asymptotes at \pm 60^\circ and 180^\circ from the centroid \sigma_a = -6, the breakaway point at -2.79 (K = 96.4), and the imaginary-axis crossings at \pm j8.77 (K = 1386)." loading="lazy" />
 <figcaption><strong>Figure 9.4:</strong> Root locus of <span class="math inline">\(K/(s(s+7)(s+11))\)</span>
-with the features found in Example &lt;a class="xref"
-href="#ex:rl_ch7_sketch"&gt;9.1&lt;/a&gt;: the asymptotes at <span
-class="math inline">\(\pm 60^\circ\)</span> and <span
-class="math inline">\(180^\circ\)</span> from the centroid <span
+with the features found in Example <a class="xref" href="#ex:rl_ch7_sketch">9.1</a>: the
+asymptotes at <span class="math inline">\(\pm 60^\circ\)</span> and
+<span class="math inline">\(180^\circ\)</span> from the centroid <span
 class="math inline">\(\sigma_a = -6\)</span>, the breakaway point at
 <span class="math inline">\(-2.79\)</span> (<span
 class="math inline">\(K = 96.4\)</span>), and the imaginary-axis
@@ -364,12 +363,11 @@ their sum is <span class="math inline">\(180^\circ\)</span>.</div>
 </tbody>
 </table>
 <figure class="book-figure" id="fig:rl_ch7_zeta">
-<img src="figures/rl_ch7_zeta.png" alt="The design of Example <a class="xref" href="#ex:rl_ch7_zeta">9.2</a>. Left: the root locus of $K/(s(s+7)(s+11))$ with the ray $\zeta = 0.5$; the closed-loop poles for $K = 251$ are at $-2.14 \pm j3.70$ and $-13.7$. Right: the unit-step response, with an overshoot of $15.4%$ and a settling time of $1.95$ s." loading="lazy" />
-<figcaption><strong>Figure 9.5:</strong> The design of Example &lt;a class="xref"
-href="#ex:rl_ch7_zeta"&gt;9.2&lt;/a&gt;. Left: the root locus of <span
-class="math inline">\(K/(s(s+7)(s+11))\)</span> with the ray <span
-class="math inline">\(\zeta = 0.5\)</span>; the closed-loop poles for
-<span class="math inline">\(K = 251\)</span> are at <span
+<img src="figures/rl_ch7_zeta.png" alt="The design of Example 9.2. Left: the root locus of K/(s(s+7)(s+11)) with the ray \zeta = 0.5; the closed-loop poles for K = 251 are at -2.14 \pm j3.70 and -13.7. Right: the unit-step response, with an overshoot of 15.4% and a settling time of 1.95 s." loading="lazy" />
+<figcaption><strong>Figure 9.5:</strong> The design of Example <a class="xref" href="#ex:rl_ch7_zeta">9.2</a>. Left: the root
+locus of <span class="math inline">\(K/(s(s+7)(s+11))\)</span> with the
+ray <span class="math inline">\(\zeta = 0.5\)</span>; the closed-loop
+poles for <span class="math inline">\(K = 251\)</span> are at <span
 class="math inline">\(-2.14 \pm j3.70\)</span> and <span
 class="math inline">\(-13.7\)</span>. Right: the unit-step response,
 with an overshoot of <span class="math inline">\(15.4\%\)</span> and a
@@ -380,7 +378,7 @@ settling time of <span class="math inline">\(1.95\)</span> s.</figcaption>
 <h2 id="sec:rl_add">Effect of Adding Poles and Zeros</h2>
 <p>Every compensator in the rest of the chapter works by adding poles and zeros to the loop. Before designing any of them, it helps to see what a single added pole or zero does to the shape of the locus. Figure <a class="xref" href="#fig:rl_add_pole_zero">9.6</a> starts from the plant <span class="math inline">\(1/((s+1)(s+3))\)</span> and modifies it in three ways.</p>
 <figure class="book-figure" id="fig:rl_add_pole_zero">
-<img src="figures/rl_add_pole_zero.png" style="max-width:88%;" alt="The effect of an added pole or zero on the root locus. (a) The plant $K/((s+1)(s+3))$. (b) A pole added at the origin pulls the branches into the right half-plane. (c) A zero added at $s = -5$ pulls the branches to the left; the complex part of the locus is a circle centred on the zero. (d) A pole at the origin together with a zero close to it, at $s = -0.1$, leaves the locus almost as in (a)." loading="lazy" />
+<img src="figures/rl_add_pole_zero.png" style="max-width:88%;" alt="The effect of an added pole or zero on the root locus. (a) The plant K/((s+1)(s+3)). (b) A pole added at the origin pulls the branches into the right half-plane. (c) A zero added at s = -5 pulls the branches to the left; the complex part of the locus is a circle centred on the zero. (d) A pole at the origin together with a zero close to it, at s = -0.1, leaves the locus almost as in (a)." loading="lazy" />
 <figcaption><strong>Figure 9.6:</strong> The effect of an added pole or zero on the root locus. (a) The plant
 <span class="math inline">\(K/((s+1)(s+3))\)</span>. (b) A pole added at
 the origin pulls the branches into the right half-plane. (c) A zero
@@ -423,7 +421,7 @@ as in (a).</figcaption>
 </div>
 <p>Figure <a class="xref" href="#fig:rl_pd_servo">9.7</a> compares the two loci and the two step responses. The PD controller settles in <span class="math inline">\(0.89\)</span> s instead of <span class="math inline">\(4.22\)</span> s. Its overshoot is <span class="math inline">\(11.9\%\)</span>, not the <span class="math inline">\(4.3\%\)</span> expected for <span class="math inline">\(\zeta = 0.707\)</span>, because the closed-loop transfer function <span class="math display">\[T(s) = \frac{6s + 32}{s^2 + 8s + 32}\]</span> has the controller zero at <span class="math inline">\(-16/3\)</span> in its numerator, and this zero is close to the poles. If the derivative acts on the measured output instead of the error (Section <a class="xref" href="#ch08" onclick="loadChapter('ch08'); return false;">8.5.4</a>), the closed-loop poles are unchanged but the reference no longer passes through the zero: the transfer function becomes <span class="math inline">\(32/(s^2 + 8s + 32)\)</span>, and the overshoot falls to <span class="math inline">\(4.32\%\)</span> with a settling time of <span class="math inline">\(1.05\)</span> s. In practice the derivative term also needs a filter (Section <a class="xref" href="#ch08" onclick="loadChapter('ch08'); return false;">8.9.1</a>), which adds a pole to the left of the zero. A PD controller with a filter pole has the same form as the lead compensator of Section <a class="xref" href="#sec:rl_leadlag">9.7</a>.</p>
 <figure class="book-figure" id="fig:rl_pd_servo">
-<img src="figures/rl_pd_servo.png" alt="PD control of the servo $1/(s(s+2))$. Left: the root locus under P control (dashed) and with the PD zero at $-16/3$ (solid); the PD locus is a circle centred on the zero and passes through the target $-4 \pm j4$. Right: unit-step responses for P control with $K = 2$ and for PD control with $C(s) = 6(s + 16/3)$." loading="lazy" />
+<img src="figures/rl_pd_servo.png" alt="PD control of the servo 1/(s(s+2)). Left: the root locus under P control (dashed) and with the PD zero at -16/3 (solid); the PD locus is a circle centred on the zero and passes through the target -4 \pm j4. Right: unit-step responses for P control with K = 2 and for PD control with C(s) = 6(s + 16/3)." loading="lazy" />
 <figcaption><strong>Figure 9.7:</strong> PD control of the servo <span
 class="math inline">\(1/(s(s+2))\)</span>. Left: the root locus under P
 control (dashed) and with the PD zero at <span
@@ -487,14 +485,14 @@ gain is <span class="math inline">\(K_I = K z_c\)</span>.</div>
 </tbody>
 </table>
 <figure class="book-figure" id="fig:rl_pi_process">
-<img src="figures/rl_pi_process.png" style="max-width:88%;" alt="PI control of $1/((s+1)(s+3))$. (a) Root loci under P control (dashed) and with the PI zero at $-0.1$ (solid). (b) The same with the PI zero at $-1$, which cancels the plant pole. (c) Unit-step responses for P control with $K = 5$ and for the three PI designs of Table <a class="xref" href="#tab:rl_pi">9.5</a>." loading="lazy" />
+<img src="figures/rl_pi_process.png" style="max-width:88%;" alt="PI control of 1/((s+1)(s+3)). (a) Root loci under P control (dashed) and with the PI zero at -0.1 (solid). (b) The same with the PI zero at -1, which cancels the plant pole. (c) Unit-step responses for P control with K = 5 and for the three PI designs of Table 9.5." loading="lazy" />
 <figcaption><strong>Figure 9.8:</strong> PI control of <span class="math inline">\(1/((s+1)(s+3))\)</span>.
 (a) Root loci under P control (dashed) and with the PI zero at <span
 class="math inline">\(-0.1\)</span> (solid). (b) The same with the PI
 zero at <span class="math inline">\(-1\)</span>, which cancels the plant
 pole. (c) Unit-step responses for P control with <span
 class="math inline">\(K = 5\)</span> and for the three PI designs of
-Table &lt;a class="xref" href="#tab:rl_pi"&gt;9.5&lt;/a&gt;.</figcaption>
+Table <a class="xref" href="#tab:rl_pi">9.5</a>.</figcaption>
 </figure>
 <p>With the zero at <span class="math inline">\(-0.1\)</span>, close to the origin, the locus near the dominant poles is almost the same as under P control (Figure <a class="xref" href="#fig:rl_pi_process">9.8</a>(a)), as Section <a class="xref" href="#sec:rl_add">9.5</a> predicted. The gain and the dominant poles hardly change. The price is the third closed-loop pole. It lies on the short real-axis segment between the integrator pole at <span class="math inline">\(0\)</span> and the zero at <span class="math inline">\(-0.1\)</span>, here at <span class="math inline">\(-0.065\)</span>, and its time constant is <span class="math inline">\(15\)</span> s. Because this pole is close to the zero, the term it produces in the response is small, but it decays very slowly. The step response in Figure <a class="xref" href="#fig:rl_pi_process">9.8</a>(c) rises as quickly as under P control and then creeps towards <span class="math inline">\(1\)</span>, and the settling time is <span class="math inline">\(45\)</span> s.</p>
 <p>Moving the zero further left makes the slow pole faster, because the slow pole is trapped between <span class="math inline">\(0\)</span> and the zero. With the zero at <span class="math inline">\(-0.5\)</span> the real pole is at <span class="math inline">\(-0.375\)</span> and the settling time falls to <span class="math inline">\(7.3\)</span> s. The dominant poles move slightly to the right, because the zero is now close enough to the dominant region to change the locus there.</p>
@@ -527,11 +525,10 @@ Table &lt;a class="xref" href="#tab:rl_pi"&gt;9.5&lt;/a&gt;.</figcaption>
 <p><strong>Step 4: Check.</strong> The closed-loop characteristic polynomial is <span class="math display">\[s(s+2)(s+16) + 80(s+4) = s^3 + 18s^2 + 112s + 320 = (s^2 + 8s + 32)(s + 10),\]</span> so the dominant poles are at <span class="math inline">\(-4 \pm j4\)</span> as intended, and the third pole is at <span class="math inline">\(-10\)</span>. The third pole is only <span class="math inline">\(2.5\)</span> times further from the imaginary axis than the dominant pair, and the closed-loop zero at <span class="math inline">\(-4\)</span> is close to them, so the second-order formulae are only a rough guide. The simulated step response has an overshoot of <span class="math inline">\(16.5\%\)</span> and a settling time of <span class="math inline">\(0.99\)</span> s. The velocity error constant is <span class="math inline">\(K_v = \lim_{s\to 0} sC(s)G(s) = 80 \times 4/(16 \times 2) = 10\)</span>.</p>
 </div>
 <figure class="book-figure" id="fig:rl_lead_angles">
-<img src="figures/ch09_tikz_03.png" style="max-width:92%;" alt="Angles at the target $s_d = -4 + j4$ for the lead design of Example <a class="xref" href="#ex:rl_lead_servo">9.4</a>. The plant poles at $0$ and $-2$ give $\theta_1 = 135^\circ$ and $\theta_2 = 116.57^\circ$. The compensator zero at $-4$ gives $\phi = 90^\circ$ and the compensator pole at $-16$ gives $\theta_3 = 18.43^\circ$. The angle condition holds: $\phi - (\theta_1 + \theta_2 + \theta_3) = 90^\circ - 270^\circ = -180^\circ$." loading="lazy" />
+<img src="figures/ch09_tikz_03.png" style="max-width:92%;" alt="Angles at the target s_d = -4 + j4 for the lead design of Example 9.4. The plant poles at 0 and -2 give \theta_1 = 135^\circ and \theta_2 = 116.57^\circ. The compensator zero at -4 gives \phi = 90^\circ and the compensator pole at -16 gives \theta_3 = 18.43^\circ. The angle condition holds: \phi - (\theta_1 + \theta_2 + \theta_3) = 90^\circ - 270^\circ = -180^\circ." loading="lazy" />
 <figcaption><strong>Figure 9.9:</strong> Angles at the target <span class="math inline">\(s_d = -4 +
-j4\)</span> for the lead design of Example &lt;a class="xref"
-href="#ex:rl_lead_servo"&gt;9.4&lt;/a&gt;. The plant poles at <span
-class="math inline">\(0\)</span> and <span
+j4\)</span> for the lead design of Example <a class="xref" href="#ex:rl_lead_servo">9.4</a>.
+The plant poles at <span class="math inline">\(0\)</span> and <span
 class="math inline">\(-2\)</span> give <span
 class="math inline">\(\theta_1 = 135^\circ\)</span> and <span
 class="math inline">\(\theta_2 = 116.57^\circ\)</span>. The compensator
@@ -544,7 +541,7 @@ condition holds: <span class="math inline">\(\phi - (\theta_1 + \theta_2
 </figure>
 <p>The position of the zero is a free choice, and it affects the result. If the zero is put at <span class="math inline">\(-2\)</span>, so that it cancels the plant pole, it contributes <span class="math inline">\(116.57^\circ\)</span>, and the pole must contribute <span class="math inline">\(-45^\circ\)</span>, which places it at <span class="math inline">\(-8\)</span>. The gain is then <span class="math inline">\(K = |s_d|\,|s_d + 8| = 5.657^2 = 32\)</span>, the loop becomes <span class="math inline">\(32/(s(s+8))\)</span>, and the closed loop is exactly <span class="math inline">\(32/(s^2 + 8s + 32)\)</span>. This design has an overshoot of <span class="math inline">\(4.32\%\)</span> and a settling time of <span class="math inline">\(1.05\)</span> s, but its velocity error constant is only <span class="math inline">\(K_v = 32/8 = 4\)</span>, compared with <span class="math inline">\(10\)</span> for the first design. Figure <a class="xref" href="#fig:rl_lead_servo">9.10</a> compares the two lead designs with P control. Neither is better in every respect: the first gives a smaller ramp error, the second a cleaner transient. The root locus shows both options, and the specification decides between them.</p>
 <figure class="book-figure" id="fig:rl_lead_servo">
-<img src="figures/rl_lead_servo.png" alt="Lead compensation of the servo $1/(s(s+2))$. Left: the root locus under P control (dashed) and with the lead compensator $80(s+4)/(s+16)$ (solid); the closed-loop poles are at $-4 \pm j4$ and $-10$. Right: unit-step responses for P control with $K = 2$ and for the lead designs $80(s+4)/(s+16)$ and $32(s+2)/(s+8)$." loading="lazy" />
+<img src="figures/rl_lead_servo.png" alt="Lead compensation of the servo 1/(s(s+2)). Left: the root locus under P control (dashed) and with the lead compensator 80(s+4)/(s+16) (solid); the closed-loop poles are at -4 \pm j4 and -10. Right: unit-step responses for P control with K = 2 and for the lead designs 80(s+4)/(s+16) and 32(s+2)/(s+8)." loading="lazy" />
 <figcaption><strong>Figure 9.10:</strong> Lead compensation of the servo <span
 class="math inline">\(1/(s(s+2))\)</span>. Left: the root locus under P
 control (dashed) and with the lead compensator <span
@@ -567,7 +564,7 @@ class="math inline">\(32(s+2)/(s+8)\)</span>.</figcaption>
 </div>
 <p>Figure <a class="xref" href="#fig:rl_lag_ch7">9.11</a> shows the result. Near the dominant poles the loci with and without the lag almost coincide, and the ramp error, which settled at <span class="math inline">\(0.307\)</span> without the lag, now tends to <span class="math inline">\(1/K_v = 0.031\)</span>. It falls to <span class="math inline">\(0.044\)</span> after <span class="math inline">\(30\)</span> s and to <span class="math inline">\(0.0315\)</span> after <span class="math inline">\(60\)</span> s. This slow approach comes from the closed-loop pole at <span class="math inline">\(-0.103\)</span>, which sits next to the lag zero at <span class="math inline">\(-0.1\)</span>. As with the PI controller of Section <a class="xref" href="#sec:rl_pid">9.6</a>, the term produced by this pole is small but decays slowly, with a time constant of about <span class="math inline">\(10\)</span> s. In the step response it raises the overshoot from <span class="math inline">\(15.4\%\)</span> to <span class="math inline">\(18.6\%\)</span> and lengthens the 2% settling time from <span class="math inline">\(1.95\)</span> s to <span class="math inline">\(3.52\)</span> s. Moving the lag zero closer to the origin makes this term smaller but even slower. The choice is a compromise, and a simulation is needed to judge it.</p>
 <figure class="book-figure" id="fig:rl_lag_ch7">
-<img src="figures/rl_lag_ch7.png" alt="Lag compensation of $1/(s(s+7)(s+11))$. Left: the root locus near the dominant poles under P control (dashed) and with the lag $(s + 0.1)/(s + 0.01)$ (solid); the dots mark the two designs on the ray $\zeta = 0.5$. Right: the error for a unit-ramp reference without the lag ($K = 251$) and with it ($K = 249.5$)." loading="lazy" />
+<img src="figures/rl_lag_ch7.png" alt="Lag compensation of 1/(s(s+7)(s+11)). Left: the root locus near the dominant poles under P control (dashed) and with the lag (s + 0.1)/(s + 0.01) (solid); the dots mark the two designs on the ray \zeta = 0.5. Right: the error for a unit-ramp reference without the lag (K = 251) and with it (K = 249.5)." loading="lazy" />
 <figcaption><strong>Figure 9.11:</strong> Lag compensation of <span
 class="math inline">\(1/(s(s+7)(s+11))\)</span>. Left: the root locus
 near the dominant poles under P control (dashed) and with the lag <span
@@ -721,7 +718,7 @@ controlSystemDesigner('rlocus', G)</code></pre>
 <p>This plant also needs care with the sketching rules. The numerator is <span class="math inline">\(1 - s = -(s - 1)\)</span>, so in the factored form <a class="xref" href="#eq:rl_factored">(9.3)</a> the plant is <span class="math inline">\(-(s-1)/(s+1)^2\)</span>, and the minus sign is part of the gain. The equation <span class="math inline">\(1 + KG(s) = 0\)</span> becomes <span class="math inline">\(1 - K(s-1)/(s+1)^2 = 0\)</span>, so the angle of <span class="math inline">\((s-1)/(s+1)^2\)</span> must be <span class="math inline">\(0^\circ\)</span> or a multiple of <span class="math inline">\(360^\circ\)</span> instead of an odd multiple of <span class="math inline">\(180^\circ\)</span>. Every rule that comes from the angle condition changes accordingly. For example, a real point is on the locus when the number of real poles and zeros to its right is <em>even</em>, and the asymptote angles become <span class="math inline">\(q \times 360^\circ/(n - m)\)</span>. MATLAB needs no special treatment, because <code>rlocus</code> uses the numerator exactly as given.</p>
 <p>The characteristic equation is <span class="math inline">\((s+1)^2 + K(1 - s) = s^2 + (2 - K)s + 1 + K = 0\)</span>, so the closed loop is stable only for <span class="math inline">\(K &lt; 2\)</span>. Figure <a class="xref" href="#fig:rl_nmp">9.12</a> shows the locus. The two branches leave the double pole at <span class="math inline">\(-1\)</span>, cross the imaginary axis at <span class="math inline">\(\pm j\sqrt{3} = \pm j1.73\)</span> when <span class="math inline">\(K = 2\)</span>, and meet again on the real axis at <span class="math inline">\(s = +3\)</span> when <span class="math inline">\(K = 8\)</span>. One branch then ends at the zero at <span class="math inline">\(+1\)</span>, and the other goes to <span class="math inline">\(+\infty\)</span>. Writing <span class="math inline">\(w = s - 1\)</span> shows, as in Section <a class="xref" href="#sec:rl_add">9.5</a>, that the complex part of the locus is a circle centred on the zero at <span class="math inline">\(+1\)</span> with radius <span class="math inline">\(2\)</span>.</p>
 <figure class="book-figure" id="fig:rl_nmp">
-<img src="figures/rl_nmp.png" style="max-width:62%;" alt="Root locus of the non-minimum-phase plant $K(1 - s)/(s+1)^2$. The branches leave the double pole at $-1$ on a circle centred on the zero at $+1$, cross the imaginary axis at $\pm j1.73$ when $K = 2$, and meet on the real axis at $+3$ when $K = 8$." loading="lazy" />
+<img src="figures/rl_nmp.png" style="max-width:62%;" alt="Root locus of the non-minimum-phase plant K(1 - s)/(s+1)^2. The branches leave the double pole at -1 on a circle centred on the zero at +1, cross the imaginary axis at \pm j1.73 when K = 2, and meet on the real axis at +3 when K = 8." loading="lazy" />
 <figcaption><strong>Figure 9.12:</strong> Root locus of the non-minimum-phase plant <span
 class="math inline">\(K(1 - s)/(s+1)^2\)</span>. The branches leave the
 double pole at <span class="math inline">\(-1\)</span> on a circle

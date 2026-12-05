@@ -116,7 +116,7 @@ engineering.</div>
 </tbody>
 </table>
 <figure class="book-figure" id="fig:ch3_linear_affine_tangent">
-<img src="figures/ch3_linear_affine_tangent.png" alt="Classification and geometric meaning of linearisation. (a) Static input-output maps: a linear map passes through the origin $(0,0)$ and obeys superposition; an affine map carries a constant offset $c \neq 0$ but becomes linear in deviation coordinates $(\delta u, \delta y)$; a nonlinear curve has a slope that changes with operating level. (b) First-order Taylor linearisation of the tank outflow law $q_{\mathrm{out}} = k\sqrt{h}$ about $h^* = 1\mathrm{m}$: the tangent line matches the curve closely inside a local neighbourhood of $h^*$, while the error grows for large deviations $\delta h$." loading="lazy" />
+<img src="figures/ch3_linear_affine_tangent.png" alt="Classification and geometric meaning of linearisation. (a) Static input-output maps: a linear map passes through the origin (0,0) and obeys superposition; an affine map carries a constant offset c \neq 0 but becomes linear in deviation coordinates (\delta u, \delta y); a nonlinear curve has a slope that changes with operating level. (b) First-order Taylor linearisation of the tank outflow law q_{\mathrm{out}} = k\sqrt{h} about h^* = 1\mathrm{m}: the tangent line matches the curve closely inside a local neighbourhood of h^*, while the error grows for large deviations \delta h." loading="lazy" />
 <figcaption><strong>Figure 3.2:</strong> Classification and geometric meaning of linearisation. (a) Static
 input-output maps: a linear map passes through the origin <span
 class="math inline">\((0,0)\)</span> and obeys superposition; an affine
@@ -266,7 +266,7 @@ end</code></pre>
 </div>
 
 <figure class="book-figure" id="fig:ch3_lin_validation">
-<img src="figures/ch3_linearisation_validation.png" alt="MATLAB validation of the linearised liquid-tank model ($h^* = 1\mathrm{m}$, $G(s) = 1/(s+0.2)$) against the full nonlinear ODE (ode45). (a) For a small $+10%$ inflow step ($\Delta q_{\mathrm{in}} = +0.04\mathrm{m^3/s}$), the linear model tracks the nonlinear response closely, with a steady-state error of only $0.01\mathrm{m}$ ($0.8%$). (b) For a large $+50%$ step ($\Delta q_{\mathrm{in}} = +0.20\mathrm{m^3/s}$), the tank moves well away from $h^* = 1\mathrm{m}$ and the linear model under-predicts the true steady level ($2.25\mathrm{m}$) by $0.25\mathrm{m}$ ($11.1%$)." loading="lazy" />
+<img src="figures/ch3_linearisation_validation.png" alt="MATLAB validation of the linearised liquid-tank model (h^* = 1\mathrm{m}, G(s) = 1/(s+0.2)) against the full nonlinear ODE (ode45). (a) For a small +10% inflow step (\Delta q_{\mathrm{in}} = +0.04\mathrm{m^3/s}), the linear model tracks the nonlinear response closely, with a steady-state error of only 0.01\mathrm{m} (0.8%). (b) For a large +50% step (\Delta q_{\mathrm{in}} = +0.20\mathrm{m^3/s}), the tank moves well away from h^* = 1\mathrm{m} and the linear model under-predicts the true steady level (2.25\mathrm{m}) by 0.25\mathrm{m} (11.1%)." loading="lazy" />
 <figcaption><strong>Figure 3.3:</strong> MATLAB validation of the linearised liquid-tank model (<span
 class="math inline">\(h^* = 1\,\mathrm{m}\)</span>, <span
 class="math inline">\(G(s) = 1/(s+0.2)\)</span>) against the full
@@ -375,7 +375,7 @@ print(sys2)</code></pre>
 <p>Since all poles lie in the left half-plane <span class="math inline">\((-1,-4,-5)\)</span>, the system is stable. The poles at <span class="math inline">\(-4\)</span> and <span class="math inline">\(-5\)</span> correspond to faster decaying modes, while the pole at <span class="math inline">\(-1\)</span> dominates the slower part of the response. The zeros at <span class="math inline">\(-2\)</span> and <span class="math inline">\(-3\)</span> influence how the input signal is filtered before it appears at the output. Figure <a class="xref" href="#fig:pz_splane_example">3.6</a> shows these pole and zero locations in the <span class="math inline">\(s\)</span>-plane.</p>
 </div>
 <figure class="book-figure" id="fig:pz_splane_example">
-<img src="figures/ch03_tikz_03.png" style="max-width:92%;" alt="Pole-zero plot in the $s$-plane for $G(s)=\frac{2(s+2)(s+3)}{(s+1)(s+4)(s+5)}$. All poles lie in the left half-plane, so the system is stable." loading="lazy" />
+<img src="figures/ch03_tikz_03.png" style="max-width:92%;" alt="Pole-zero plot in the s-plane for G(s)=\frac{2(s+2)(s+3)}{(s+1)(s+4)(s+5)}. All poles lie in the left half-plane, so the system is stable." loading="lazy" />
 <figcaption><strong>Figure 3.6:</strong> Pole-zero plot in the <span class="math inline">\(s\)</span>-plane
 for <span
 class="math inline">\(G(s)=\frac{2(s+2)(s+3)}{(s+1)(s+4)(s+5)}\)</span>.
@@ -436,7 +436,7 @@ All poles lie in the left half-plane, so the system is stable.</figcaption>
     = \frac{\tfrac{1}{L}s}{s^2 + \tfrac{R}{L}s + \tfrac{1}{CL}}.\]</span></p>
 </div>
 <figure class="book-figure" id="fig:seriesRLC">
-<img src="figures/ch03_tikz_08.png" style="max-width:92%;" alt="Series RLC circuit excited with a voltage source $v(t)$." loading="lazy" />
+<img src="figures/ch03_tikz_08.png" style="max-width:92%;" alt="Series RLC circuit excited with a voltage source v(t)." loading="lazy" />
 <figcaption><strong>Figure 3.10:</strong> Series RLC circuit excited with a voltage source <span
 class="math inline">\(v(t)\)</span>.</figcaption>
 </figure>
@@ -678,12 +678,12 @@ inverting configuration.</figcaption>
 \end{equation*}\]</span></p>
 </div>
 <figure class="book-figure" id="fig:mass_damper_spring_forces">
-<img src="figures/ch03_tikz_19.png" style="max-width:92%;" alt="Simple mass-damper-spring system: Forces acting on mass $M$." loading="lazy" />
+<img src="figures/ch03_tikz_19.png" style="max-width:92%;" alt="Simple mass-damper-spring system: Forces acting on mass M." loading="lazy" />
 <figcaption><strong>Figure 3.21:</strong> Simple mass-damper-spring system: Forces acting on mass <span
 class="math inline">\(M\)</span>.</figcaption>
 </figure>
 <figure class="book-figure" id="fig:two_mass_spring_damper">
-<img src="figures/ch03_tikz_20.png" style="max-width:92%;" alt="Two-mass system: $M_1$ attached to wall with spring and damper, $M_2$ connected to $M_1$ with another spring and damper, subject to external force $f(t)$." loading="lazy" />
+<img src="figures/ch03_tikz_20.png" style="max-width:92%;" alt="Two-mass system: M_1 attached to wall with spring and damper, M_2 connected to M_1 with another spring and damper, subject to external force f(t)." loading="lazy" />
 <figcaption><strong>Figure 3.22:</strong> Two-mass system: <span class="math inline">\(M_1\)</span> attached to
 wall with spring and damper, <span class="math inline">\(M_2\)</span>
 connected to <span class="math inline">\(M_1\)</span> with another
@@ -862,7 +862,7 @@ pprint(G2_s)</code></pre>
 <p>This system can be solved analytically by matrix inversion or numerically in MATLAB. For ride-comfort analysis, the transfer function from the road displacement <span class="math inline">\(Y_r(s)\)</span> to the body displacement <span class="math inline">\(Y_s(s)\)</span> is usually the quantity of greatest interest.</p>
 </div>
 <figure class="book-figure" id="fig:suspension">
-<img src="figures/quarter_car_model.png" alt="Quarter-car suspension model: (a) idealisation of one vehicle corner supporting one quarter of the body mass; (b) lumped two-degree-of-freedom translational model with displacements measured upward from static equilibrium; (c) free-body diagrams of the sprung mass \(M_s\) and unsprung mass \(M_{us}\) for \(y_s &gt; y_{us} &gt; y_r\)." loading="lazy" />
+<img src="figures/quarter_car_model.png" alt="Quarter-car suspension model: (a) idealisation of one vehicle corner supporting one quarter of the body mass; (b) lumped two-degree-of-freedom translational model with displacements measured upward from static equilibrium; (c) free-body diagrams of the sprung mass M_s and unsprung mass M_{us} for y_s &gt; y_{us} &gt; y_r." loading="lazy" />
 <figcaption><strong>Figure 3.23:</strong> Quarter-car suspension model: (a) idealisation of one vehicle corner
 supporting one quarter of the body mass; (b) lumped
 two-degree-of-freedom translational model with displacements measured
@@ -872,7 +872,7 @@ class="math inline">\(M_{us}\)</span> for <span
 class="math inline">\(y_s &gt; y_{us} &gt; y_r\)</span>.</figcaption>
 </figure>
 <figure class="book-figure" id="fig:suspensionreal">
-<img src="figures/quarter_car_hardware.png" alt="Cross-section of an automotive MacPherson-strut corner assembly showing how the physical chassis mount, coil spring, hydraulic shock absorber, wheel-hub assembly, and pneumatic tyre map to the lumped parameters \(M_s\), \(k_s\), \(c_s\), \(M_{us}\), and \(k_t\), and the vertical coordinates \(y_s(t)\), \(y_{us}(t)\), and \(y_r(t)\)." loading="lazy" />
+<img src="figures/quarter_car_hardware.png" alt="Cross-section of an automotive MacPherson-strut corner assembly showing how the physical chassis mount, coil spring, hydraulic shock absorber, wheel-hub assembly, and pneumatic tyre map to the lumped parameters M_s, k_s, c_s, M_{us}, and k_t, and the vertical coordinates y_s(t), y_{us}(t), and y_r(t)." loading="lazy" />
 <figcaption><strong>Figure 3.24:</strong> Cross-section of an automotive MacPherson-strut corner assembly
 showing how the physical chassis mount, coil spring, hydraulic shock
 absorber, wheel-hub assembly, and pneumatic tyre map to the lumped
@@ -947,7 +947,7 @@ mechanical systems.</div>
 </table>
 </div>
 <figure class="book-figure" id="fig:rotationalexample01">
-<img src="figures/ch03_tikz_21.png" style="max-width:92%;" alt="Example for a rotational system (left), torques acting on the inertial body $J$ (right)." loading="lazy" />
+<img src="figures/ch03_tikz_21.png" style="max-width:92%;" alt="Example for a rotational system (left), torques acting on the inertial body J (right)." loading="lazy" />
 <figcaption><strong>Figure 3.26:</strong> Example for a rotational system (left), torques acting on the
 inertial body <span class="math inline">\(J\)</span> (right).</figcaption>
 </figure>
@@ -1002,11 +1002,8 @@ inertial body <span class="math inline">\(J\)</span> (right).</figcaption>
     = \frac{k}{(J_1 s^2 + b_1 s + k)(J_2 s^2 + b_2 s + k) - k^2}\]</span></p>
 </div>
 <figure class="book-figure" id="fig:torsionalshaft">
-<img src="figures/torsional_shaft.png" style="max-width:100%;" alt="Model (b) of a torsional shaft(a). <cite class="bib-cite" title="[45] Hassan K. Khalil. \em Control Systems: An Introduction. Michigan Publishing Services, Ann Arbor, MI, 2023.">[45]</cite>" loading="lazy" />
-<figcaption><strong>Figure 3.27:</strong> Model (b) of a torsional shaft(a). &lt;cite class="bib-cite"
-title="[45] Hassan K. Khalil. <em>Control Systems: An Introduction.
-Michigan Publishing Services, Ann Arbor, MI,
-2023."&gt;[45]&lt;/cite&gt;</em></figcaption>
+<img src="figures/torsional_shaft.png" style="max-width:100%;" alt="Model (b) of a torsional shaft(a). [45]" loading="lazy" />
+<figcaption><strong>Figure 3.27:</strong> Model (b) of a torsional shaft(a). <cite class="bib-cite" title="[45] Hassan K. Khalil. \em Control Systems: An Introduction. Michigan Publishing Services, Ann Arbor, MI, 2023.">[45]</cite></figcaption>
 </figure>
 <div class="example">
 <div class="env-label env-label-example">Example 3.18: A complex rotational system</div>
@@ -1045,7 +1042,7 @@ Michigan Publishing Services, Ann Arbor, MI,
 <p>Gears trade speed for torque and impose geometric constraints between angular displacement, velocity, and torque.</p>
 <p>Consider the external gear pair in Figure <a class="xref" href="#fig:gear">3.29</a>. Gear 1 is the input gear, with radius <span class="math inline">\(r_1\)</span>, tooth count <span class="math inline">\(N_1\)</span>, and angular displacement <span class="math inline">\(\theta_1\)</span>. Gear 2 is the output gear, with radius <span class="math inline">\(r_2\)</span>, tooth count <span class="math inline">\(N_2\)</span>, and angular displacement <span class="math inline">\(\theta_2\)</span>. We choose <span class="math inline">\(\theta_1\)</span> positive clockwise and <span class="math inline">\(\theta_2\)</span> positive anticlockwise. These are local positive coordinates: the two gears rotate in opposite physical directions, but both angular coordinates increase during the motion shown.</p>
 <figure class="book-figure" id="fig:gear">
-<img src="figures/gears.png" style="max-width:100%;" alt="Gear system (a) and the torques, forces and geometry of the gears (b). Positive directions: \(\theta_1\) clockwise and \(\theta_2\) anticlockwise." loading="lazy" />
+<img src="figures/gears.png" style="max-width:100%;" alt="Gear system (a) and the torques, forces and geometry of the gears (b). Positive directions: \theta_1 clockwise and \theta_2 anticlockwise." loading="lazy" />
 <figcaption><strong>Figure 3.29:</strong> Gear system (a) and the torques, forces and geometry of the gears
 (b). Positive directions: <span class="math inline">\(\theta_1\)</span>
 clockwise and <span class="math inline">\(\theta_2\)</span>
@@ -1062,7 +1059,7 @@ anticlockwise.</figcaption>
 <p>Secondary side inertias and damping coefficients translate to the primary side by multiplying the term by the square of the gear ratio, <span class="math inline">\(\left(\frac{r_1}{r_2}\right)^2\)</span>.</p>
 </div>
 <figure class="book-figure" id="fig:motorloadgear">
-<img src="figures/Motor_Load_gear.png" style="max-width:100%;" alt="(a) Motor-load system and (b) torques and forces acting on the motor and load. The model takes \(\theta_m\) positive clockwise and \(\theta_L\) positive anticlockwise." loading="lazy" />
+<img src="figures/Motor_Load_gear.png" style="max-width:100%;" alt="(a) Motor-load system and (b) torques and forces acting on the motor and load. The model takes \theta_m positive clockwise and \theta_L positive anticlockwise." loading="lazy" />
 <figcaption><strong>Figure 3.30:</strong> (a) Motor-load system and (b) torques and forces acting on the motor
 and load. The model takes <span class="math inline">\(\theta_m\)</span>
 positive clockwise and <span class="math inline">\(\theta_L\)</span>
@@ -1079,7 +1076,7 @@ positive anticlockwise.</figcaption>
     \frac{\theta_L(s)}{T_m(s)} = \frac{n}{s(J_e s + b_e)}.\]</span></p>
 </div>
 <figure class="book-figure" id="fig:2mass">
-<img src="figures/ch03_tikz_22.png" style="max-width:92%;" alt="Mechanical system consisting of two masses $m_1$ and $m_2$, connected by springs and a viscous damper, subject to an external force $F$." loading="lazy" />
+<img src="figures/ch03_tikz_22.png" style="max-width:92%;" alt="Mechanical system consisting of two masses m_1 and m_2, connected by springs and a viscous damper, subject to an external force F." loading="lazy" />
 <figcaption><strong>Figure 3.31:</strong> Mechanical system consisting of two masses <span
 class="math inline">\(m_1\)</span> and <span
 class="math inline">\(m_2\)</span>, connected by springs and a viscous
@@ -1272,7 +1269,7 @@ pprint(den)</code></pre>
 <p>Taking the Laplace transform (assuming zero initial conditions) gives</p>
 <p><span class="math display">\[(Cs + 1/R)\,T(s) \;=\; \frac{T_a(s)}{R} \;+\; Q(s).\]</span></p>
 <figure class="book-figure" id="fig:thermal_rc_model">
-<img src="figures/ch03_tikz_25.png" style="max-width:92%;" alt="Lumped thermal RC model. The zone temperature $T(t)$ stores heat in thermal capacitance $C$ and exchanges heat with the ambient $T_a(t)$ through thermal resistance $R$, while receiving an external heat input $q(t)$." loading="lazy" />
+<img src="figures/ch03_tikz_25.png" style="max-width:92%;" alt="Lumped thermal RC model. The zone temperature T(t) stores heat in thermal capacitance C and exchanges heat with the ambient T_a(t) through thermal resistance R, while receiving an external heat input q(t)." loading="lazy" />
 <figcaption><strong>Figure 3.34:</strong> Lumped thermal RC model. The zone temperature <span
 class="math inline">\(T(t)\)</span> stores heat in thermal capacitance
 <span class="math inline">\(C\)</span> and exchanges heat with the

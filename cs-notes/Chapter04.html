@@ -84,7 +84,7 @@ y(t)=
 <h4 id="subsubsec:elec-example">Electrical example: series RLC circuit</h4>
 <p>Consider a series RLC circuit shown in Figure <a class="xref" href="#fig:series-rlc">4.2</a> driven by an input voltage <span class="math inline">\(u(t)\)</span>, and let the output be the capacitor voltage <span class="math inline">\(y(t)=v_C(t)\)</span>.</p>
 <figure class="book-figure" id="fig:series-rlc">
-<img src="figures/ch04_tikz_02.png" style="max-width:92%;" alt="Series RLC circuit with input voltage $u(t)$ and output capacitor voltage $y(t)=v_C(t)$." loading="lazy" />
+<img src="figures/ch04_tikz_02.png" style="max-width:92%;" alt="Series RLC circuit with input voltage u(t) and output capacitor voltage y(t)=v_C(t)." loading="lazy" />
 <figcaption><strong>Figure 4.2:</strong> Series RLC circuit with input voltage <span
 class="math inline">\(u(t)\)</span> and output capacitor voltage <span
 class="math inline">\(y(t)=v_C(t)\)</span>.</figcaption>
@@ -226,7 +226,7 @@ D=
 </div>
 <p>For SISO, <span class="math inline">\(u(t)\in\mathbb{R}\)</span> and <span class="math inline">\(y(t)\in\mathbb{R}\)</span>, so <span class="math inline">\(B\in\mathbb{R}^{n\times 1}\)</span>, <span class="math inline">\(C\in\mathbb{R}^{1\times n}\)</span>, and <span class="math inline">\(D\in\mathbb{R}\)</span>, and <a class="xref" href="#eq:ss-compact">(4.7)</a> becomes <span class="math display">\[\dot{x}(t)=Ax(t)+Bu(t),\qquad y(t)=Cx(t)+Du(t).\]</span> Figure <a class="xref" href="#fig:ss-block-diagram">4.3</a> shows the signal flow diagram for a state-space system.</p>
 <figure class="book-figure" id="fig:ss-block-diagram">
-<img src="figures/ch04_tikz_03.png" style="max-width:92%;" alt="Block diagram of a continuous-time state-space realisation. In the MIMO case the signals $u$, $x$ and $y$ are vectors." loading="lazy" />
+<img src="figures/ch04_tikz_03.png" style="max-width:92%;" alt="Block diagram of a continuous-time state-space realisation. In the MIMO case the signals u, x and y are vectors." loading="lazy" />
 <figcaption><strong>Figure 4.3:</strong> Block diagram of a continuous-time state-space realisation. In the
 MIMO case the signals <span class="math inline">\(u\)</span>, <span
 class="math inline">\(x\)</span> and <span
@@ -396,7 +396,7 @@ sys_sl = linearize(mdl, io, op);    % matches tf(sys_lin) to ~1e-10</code></pre>
 </div>
 
 <figure class="book-figure" id="fig:ch4_jacobian_validation">
-<img src="figures/ch4_jacobian_linearisation.png" alt="Nonlinear (ode45) versus Jacobian state-space (step) responses of the pendulum linearised at $\theta^* = 60^\circ$ ($u^* = 8.496\mathrm{Nm}$). (a) For a small torque step ($\Delta u = +0.40\mathrm{Nm}$), the Jacobian model captures both the oscillation frequency and the new steady angle ($65.1^\circ$ vs.\ $64.7^\circ$, error $0.4^\circ$). (b) For a larger step ($\Delta u = +1.15\mathrm{Nm}$), transient overshoot carries the real nonlinear pendulum past its unstable saddle point at $100.5^\circ$ so it flips continuously over the top, whereas the linear model falsely predicts safe settling at $73.4^\circ$." loading="lazy" />
+<img src="figures/ch4_jacobian_linearisation.png" alt="Nonlinear (ode45) versus Jacobian state-space (step) responses of the pendulum linearised at \theta^* = 60^\circ (u^* = 8.496\mathrm{Nm}). (a) For a small torque step (\Delta u = +0.40\mathrm{Nm}), the Jacobian model captures both the oscillation frequency and the new steady angle (65.1^\circ vs.\ 64.7^\circ, error 0.4^\circ). (b) For a larger step (\Delta u = +1.15\mathrm{Nm}), transient overshoot carries the real nonlinear pendulum past its unstable saddle point at 100.5^\circ so it flips continuously over the top, whereas the linear model falsely predicts safe settling at 73.4^\circ." loading="lazy" />
 <figcaption><strong>Figure 4.4:</strong> Nonlinear (<code>ode45</code>) versus Jacobian state-space
 (<code>step</code>) responses of the pendulum linearised at <span
 class="math inline">\(\theta^* = 60^\circ\)</span> (<span
@@ -482,7 +482,7 @@ Complex Examples</h2>
 </div>
 </div>
 <figure class="book-figure" id="fig:2mass_ss">
-<img src="figures/ch04_tikz_04.png" style="max-width:92%;" alt="Mechanical system consisting of two masses $m_1$ and $m_2$, connected by springs and a viscous damper, subject to an external force $F$." loading="lazy" />
+<img src="figures/ch04_tikz_04.png" style="max-width:92%;" alt="Mechanical system consisting of two masses m_1 and m_2, connected by springs and a viscous damper, subject to an external force F." loading="lazy" />
 <figcaption><strong>Figure 4.5:</strong> Mechanical system consisting of two masses <span
 class="math inline">\(m_1\)</span> and <span
 class="math inline">\(m_2\)</span>, connected by springs and a viscous
@@ -565,7 +565,7 @@ class="math inline">\(F\)</span>.</figcaption>
 </div>
 </div>
 <figure class="book-figure" id="fig:cart-pendulum">
-<img src="figures/ch04_tikz_05.png" style="max-width:92%;" alt="Inverted pendulum on a cart: input $u(t)$, cart position $x(t)$, and pendulum angle $\theta(t)$ (measured from the upright vertical)." loading="lazy" />
+<img src="figures/ch04_tikz_05.png" style="max-width:92%;" alt="Inverted pendulum on a cart: input u(t), cart position x(t), and pendulum angle \theta(t) (measured from the upright vertical)." loading="lazy" />
 <figcaption><strong>Figure 4.6:</strong> Inverted pendulum on a cart: input <span
 class="math inline">\(u(t)\)</span>, cart position <span
 class="math inline">\(x(t)\)</span>, and pendulum angle <span
@@ -637,7 +637,7 @@ vertical).</figcaption>
 <div class="env-label env-label-example">Example 4.5: DC-DC buck converter (averaged model in CCM)</div>
 <p>A practical state-space example is the buck (step-down) converter, used in laptops, EV auxiliary power, robotics, and embedded systems to regulate a DC output voltage from a higher DC supply.</p>
 <figure class="book-figure" id="fig:buck-ccm">
-<img src="figures/ch04_tikz_07.png" style="max-width:92%;" alt="Buck converter. In continuous conduction mode (CCM), an averaged model yields a linear state-space form in terms of $d(t)$. Assume voltage drop across the diode $V_D=0$ when it conducts." loading="lazy" />
+<img src="figures/ch04_tikz_07.png" style="max-width:92%;" alt="Buck converter. In continuous conduction mode (CCM), an averaged model yields a linear state-space form in terms of d(t). Assume voltage drop across the diode V_D=0 when it conducts." loading="lazy" />
 <figcaption><strong>Figure 4.7:</strong> Buck converter. In continuous conduction mode (CCM), an averaged
 model yields a linear state-space form in terms of <span
 class="math inline">\(d(t)\)</span>. Assume voltage drop across the
@@ -657,7 +657,7 @@ C\dot v_o(t)= i_L(t) - \frac{v_o(t)}{R}.\]</span></p>
 =-\frac{1}{L}x_2(t)+\frac{V_{\mathrm{in}}}{L}d(t),\]</span> <span class="math display">\[\dot x_2(t)=\frac{1}{C}\Big(x_1(t)-\frac{x_2(t)}{R}\Big)
 =\frac{1}{C}x_1(t)-\frac{1}{RC}x_2(t).\]</span></p>
 <figure class="book-figure" id="fig:buck-averaged">
-<img src="figures/ch04_tikz_08.png" style="max-width:92%;" alt="Averaged buck converter model used for state-space derivation. The switching network is replaced by the averaged source $\overline{v_s}(t)=d(t)V_{\mathrm{in}}$." loading="lazy" />
+<img src="figures/ch04_tikz_08.png" style="max-width:92%;" alt="Averaged buck converter model used for state-space derivation. The switching network is replaced by the averaged source \overline{v_s}(t)=d(t)V_{\mathrm{in}}." loading="lazy" />
 <figcaption><strong>Figure 4.8:</strong> Averaged buck converter model used for state-space derivation. The
 switching network is replaced by the averaged source <span
 class="math inline">\(\overline{v_s}(t)=d(t)V_{\mathrm{in}}\)</span>.</figcaption>
@@ -703,7 +703,7 @@ D=\begin{bmatrix} d_{11}\end{bmatrix}=\begin{bmatrix}0\end{bmatrix}.\]</span></p
 <p>Derive the state-space model for the electrical network shown in Figure <a class="xref" href="#fig:multi-loop-network">4.9</a>, where the inputs are the voltage source <span class="math inline">\(v(t)\)</span> and the current source <span class="math inline">\(i_s(t)\)</span>, and the output is the capacitor voltage <span class="math inline">\(v_2\)</span>.</p>
 <div class="solution-sep">Solution</div>
 <figure class="book-figure" id="fig:multi-loop-network">
-<img src="figures/ch04_tikz_09.png" style="max-width:92%;" alt="Multi-loop electrical network with voltage source $v(t)$ and current source $i_s(t)$." loading="lazy" />
+<img src="figures/ch04_tikz_09.png" style="max-width:92%;" alt="Multi-loop electrical network with voltage source v(t) and current source i_s(t)." loading="lazy" />
 <figcaption><strong>Figure 4.9:</strong> Multi-loop electrical network with voltage source <span
 class="math inline">\(v(t)\)</span> and current source <span
 class="math inline">\(i_s(t)\)</span>.</figcaption>

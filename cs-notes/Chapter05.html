@@ -28,10 +28,10 @@
 </div>
 <p>Figure <a class="xref" href="#fig:block_elements">5.1</a> illustrates the basic building blocks used in block diagram representations.</p>
 <figure class="book-figure" id="fig:block_elements">
-<img src="figures/ch05_tikz_01.png" style="max-width:92%;" alt="Fundamental components of block diagrams: (a) representation of signals, (b) system block with transfer function $G(s)$, (c) summing junction for combining multiple input signals algebraically, and (d) pick-off point for distributing a signal to multiple paths." loading="lazy" />
-<img src="figures/ch05_tikz_02.png" style="max-width:92%;" alt="Fundamental components of block diagrams: (a) representation of signals, (b) system block with transfer function $G(s)$, (c) summing junction for combining multiple input signals algebraically, and (d) pick-off point for distributing a signal to multiple paths." loading="lazy" />
-<img src="figures/ch05_tikz_03.png" style="max-width:92%;" alt="Fundamental components of block diagrams: (a) representation of signals, (b) system block with transfer function $G(s)$, (c) summing junction for combining multiple input signals algebraically, and (d) pick-off point for distributing a signal to multiple paths." loading="lazy" />
-<img src="figures/ch05_tikz_04.png" style="max-width:92%;" alt="Fundamental components of block diagrams: (a) representation of signals, (b) system block with transfer function $G(s)$, (c) summing junction for combining multiple input signals algebraically, and (d) pick-off point for distributing a signal to multiple paths." loading="lazy" />
+<img src="figures/ch05_tikz_01.png" style="max-width:92%;" alt="Fundamental components of block diagrams: (a) representation of signals, (b) system block with transfer function G(s), (c) summing junction for combining multiple input signals algebraically, and (d) pick-off point for distributing a signal to multiple paths." loading="lazy" />
+<img src="figures/ch05_tikz_02.png" style="max-width:92%;" alt="Fundamental components of block diagrams: (a) representation of signals, (b) system block with transfer function G(s), (c) summing junction for combining multiple input signals algebraically, and (d) pick-off point for distributing a signal to multiple paths." loading="lazy" />
+<img src="figures/ch05_tikz_03.png" style="max-width:92%;" alt="Fundamental components of block diagrams: (a) representation of signals, (b) system block with transfer function G(s), (c) summing junction for combining multiple input signals algebraically, and (d) pick-off point for distributing a signal to multiple paths." loading="lazy" />
+<img src="figures/ch05_tikz_04.png" style="max-width:92%;" alt="Fundamental components of block diagrams: (a) representation of signals, (b) system block with transfer function G(s), (c) summing junction for combining multiple input signals algebraically, and (d) pick-off point for distributing a signal to multiple paths." loading="lazy" />
 <figcaption><strong>Figure 5.1:</strong> Fundamental components of block diagrams: (a) representation of
 signals, (b) system block with transfer function <span
 class="math inline">\(G(s)\)</span>, (c) summing junction for combining
@@ -205,7 +205,7 @@ connections, plus moving a block across a summation point.</figcaption>
 <p>Combining these relations produces the block diagram shown in Figure <a class="xref" href="#fig:dcmotorblkdiag">5.5</a>.</p>
 </div>
 <figure class="book-figure" id="fig:dcmotorblkdiag">
-<img src="figures/ch05_tikz_11.png" style="max-width:92%;" alt="Block diagram representation of a DC motor. The back-EMF voltage $V_b(s) = K_b\Omega(s)$ closes the feedback loop." loading="lazy" />
+<img src="figures/ch05_tikz_11.png" style="max-width:92%;" alt="Block diagram representation of a DC motor. The back-EMF voltage V_b(s) = K_b\Omega(s) closes the feedback loop." loading="lazy" />
 <figcaption><strong>Figure 5.5:</strong> Block diagram representation of a DC motor. The back-EMF voltage
 <span class="math inline">\(V_b(s) = K_b\,\Omega(s)\)</span> closes the
 feedback loop.</figcaption>
@@ -605,13 +605,12 @@ max_error = max(abs(y_mason - y_connect))</code></pre>
 <figcaption><strong>Figure 5.6:</strong> Step 1: Add the <code>Step</code> input block.</figcaption>
 </figure>
 <figure class="book-figure" id="fig:simulink_dc_motor_response">
-<img src="figures/dc_motor_simulink_response.png" style="max-width:92%;" alt="Verification of the Simulink DC motor speed model against step(Gspeed) from Listing <a class="xref" href="#lst:ch5_dc_motor_speed_sim">5.1</a>: (a) over \([0,0.1] \text{s}\), the Simulink trace overlaps the analytical transfer-function curve closely (\(t_s = 0.067 \text{s}\), \(\omega_{\text{ss}} = 130.2 \text{rad/s}\)); (b) with the default \(10 \text{s}\) stop time, the initial transient appears as a nearly vertical step." loading="lazy" />
+<img src="figures/dc_motor_simulink_response.png" style="max-width:92%;" alt="Verification of the Simulink DC motor speed model against step(Gspeed) from Listing 5.1: (a) over [0,0.1] \text{s}, the Simulink trace overlaps the analytical transfer-function curve closely (t_s = 0.067 \text{s}, \omega_{\text{ss}} = 130.2 \text{rad/s}); (b) with the default 10 \text{s} stop time, the initial transient appears as a nearly vertical step." loading="lazy" />
 <figcaption><strong>Figure 5.7:</strong> Verification of the Simulink DC motor speed model against
-<code>step(Gspeed)</code> from Listing &lt;a class="xref"
-href="#lst:ch5_dc_motor_speed_sim"&gt;5.1&lt;/a&gt;: (a) over <span
-class="math inline">\([0,0.1]\;\text{s}\)</span>, the Simulink trace
-overlaps the analytical transfer-function curve closely (<span
-class="math inline">\(t_s = 0.067\;\text{s}\)</span>, <span
+<code>step(Gspeed)</code> from Listing <a class="xref" href="#lst:ch5_dc_motor_speed_sim">5.1</a>:
+(a) over <span class="math inline">\([0,0.1]\;\text{s}\)</span>, the
+Simulink trace overlaps the analytical transfer-function curve closely
+(<span class="math inline">\(t_s = 0.067\;\text{s}\)</span>, <span
 class="math inline">\(\omega_{\text{ss}} =
 130.2\;\text{rad/s}\)</span>); (b) with the default <span
 class="math inline">\(10\;\text{s}\)</span> stop time, the initial
@@ -643,7 +642,7 @@ transient appears as a nearly vertical step.</figcaption>
 <li><p>A block diagram has one forward path <span class="math inline">\(P_1(s)=G_1G_2G_3\)</span> and two touching negative feedback loops with unsigned gains <span class="math inline">\(G_1G_2H_1\)</span> and <span class="math inline">\(G_2G_3H_2\)</span>. Use Mason’s formula to find <span class="math inline">\(Y(s)/R(s)\)</span>.</p></li>
 <li><p>A system has three forward-path blocks <span class="math inline">\(G_1(s)\)</span>, <span class="math inline">\(G_2(s)\)</span>, <span class="math inline">\(G_3(s)\)</span> in series between <span class="math inline">\(R(s)\)</span> and <span class="math inline">\(Y(s)\)</span>, as shown in Figure <a class="xref" href="#fig:ex_pickoff_move">5.8</a>. Two negative feedback paths return to two summing junctions in series before <span class="math inline">\(G_1(s)\)</span>: the outer loop through <span class="math inline">\(H_2(s)\)</span>, taken off at the output <span class="math inline">\(Y(s)\)</span>, closes at the junction nearest <span class="math inline">\(R(s)\)</span>, and the inner loop through <span class="math inline">\(H_1(s)\)</span>, taken off from the pick-off point between <span class="math inline">\(G_2(s)\)</span> and <span class="math inline">\(G_3(s)\)</span>, closes at the second junction, nearest <span class="math inline">\(G_1(s)\)</span>.</p>
 <figure class="book-figure" id="fig:ex_pickoff_move">
-<img src="figures/ch05_tikz_20.png" style="max-width:92%;" alt="Two negative feedback paths returning to two summing junctions in series before $G_1(s)$: the outer loop through $H_2(s)$ from the output closes at the junction nearest $R(s)$, and the inner loop through $H_1(s)$ from between $G_2(s)$ and $G_3(s)$ closes at the junction nearest $G_1(s)$." loading="lazy" />
+<img src="figures/ch05_tikz_20.png" style="max-width:92%;" alt="Two negative feedback paths returning to two summing junctions in series before G_1(s): the outer loop through H_2(s) from the output closes at the junction nearest R(s), and the inner loop through H_1(s) from between G_2(s) and G_3(s) closes at the junction nearest G_1(s)." loading="lazy" />
 <figcaption><strong>Figure 5.8:</strong> Two negative feedback paths returning to two summing junctions in
 series before <span class="math inline">\(G_1(s)\)</span>: the outer
 loop through <span class="math inline">\(H_2(s)\)</span> from the output
@@ -660,7 +659,7 @@ class="math inline">\(G_3(s)\)</span> closes at the junction nearest
 </ol></li>
 <li><p>A system has four forward-path blocks <span class="math inline">\(G_1(s)\)</span>, <span class="math inline">\(G_2(s)\)</span>, <span class="math inline">\(G_3(s)\)</span>, <span class="math inline">\(G_4(s)\)</span> in series between <span class="math inline">\(U(s)\)</span> and <span class="math inline">\(Y(s)\)</span>, as shown in Figure <a class="xref" href="#fig:ex_non_touching_2">5.9</a>. A negative feedback loop through <span class="math inline">\(H_1(s)\)</span> surrounds <span class="math inline">\(G_1(s)\)</span> only, and a second negative feedback loop through <span class="math inline">\(H_2(s)\)</span> surrounds <span class="math inline">\(G_3(s)\)</span> and <span class="math inline">\(G_4(s)\)</span> together.</p>
 <figure class="book-figure" id="fig:ex_non_touching_2">
-<img src="figures/ch05_tikz_21.png" style="max-width:92%;" alt="A block diagram with two non-touching feedback loops: one around $G_1(s)$, and one around $G_3(s)$ and $G_4(s)$ together." loading="lazy" />
+<img src="figures/ch05_tikz_21.png" style="max-width:92%;" alt="A block diagram with two non-touching feedback loops: one around G_1(s), and one around G_3(s) and G_4(s) together." loading="lazy" />
 <figcaption><strong>Figure 5.9:</strong> A block diagram with two non-touching feedback loops: one around
 <span class="math inline">\(G_1(s)\)</span>, and one around <span
 class="math inline">\(G_3(s)\)</span> and <span

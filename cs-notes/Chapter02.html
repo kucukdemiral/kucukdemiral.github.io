@@ -26,7 +26,7 @@
 <p>To design a control system, we need a dynamic model expressed as differential equations. These equations, together with initial conditions such as <span class="math inline">\(x(0)\)</span> or <span class="math inline">\(\dot{x}(0)\)</span>, form an initial-value problem (IVP). The Laplace transform converts time-domain differential equations for <span class="math inline">\(x(t)\)</span> into algebraic equations for <span class="math inline">\(X(s)\)</span> in the complex variable <span class="math inline">\(s\)</span>. After solving algebraically for <span class="math inline">\(X(s)\)</span>, we apply the inverse Laplace transform to recover <span class="math inline">\(x(t)\)</span>.</p>
 <p>This workflow is illustrated in Figure <a class="xref" href="#fig:laplace-flow">2.1</a>. The figure also reminds us that a direct time-domain route from the ODE to <span class="math inline">\(x(t)\)</span> exists; the Laplace-domain path is valuable because it turns “solve a differential equation” into “solve an algebraic equation”, which is one of the main reasons Laplace methods are so widely used in systems and control.</p>
 <figure class="book-figure" id="fig:laplace-flow">
-<img src="figures/ch02_tikz_01.png" style="max-width:92%;" alt="Two routes from the governing differential equation to the time response \(x(t)\): direct time-domain solution (dashed), or the Laplace-domain workflow (solid) passing through algebraic equations for \(X(s)\) in the complex variable \(s\)." loading="lazy" />
+<img src="figures/ch02_tikz_01.png" style="max-width:92%;" alt="Two routes from the governing differential equation to the time response x(t): direct time-domain solution (dashed), or the Laplace-domain workflow (solid) passing through algebraic equations for X(s) in the complex variable s." loading="lazy" />
 <figcaption><strong>Figure 2.1:</strong> Two routes from the governing differential equation to the time
 response <span class="math inline">\(x(t)\)</span>: direct time-domain
 solution (dashed), or the Laplace-domain workflow (solid) passing
@@ -226,7 +226,7 @@ print("Final value:", fv)</code></pre>
     0, &amp; \text{otherwise.}
 \end{cases}\]</span> We use <span class="math inline">\(u_0(t)\)</span> for the unit step to avoid confusion with <span class="math inline">\(u(t)\)</span>, which denotes the control input throughout this book. Some texts use <span class="math inline">\(\mathbf{1}(t)\)</span> or <span class="math inline">\(\mathcal{H}(t)\)</span> (Heaviside function) instead.</p>
 <figure class="book-figure" id="fig:stepsignal">
-<img src="figures/StepSignal.png" style="max-width:50%;" alt="Unit-step signal \(u_0(t)\)." loading="lazy" />
+<img src="figures/StepSignal.png" style="max-width:50%;" alt="Unit-step signal u_0(t)." loading="lazy" />
 <figcaption><strong>Figure 2.3:</strong> Unit-step signal <span class="math inline">\(u_0(t)\)</span>.</figcaption>
 </figure>
 <p>Its Laplace transform follows directly from the definition: <span class="math display">\[\mathcal{L}\{u_0(t)\}=\int_{0}^{\infty} e^{-st}\,dt=\left[-\frac{e^{-st}}{s}\right]_0^\infty=\frac{1}{s},\qquad \Re(s)&gt;0.\]</span></p>
@@ -255,7 +255,7 @@ plt.title('Unit Step Signal')</code></pre>
 
 <p><strong>Ramp signal.</strong> Let <span class="math inline">\(r(t)=At\)</span> for <span class="math inline">\(t\ge 0\)</span> (Figure <a class="xref" href="#fig:rampsignal">2.4</a>). Then <span class="math display">\[\mathcal{L}\{r(t)\}=\int_{0}^{\infty} At\, e^{-st}\,dt=\frac{A}{s^2},\qquad \Re(s)&gt;0.\]</span></p>
 <figure class="book-figure" id="fig:rampsignal">
-<img src="figures/RampSignal.png" style="max-width:50%;" alt="Ramp signal \(r(t)=At\)." loading="lazy" />
+<img src="figures/RampSignal.png" style="max-width:50%;" alt="Ramp signal r(t)=At." loading="lazy" />
 <figcaption><strong>Figure 2.4:</strong> Ramp signal <span class="math inline">\(r(t)=At\)</span>.</figcaption>
 </figure>
 <p>The corresponding MATLAB code is given in Listing <a class="xref" href="#lst:matlab-ramp">2.3</a>.</p>
@@ -281,7 +281,7 @@ plt.title('Ramp Signal')</code></pre>
 
 <p><strong>Parabolic signal.</strong> Let <span class="math inline">\(r(t)=\tfrac{A}{2}t^2\)</span> for <span class="math inline">\(t\ge 0\)</span> (Figure <a class="xref" href="#fig:parabola-rt">2.5</a>). Then <span class="math display">\[\mathcal{L}\{r(t)\}=\frac{A}{s^3},\qquad \Re(s)&gt;0.\]</span></p>
 <figure class="book-figure" id="fig:parabola-rt">
-<img src="figures/ch02_tikz_03.png" style="max-width:92%;" alt="Parabolic signal \(r(t)=\tfrac A2 t^2\)." loading="lazy" />
+<img src="figures/ch02_tikz_03.png" style="max-width:92%;" alt="Parabolic signal r(t)=\tfrac A2 t^2." loading="lazy" />
 <figcaption><strong>Figure 2.5:</strong> Parabolic signal <span class="math inline">\(r(t)=\tfrac A2
 t^2\)</span>.</figcaption>
 </figure>
@@ -317,7 +317,7 @@ plt.title('Parabolic Signal')</code></pre>
 \qquad
 \int_{-\infty}^{\infty} r_\varepsilon(t)\,dt=1,\]</span> and letting <span class="math inline">\(\varepsilon\to 0^+\)</span>, which yields <span class="math inline">\(\delta(t)\)</span> in the sense of distributions. Figure <a class="xref" href="#fig:diracsignal">2.6</a> shows this limiting process.</p>
 <figure class="book-figure" id="fig:diracsignal">
-<img src="figures/ch02_tikz_04.png" style="max-width:92%;" alt="Obtaining the Dirac impulse \(\delta(t)\) as the limit of unit-area rectangular pulses. Each pulse has width \(2\varepsilon\) and height \(1/(2\varepsilon)\), so the area is always 1. As \(\varepsilon\to 0\), the pulses become narrower and taller, approaching \(\delta(t)\)." loading="lazy" />
+<img src="figures/ch02_tikz_04.png" style="max-width:92%;" alt="Obtaining the Dirac impulse \delta(t) as the limit of unit-area rectangular pulses. Each pulse has width 2\varepsilon and height 1/(2\varepsilon), so the area is always 1. As \varepsilon\to 0, the pulses become narrower and taller, approaching \delta(t)." loading="lazy" />
 <figcaption><strong>Figure 2.6:</strong> Obtaining the Dirac impulse <span
 class="math inline">\(\delta(t)\)</span> as the limit of unit-area
 rectangular pulses. Each pulse has width <span
@@ -387,7 +387,7 @@ print("L{delta(t-2)} =", Lshift)</code></pre>
 </div>
 <p>For a decaying signal, <span class="math inline">\(a&lt;0\)</span>. Example responses are shown in Figure <a class="xref" href="#fig:exponentialsinusoids">2.7</a>.</p>
 <figure class="book-figure" id="fig:exponentialsinusoids">
-<img src="figures/exponential_sinusoids-eps-converted-to.png" style="max-width:70%;" alt="Exponentially modulated sinusoids: top, decaying (\(a&lt;0\)); middle, sustained (\(a=0\)); bottom, growing (\(a&gt;0\)). The growing case is shown over a shorter time interval so that the oscillatory growth remains visible without clipping." loading="lazy" />
+<img src="figures/exponential_sinusoids-eps-converted-to.png" style="max-width:70%;" alt="Exponentially modulated sinusoids: top, decaying (a&lt;0); middle, sustained (a=0); bottom, growing (a&gt;0). The growing case is shown over a shorter time interval so that the oscillatory growth remains visible without clipping." loading="lazy" />
 <figcaption><strong>Figure 2.7:</strong> Exponentially modulated sinusoids: top, decaying (<span
 class="math inline">\(a&lt;0\)</span>); middle, sustained (<span
 class="math inline">\(a=0\)</span>); bottom, growing (<span
@@ -601,7 +601,7 @@ print("Direct:  ", k)</code></pre>
  \tag{2.4}
 \end{equation*}\]</span> Equation <a class="xref" href="#eq:convolution-def">(2.4)</a> says that the output at time <span class="math inline">\(t\)</span> is built from past input values, weighted by how the system responds over time. The symbol <span class="math inline">\(\star\)</span> denotes convolution; it is not ordinary multiplication. Each small piece of the input excites the system, and the total output is the accumulation of all those shifted small responses. Figure <a class="xref" href="#fig:convolution">2.9</a> summarises the correspondence between the time-domain and Laplace-domain descriptions.</p>
 <figure class="book-figure" id="fig:convolution">
-<img src="figures/ch02_tikz_06.png" style="max-width:92%;" alt="Convolution of input \(x(t)\) with impulse response \(g(t)\) in time corresponds to multiplication of \(X(s)\) and \(G(s)\) in the Laplace domain." loading="lazy" />
+<img src="figures/ch02_tikz_06.png" style="max-width:92%;" alt="Convolution of input x(t) with impulse response g(t) in time corresponds to multiplication of X(s) and G(s) in the Laplace domain." loading="lazy" />
 <figcaption><strong>Figure 2.9:</strong> Convolution of input <span class="math inline">\(x(t)\)</span> with
 impulse response <span class="math inline">\(g(t)\)</span> in time
 corresponds to multiplication of <span

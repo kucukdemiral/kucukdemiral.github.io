@@ -75,7 +75,7 @@
 <h3 id="proportional-controller">Proportional Controller</h3>
 <p>A proportional controller is simply an inverting amplifier:</p>
 <figure class="book-figure" id="fig:opamp_P">
-<img src="figures/ch08_tikz_01.png" style="max-width:92%;" alt="Proportional controller realised with an operational amplifier. The gain is $V_{out}/V_{in} = -R_2/R_1 = -K_p$." loading="lazy" />
+<img src="figures/ch08_tikz_01.png" style="max-width:92%;" alt="Proportional controller realised with an operational amplifier. The gain is V_{out}/V_{in} = -R_2/R_1 = -K_p." loading="lazy" />
 <figcaption><strong>Figure 8.1:</strong> Proportional controller realised with an operational amplifier. The
 gain is <span class="math inline">\(V_{out}/V_{in} = -R_2/R_1 =
 -K_p\)</span>.</figcaption>
@@ -84,7 +84,7 @@ gain is <span class="math inline">\(V_{out}/V_{in} = -R_2/R_1 =
 <h3 id="integral-controller">Integral Controller</h3>
 <p>Replacing the feedback resistor with a capacitor gives an integrator:</p>
 <figure class="book-figure" id="fig:opamp_I">
-<img src="figures/ch08_tikz_02.png" style="max-width:92%;" alt="Integrator controller using an operational amplifier. The transfer function is $V_{out}(s)/V_{in}(s) = -1/(RCs) = -K_I/s$." loading="lazy" />
+<img src="figures/ch08_tikz_02.png" style="max-width:92%;" alt="Integrator controller using an operational amplifier. The transfer function is V_{out}(s)/V_{in}(s) = -1/(RCs) = -K_I/s." loading="lazy" />
 <figcaption><strong>Figure 8.2:</strong> Integrator controller using an operational amplifier. The transfer
 function is <span class="math inline">\(V_{out}(s)/V_{in}(s) = -1/(RCs)
 = -K_I/s\)</span>.</figcaption>
@@ -93,7 +93,7 @@ function is <span class="math inline">\(V_{out}(s)/V_{in}(s) = -1/(RCs)
 <h3 id="derivative-controller">Derivative Controller</h3>
 <p>Swapping the resistor and capacitor positions gives a differentiator:</p>
 <figure class="book-figure" id="fig:opamp_D">
-<img src="figures/ch08_tikz_03.png" style="max-width:92%;" alt="Derivative controller using an operational amplifier. The transfer function is $V_{out}(s)/V_{in}(s) = -RCs = -K_D s$." loading="lazy" />
+<img src="figures/ch08_tikz_03.png" style="max-width:92%;" alt="Derivative controller using an operational amplifier. The transfer function is V_{out}(s)/V_{in}(s) = -RCs = -K_D s." loading="lazy" />
 <figcaption><strong>Figure 8.3:</strong> Derivative controller using an operational amplifier. The transfer
 function is <span class="math inline">\(V_{out}(s)/V_{in}(s) = -RCs =
 -K_D s\)</span>.</figcaption>
@@ -106,7 +106,7 @@ function is <span class="math inline">\(V_{out}(s)/V_{in}(s) = -RCs =
 <h2 id="sec:pid_feedback_loop">PID Controller in a Feedback Loop</h2>
 <p>The general structure of a feedback control system with a PID controller is shown in Figure <a class="xref" href="#fig:pid_block">8.4</a>. The controller <span class="math inline">\(C(s)\)</span> acts on the error signal <span class="math inline">\(E(s) = R(s) - Y(s)\)</span> to produce the control signal <span class="math inline">\(U(s)\)</span>, which drives the plant <span class="math inline">\(G(s)\)</span>.</p>
 <figure class="book-figure" id="fig:pid_block">
-<img src="figures/ch08_tikz_04.png" style="max-width:92%;" alt="Feedback control system with controller $C(s)$, plant $G(s)$, reference $R(s)$, and disturbance $D(s)$." loading="lazy" />
+<img src="figures/ch08_tikz_04.png" style="max-width:92%;" alt="Feedback control system with controller C(s), plant G(s), reference R(s), and disturbance D(s)." loading="lazy" />
 <figcaption><strong>Figure 8.4:</strong> Feedback control system with controller <span
 class="math inline">\(C(s)\)</span>, plant <span
 class="math inline">\(G(s)\)</span>, reference <span
@@ -194,7 +194,7 @@ class="math inline">\(D(s)\)</span>.</figcaption>
 </table>
 </div>
 <figure class="book-figure" id="fig:pid_proportional_sim">
-<img src="figures/pid_proportional.png" style="max-width:75%;" alt="Effect of proportional gain on step response. Increasing $K_p$ makes the response faster and reduces steady-state error, but the error never reaches zero." loading="lazy" />
+<img src="figures/pid_proportional.png" style="max-width:75%;" alt="Effect of proportional gain on step response. Increasing K_p makes the response faster and reduces steady-state error, but the error never reaches zero." loading="lazy" />
 <figcaption><strong>Figure 8.5:</strong> Effect of proportional gain on step response. Increasing <span
 class="math inline">\(K_p\)</span> makes the response faster and reduces
 steady-state error, but the error never reaches zero.</figcaption>
@@ -314,7 +314,7 @@ grid on;</code></pre>
 </table>
 </div>
 <figure class="book-figure" id="fig:pid_integral_sim">
-<img src="figures/pid_integral.png" style="max-width:75%;" alt="Effect of integral gain on step response. All three reach $y = 1$ (zero steady-state error), but higher $K_I$ causes excessive oscillation due to reduced damping." loading="lazy" />
+<img src="figures/pid_integral.png" style="max-width:75%;" alt="Effect of integral gain on step response. All three reach y = 1 (zero steady-state error), but higher K_I causes excessive oscillation due to reduced damping." loading="lazy" />
 <figcaption><strong>Figure 8.6:</strong> Effect of integral gain on step response. All three reach <span
 class="math inline">\(y = 1\)</span> (zero steady-state error), but
 higher <span class="math inline">\(K_I\)</span> causes excessive
@@ -465,7 +465,7 @@ grid on;</code></pre>
 <p>These are general guidelines. In practice, increasing any gain too much will destabilise the system.</p>
 </div>
 <figure class="book-figure" id="fig:controller_comparison">
-<img src="figures/pid_comparison.png" style="max-width:80%;" alt="Step responses comparing different controller structures applied to $G(s) = 1/((s+1)(s+2))$. P and PD cannot eliminate steady-state error. PI eliminates it but may oscillate. PID achieves both zero error and good transient response." loading="lazy" />
+<img src="figures/pid_comparison.png" style="max-width:80%;" alt="Step responses comparing different controller structures applied to G(s) = 1/((s+1)(s+2)). P and PD cannot eliminate steady-state error. PI eliminates it but may oscillate. PID achieves both zero error and good transient response." loading="lazy" />
 <figcaption><strong>Figure 8.7:</strong> Step responses comparing different controller structures applied to
 <span class="math inline">\(G(s) = 1/((s+1)(s+2))\)</span>. P and PD
 cannot eliminate steady-state error. PI eliminates it but may oscillate.
@@ -481,7 +481,7 @@ PID achieves both zero error and good transient response.</figcaption>
 <h3 id="sec:zn_step">Ziegler-Nichols Reaction Curve Method</h3>
 <p>This method does not require a mathematical model of the plant. It works for systems whose open-loop step response has an S-shaped curve (typical of many industrial processes). Figure <a class="xref" href="#fig:zn_reaction_curve">8.8</a> shows such a reaction curve and the tangent construction used in the procedure below.</p>
 <figure class="book-figure" id="fig:zn_reaction_curve">
-<img src="figures/pid_zn_reaction.png" style="max-width:75%;" alt="Ziegler-Nichols reaction curve method. (a) A step change $\Delta u$ is applied. (b) The reaction curve is recorded; a tangent at the inflection point gives the delay $L$ and normalised reaction rate $N = \Delta y / (\Delta u \cdot \Delta T)$." loading="lazy" />
+<img src="figures/pid_zn_reaction.png" style="max-width:75%;" alt="Ziegler-Nichols reaction curve method. (a) A step change \Delta u is applied. (b) The reaction curve is recorded; a tangent at the inflection point gives the delay L and normalised reaction rate N = \Delta y / (\Delta u \cdot \Delta T)." loading="lazy" />
 <figcaption><strong>Figure 8.8:</strong> Ziegler-Nichols reaction curve method. (a) A step change <span
 class="math inline">\(\Delta u\)</span> is applied. (b) The reaction
 curve is recorded; a tangent at the inflection point gives the delay
@@ -559,7 +559,7 @@ standard form: <span class="math inline">\(C(s) = K_p\left(1 +
 <li><p><em>Calculate PID parameters</em> from Table <a class="xref" href="#tab:zn_ultimate">8.2</a>.</p></li>
 </ol>
 <figure class="book-figure" id="fig:zn_sustained">
-<img src="figures/pid_sustained_osc.png" style="max-width:75%;" alt="Sustained oscillation method applied to $G(s) = 1/(s(s+1)(s+3))$ with $K_u = 12$: as $K_p$ increases from below $K_u$ (stable), through $K_u$ (sustained oscillation), to above $K_u$ (unstable). We record $K_u$ and $P_u$ from the middle case." loading="lazy" />
+<img src="figures/pid_sustained_osc.png" style="max-width:75%;" alt="Sustained oscillation method applied to G(s) = 1/(s(s+1)(s+3)) with K_u = 12: as K_p increases from below K_u (stable), through K_u (sustained oscillation), to above K_u (unstable). We record K_u and P_u from the middle case." loading="lazy" />
 <figcaption><strong>Figure 8.9:</strong> Sustained oscillation method applied to <span
 class="math inline">\(G(s) = 1/(s(s+1)(s+3))\)</span> with <span
 class="math inline">\(K_u = 12\)</span>: as <span
@@ -669,7 +669,7 @@ stepinfo(T)</code></pre>
     -M &amp; \text{if } e(t) &lt; 0
 \end{cases}\]</span> where <span class="math inline">\(M\)</span> is the relay amplitude. It must lie within a pre-approved controller-output range; this alone does not guarantee that the actuator or plant output will remain within its limits.</p>
 <figure class="book-figure" id="fig:relay_autotune">
-<img src="figures/ch08_tikz_05.png" style="max-width:92%;" alt="Relay-feedback experiment. The PID controller is temporarily replaced by an ON-OFF relay. For a suitable plant and relay amplitude, a limit cycle may develop from which $K_u$ and $P_u$ are estimated. After the supervised test, control is returned to the normal controller." loading="lazy" />
+<img src="figures/ch08_tikz_05.png" style="max-width:92%;" alt="Relay-feedback experiment. The PID controller is temporarily replaced by an ON-OFF relay. For a suitable plant and relay amplitude, a limit cycle may develop from which K_u and P_u are estimated. After the supervised test, control is returned to the normal controller." loading="lazy" />
 <figcaption><strong>Figure 8.10:</strong> Relay-feedback experiment. The PID controller is temporarily replaced
 by an ON-OFF relay. For a suitable plant and relay amplitude, a limit
 cycle may develop from which <span class="math inline">\(K_u\)</span>
@@ -690,15 +690,13 @@ supervised test, control is returned to the normal controller.</figcaption>
  \tag{8.4}
 \end{equation*}\]</span> where <span class="math inline">\(M\)</span> is the relay height. Equation <a class="xref" href="#eq:relay_Ku">(8.4)</a> is an estimate: non-sinusoidal output, noise, hysteresis and other nonlinearities can change the result.</p>
 <figure class="book-figure" id="fig:relay_signals">
-<img src="figures/pid_relay_signals.png" style="max-width:75%;" alt="Signals during the relay-feedback experiment on $G(s) = 1/((2s+1)(s+1)(0.5s+1))$ with relay amplitude $M = 1$, simulated as in Listing <a class="xref" href="#lst:ch8_relay_autotune">8.4</a>. The plant starts at rest; a short pulse in the reference ($r=0.1$ for $0\le t&lt;0.5$ s, then $r=0$) starts the oscillation, which settles to a steady limit cycle within about 10 s. The relay output $u(t)$ is a square wave; the settled plant output $y(t)$ is approximately sinusoidal. Measure $A_o$ and $P_u$ from the settled output to compute $K_u = 4M/(\pi A_o)$." loading="lazy" />
+<img src="figures/pid_relay_signals.png" style="max-width:75%;" alt="Signals during the relay-feedback experiment on G(s) = 1/((2s+1)(s+1)(0.5s+1)) with relay amplitude M = 1, simulated as in Listing 8.4. The plant starts at rest; a short pulse in the reference (r=0.1 for 0\le t&lt;0.5 s, then r=0) starts the oscillation, which settles to a steady limit cycle within about 10 s. The relay output u(t) is a square wave; the settled plant output y(t) is approximately sinusoidal. Measure A_o and P_u from the settled output to compute K_u = 4M/(\pi A_o)." loading="lazy" />
 <figcaption><strong>Figure 8.11:</strong> Signals during the relay-feedback experiment on <span
 class="math inline">\(G(s) = 1/((2s+1)(s+1)(0.5s+1))\)</span> with relay
 amplitude <span class="math inline">\(M = 1\)</span>, simulated as in
-Listing &lt;a class="xref"
-href="#lst:ch8_relay_autotune"&gt;8.4&lt;/a&gt;. The plant starts at
-rest; a short pulse in the reference (<span
-class="math inline">\(r=0.1\)</span> for <span
-class="math inline">\(0\le t&lt;0.5\)</span> s, then <span
+Listing <a class="xref" href="#lst:ch8_relay_autotune">8.4</a>. The plant starts at rest; a short
+pulse in the reference (<span class="math inline">\(r=0.1\)</span> for
+<span class="math inline">\(0\le t&lt;0.5\)</span> s, then <span
 class="math inline">\(r=0\)</span>) starts the oscillation, which
 settles to a steady limit cycle within about 10 s. The relay output
 <span class="math inline">\(u(t)\)</span> is a square wave; the settled
@@ -798,7 +796,7 @@ grid on;</code></pre>
 <p>With <span class="math inline">\(M=1\)</span> the expected amplitude, about <span class="math inline">\(0.12\)</span>, is more than 20 times the noise standard deviation. The oscillation builds up within about 10 s, and for five different noise sequences the settled plant output <span class="math inline">\(y\)</span> gave <span class="math inline">\(K_u\)</span> between 10.91 and 10.98 and <span class="math inline">\(P_u\)</span> between 3.41 and 3.42 s, the same as without noise to within 0.5%. With <span class="math inline">\(M=0.05\)</span> the expected amplitude, about <span class="math inline">\(0.006\)</span>, is close to the noise level: the relay switches at random and no usable oscillation appears. With <span class="math inline">\(M=0.1\)</span> a weak oscillation appeared, but the estimates of <span class="math inline">\(K_u\)</span> were 13.2 to 14.0 instead of 10.93. The relay amplitude must therefore be large enough for the oscillation to stand well clear of the noise. Noise also makes the relay switch several times each time the measured output crosses zero, and it makes the peaks of the measured output larger and harder to read. Practical relay tuners therefore add a small hysteresis band, wider than the noise, and filter the measured output before reading <span class="math inline">\(A_o\)</span> and <span class="math inline">\(P_u\)</span>.</p>
 </div>
 <figure class="book-figure" id="fig:relay_noise">
-<img src="figures/pid_relay_noise.png" style="max-width:90%;" alt="Relay test on $G(s) = 1/((2s+1)(s+1)(0.5s+1))$ started by measurement noise alone: $r=0$ throughout, white noise $n(t)$ of standard deviation $0.005$ added to the measured output, and the same noise sequence in both cases. (a) With $M=1$ the oscillation builds up from the noise to the limit cycle of Figure <a class="xref" href="#fig:relay_signals">8.11</a>. (b) With $M=0.05$ the expected oscillation is of the same size as the noise; the relay switches at random and no usable limit cycle forms." loading="lazy" />
+<img src="figures/pid_relay_noise.png" style="max-width:90%;" alt="Relay test on G(s) = 1/((2s+1)(s+1)(0.5s+1)) started by measurement noise alone: r=0 throughout, white noise n(t) of standard deviation 0.005 added to the measured output, and the same noise sequence in both cases. (a) With M=1 the oscillation builds up from the noise to the limit cycle of Figure 8.11. (b) With M=0.05 the expected oscillation is of the same size as the noise; the relay switches at random and no usable limit cycle forms." loading="lazy" />
 <figcaption><strong>Figure 8.12:</strong> Relay test on <span class="math inline">\(G(s) =
 1/((2s+1)(s+1)(0.5s+1))\)</span> started by measurement noise alone:
 <span class="math inline">\(r=0\)</span> throughout, white noise <span
@@ -806,11 +804,10 @@ class="math inline">\(n(t)\)</span> of standard deviation <span
 class="math inline">\(0.005\)</span> added to the measured output, and
 the same noise sequence in both cases. (a) With <span
 class="math inline">\(M=1\)</span> the oscillation builds up from the
-noise to the limit cycle of Figure &lt;a class="xref"
-href="#fig:relay_signals"&gt;8.11&lt;/a&gt;. (b) With <span
-class="math inline">\(M=0.05\)</span> the expected oscillation is of the
-same size as the noise; the relay switches at random and no usable limit
-cycle forms.</figcaption>
+noise to the limit cycle of Figure <a class="xref" href="#fig:relay_signals">8.11</a>. (b) With
+<span class="math inline">\(M=0.05\)</span> the expected oscillation is
+of the same size as the noise; the relay switches at random and no
+usable limit cycle forms.</figcaption>
 </figure>
 <h2 id="sec:pid_matlab">PID Tuning with MATLAB</h2>
 <p>Modern software tools can directly optimise PID gains for specified performance criteria, providing a more systematic alternative to hand-tuning methods.</p>
@@ -997,7 +994,7 @@ grid on;</code></pre>
 <h3 id="sec:windup">Integral Windup and Anti-Windup</h3>
 <p>In real systems, actuators have physical limits (e.g., a motor can supply at most <span class="math inline">\(\pm 12\)</span> V, a valve opens between 0% and 100%). When the controller output saturates at these limits, the integrator continues to accumulate error, growing to a very large value. When the error finally changes sign, the large integral prevents the controller from responding quickly. This is called integral windup.</p>
 <figure class="book-figure" id="fig:windup">
-<img src="figures/pid_antiwindup.png" style="max-width:80%;" alt="Integral windup demonstration: PI control of $G(s) = 1/((10s+1)(2s+1))$ with $K_p=4$, $K_i=2$, and actuator limit $u_{\max} = 1.5$. A step reference is applied at $t=0$ and removed at $t=35$s. Without anti-windup (red), the integrator winds up during prolonged saturation, causing 42% overshoot and a large undershoot on the step-down. With back-calculation anti-windup (green), the overshoot is reduced to under 7% and the step-down response is much cleaner." loading="lazy" />
+<img src="figures/pid_antiwindup.png" style="max-width:80%;" alt="Integral windup demonstration: PI control of G(s) = 1/((10s+1)(2s+1)) with K_p=4, K_i=2, and actuator limit u_{\max} = 1.5. A step reference is applied at t=0 and removed at t=35s. Without anti-windup (red), the integrator winds up during prolonged saturation, causing 42% overshoot and a large undershoot on the step-down. With back-calculation anti-windup (green), the overshoot is reduced to under 7% and the step-down response is much cleaner." loading="lazy" />
 <figcaption><strong>Figure 8.14:</strong> Integral windup demonstration: PI control of <span
 class="math inline">\(G(s) = 1/((10s+1)(2s+1))\)</span> with <span
 class="math inline">\(K_p=4\)</span>, <span
@@ -1076,7 +1073,7 @@ C = pid(Kp, Ki, Kd);
 <h3 id="sec:pid_discrete">Discrete-Time Execution and Bumpless Mode Transfer</h3>
 <p>A digital controller does not evaluate integrals and derivatives continuously. Instead, at uniform clock instants <span class="math inline">\(t_k = k T_s\)</span> (<span class="math inline">\(k = 0, 1, 2, \dots\)</span>) separated by a fixed <em>sample time</em> <span class="math inline">\(T_s\)</span>, the processor reads the sampled reference <span class="math inline">\(r_k = r(t_k)\)</span> and measured output <span class="math inline">\(y_k = y(t_k)\)</span>, computes a new actuator command <span class="math inline">\(u_k\)</span>, and holds that command constant over the interval <span class="math inline">\([t_k, t_{k+1})\)</span> until the next sample arrives. Figure <a class="xref" href="#fig:pid_2dof_plc">8.15</a> illustrates the internal structure of a practical discrete-time PID block, including output saturation limits and manual/automatic mode switching.</p>
 <figure class="book-figure" id="fig:pid_2dof_plc">
-<img src="figures/ch08_tikz_12.png" style="max-width:92%;" alt="Discrete-time 2DOF industrial PID architecture executed at fixed sample time $T_s$. In Automatic mode the block outputs $\hat{u}_k = u_{P,k} + u_{I,k} + u_{D,k}$ limited to $[u_{\min}, u_{\max}]$; in Manual mode it outputs the operator command $u_{\mathrm{man},k}$ while updating $u_{I,k}$ internally so that returning to Automatic causes no step jump in $u_k$." loading="lazy" />
+<img src="figures/ch08_tikz_12.png" style="max-width:92%;" alt="Discrete-time 2DOF industrial PID architecture executed at fixed sample time T_s. In Automatic mode the block outputs \hat{u}_k = u_{P,k} + u_{I,k} + u_{D,k} limited to [u_{\min}, u_{\max}]; in Manual mode it outputs the operator command u_{\mathrm{man},k} while updating u_{I,k} internally so that returning to Automatic causes no step jump in u_k." loading="lazy" />
 <figcaption><strong>Figure 8.15:</strong> Discrete-time 2DOF industrial PID architecture executed at fixed
 sample time <span class="math inline">\(T_s\)</span>. In Automatic mode
 the block outputs <span class="math inline">\(\hat{u}_k = u_{P,k} +
@@ -1161,7 +1158,7 @@ end</code></pre>
 </div>
 
 <figure class="book-figure" id="fig:pid_bumpless_plc">
-<img src="figures/pid_bumpless_plc.png" style="max-width:86%;" alt="Discrete-time control ($T_s = 0.1$ s) of the heated chamber $G(s) = 1/\bigl((20s+1)(10s+1)(5s+1)\bigr)$ above $20^\circ$C with heater range $0$ to $100%$. At $t = 10$ s the setpoint steps from $20^\circ$C to $50^\circ$C; between $t = 220$ s and $t = 300$ s (shaded) an operator places the loop in Manual at $u_{\mathrm{man}} = 45%$; at $t = 300$ s Automatic control resumes. Clamping anti-windup, derivative on measurement ($c = 0$), and manual state tracking <a class="xref" href="#eq:pid_bumpless">(8.10)</a> eliminate both the saturation overshoot and the $45% \to 0%$ actuator jump at $t = 300$ s." loading="lazy" />
+<img src="figures/pid_bumpless_plc.png" style="max-width:86%;" alt="Discrete-time control (T_s = 0.1 s) of the heated chamber G(s) = 1/\bigl((20s+1)(10s+1)(5s+1)\bigr) above 20^\circC with heater range 0 to 100%. At t = 10 s the setpoint steps from 20^\circC to 50^\circC; between t = 220 s and t = 300 s (shaded) an operator places the loop in Manual at u_{\mathrm{man}} = 45%; at t = 300 s Automatic control resumes. Clamping anti-windup, derivative on measurement (c = 0), and manual state tracking (8.10) eliminate both the saturation overshoot and the 45% \to 0% actuator jump at t = 300 s." loading="lazy" />
 <figcaption><strong>Figure 8.16:</strong> Discrete-time control (<span class="math inline">\(T_s =
 0.1\)</span> s) of the heated chamber <span class="math inline">\(G(s) =
 1/\bigl((20s+1)(10s+1)(5s+1)\bigr)\)</span> above <span
@@ -1177,16 +1174,14 @@ loop in Manual at <span class="math inline">\(u_{\mathrm{man}} =
 45\%\)</span>; at <span class="math inline">\(t = 300\)</span> s
 Automatic control resumes. Clamping anti-windup, derivative on
 measurement (<span class="math inline">\(c = 0\)</span>), and manual
-state tracking &lt;a class="xref"
-href="#eq:pid_bumpless"&gt;(8.10)&lt;/a&gt; eliminate both the
-saturation overshoot and the <span class="math inline">\(45\% \to
-0\%\)</span> actuator jump at <span class="math inline">\(t =
-300\)</span> s.</figcaption>
+state tracking <a class="xref" href="#eq:pid_bumpless">(8.10)</a> eliminate both the saturation
+overshoot and the <span class="math inline">\(45\% \to 0\%\)</span>
+actuator jump at <span class="math inline">\(t = 300\)</span> s.</figcaption>
 </figure>
 <h3 id="sec:pid_plc_s7">Implementing PID on an Industrial PLC: Siemens S7-1200 Case Study</h3>
 <p>To see how the discrete controller of Listing <a class="xref" href="#lst:ch8_discrete_plc_pid">8.8</a> connects to physical plant hardware, consider a compact industrial PLC such as the Siemens SIMATIC S7-1200 programmed in TIA Portal. Figure <a class="xref" href="#fig:plc_s7_loop">8.17</a> shows the complete signal and execution path from sensor to actuator.</p>
 <figure class="book-figure" id="fig:plc_s7_loop">
-<img src="figures/ch08_tikz_13.png" style="max-width:92%;" alt="Hardware signal chain and software execution structure for a PID control loop on a Siemens S7-1200 PLC. The PID algorithm executes inside a hardware-timed cyclic interrupt (OB30) so that $T_s$ remains constant regardless of the variable duration of the main scan (OB1)." loading="lazy" />
+<img src="figures/ch08_tikz_13.png" style="max-width:92%;" alt="Hardware signal chain and software execution structure for a PID control loop on a Siemens S7-1200 PLC. The PID algorithm executes inside a hardware-timed cyclic interrupt (OB30) so that T_s remains constant regardless of the variable duration of the main scan (OB1)." loading="lazy" />
 <figcaption><strong>Figure 8.17:</strong> Hardware signal chain and software execution structure for a PID
 control loop on a Siemens S7-1200 PLC. The PID algorithm executes inside
 a hardware-timed cyclic interrupt (<code>OB30</code>) so that <span
@@ -1211,10 +1206,9 @@ variable duration of the main scan (<code>OB1</code>).</figcaption>
 </ul></li>
 <li><p><em>Actuator output stages (<code>Output_PER</code> versus <code>Output_PWM</code>):</em> The controller computes a continuous effort <span class="math inline">\(u_k \in [0, 100]\%\)</span>. If the actuator is a modulating control valve or variable-speed drive accepting <span class="math inline">\(4\)</span> to <span class="math inline">\(20\)</span> mA, <code>Output_PER</code> scales <span class="math inline">\(0\)</span> to <span class="math inline">\(100\%\)</span> linearly back to <span class="math inline">\([0, 27648]\)</span> on an analogue output module. If the actuator is an electric heating element switched by a solid-state relay (SSR), no analogue output module is needed: <code>Output_PWM</code> converts <span class="math inline">\(u_k\)</span> into a slow pulse-width-modulated digital signal (for example, with a switching period of <span class="math inline">\(1.0\)</span> s, a command of <span class="math inline">\(u_k = 35\%\)</span> switches the relay on for <span class="math inline">\(0.35\)</span> s and off for <span class="math inline">\(0.65\)</span> s), which the slow thermal inertia of the heater smooths into continuous average power.</p></li>
 </ol>
-<div class="table-caption" id="tab:pid_plc_map"><strong>Table 8.3: </strong>Parameter translation between Chapter &lt;a class="xref"
-href="#chap:pid"&gt;8&lt;/a&gt; notation, MATLAB/Simulink, and Siemens
-S7-1200 <code>PID_Compact</code> (version 2) for the 2DOF standard
-law &lt;a class="xref" href="#eq:pid_2dof"&gt;(8.7)&lt;/a&gt;.</div>
+<div class="table-caption" id="tab:pid_plc_map"><strong>Table 8.3: </strong>Parameter translation between Chapter <a class="xref" href="#chap:pid">8</a>
+notation, MATLAB/Simulink, and Siemens S7-1200 <code>PID_Compact</code>
+(version 2) for the 2DOF standard law <a class="xref" href="#eq:pid_2dof">(8.7)</a>.</div>
 <table>
 <thead>
 <tr>
@@ -1297,7 +1291,7 @@ law &lt;a class="xref" href="#eq:pid_2dof"&gt;(8.7)&lt;/a&gt;.</div>
 <h3 id="sec:pid_multiloop">Multi-Loop Industrial Architectures: Cascade and Feedforward Control</h3>
 <p>Even when a process is stable and minimum-phase, a single PID loop can respond sluggishly if disturbances enter through fast actuator or supply dynamics upstream of a slow primary process, or if large measurable load changes occur frequently. Rather than abandoning PID immediately, industrial plants routinely combine standard PID blocks in two multi-loop topologies shown in Figure <a class="xref" href="#fig:pid_cascade_ff">8.18</a>:</p>
 <figure class="book-figure" id="fig:pid_cascade_ff">
-<img src="figures/ch08_tikz_14.png" style="max-width:92%;" alt="Industrial cascade and feedforward control structure. The fast inner loop ($C_2$ around $G_2$) rejects secondary supply disturbances $D_2(s)$ before they propagate through the slow primary process $G_1(s)$; the outer loop ($C_1$) adjusts the secondary setpoint $R_2(s)$ to regulate $Y_1(s)$; and $C_{\mathrm{ff}}(s)$ adds pre-emptive correction from a measured disturbance $D_m(s)$." loading="lazy" />
+<img src="figures/ch08_tikz_14.png" style="max-width:92%;" alt="Industrial cascade and feedforward control structure. The fast inner loop (C_2 around G_2) rejects secondary supply disturbances D_2(s) before they propagate through the slow primary process G_1(s); the outer loop (C_1) adjusts the secondary setpoint R_2(s) to regulate Y_1(s); and C_{\mathrm{ff}}(s) adds pre-emptive correction from a measured disturbance D_m(s)." loading="lazy" />
 <figcaption><strong>Figure 8.18:</strong> Industrial cascade and feedforward control structure. The fast inner
 loop (<span class="math inline">\(C_2\)</span> around <span
 class="math inline">\(G_2\)</span>) rejects secondary supply
@@ -1351,17 +1345,17 @@ plot(t, y_single, 'r', t, y_casc, 'b', 'LineWidth', 1.5); grid on;</code></pre>
 </div>
 
 <figure class="book-figure" id="fig:pid_cascade_sim">
-<img src="figures/pid_cascade_compare.png" style="max-width:78%;" alt="Setpoint tracking ($r_1 = 1$ at $t = 0$) and jacket-supply disturbance rejection ($d_2 = -2$ at $t = 140$ s) for single-loop PI versus cascade PI control of $G_1(s)G_2(s)$ in Listing <a class="xref" href="#lst:ch8_cascade_pi">8.9</a>. Measuring the intermediate jacket output $y_2(t)$ allows the fast inner loop to suppress the supply disturbance before it cools the slow reactor core." loading="lazy" />
+<img src="figures/pid_cascade_compare.png" style="max-width:78%;" alt="Setpoint tracking (r_1 = 1 at t = 0) and jacket-supply disturbance rejection (d_2 = -2 at t = 140 s) for single-loop PI versus cascade PI control of G_1(s)G_2(s) in Listing 8.9. Measuring the intermediate jacket output y_2(t) allows the fast inner loop to suppress the supply disturbance before it cools the slow reactor core." loading="lazy" />
 <figcaption><strong>Figure 8.19:</strong> Setpoint tracking (<span class="math inline">\(r_1 = 1\)</span> at
 <span class="math inline">\(t = 0\)</span>) and jacket-supply
 disturbance rejection (<span class="math inline">\(d_2 = -2\)</span> at
 <span class="math inline">\(t = 140\)</span> s) for single-loop PI
 versus cascade PI control of <span
-class="math inline">\(G_1(s)G_2(s)\)</span> in Listing &lt;a
-class="xref" href="#lst:ch8_cascade_pi"&gt;8.9&lt;/a&gt;. Measuring the
-intermediate jacket output <span class="math inline">\(y_2(t)\)</span>
-allows the fast inner loop to suppress the supply disturbance before it
-cools the slow reactor core.</figcaption>
+class="math inline">\(G_1(s)G_2(s)\)</span> in
+Listing <a class="xref" href="#lst:ch8_cascade_pi">8.9</a>. Measuring the intermediate jacket
+output <span class="math inline">\(y_2(t)\)</span> allows the fast inner
+loop to suppress the supply disturbance before it cools the slow reactor
+core.</figcaption>
 </figure>
 <h2 id="sec:pid_limitations">Limitations of PID Control and the Case for State-Space Methods</h2>
 <p>PID control has fundamental limitations that motivate the state-space techniques studied in the remaining chapters:</p>
@@ -1485,7 +1479,7 @@ end</code></pre>
 </table>
 </div>
 <figure class="book-figure" id="fig:pid_nmp">
-<img src="figures/pid_nmp_limitation.png" style="max-width:75%;" alt="First 25 seconds of the PI-controlled non-minimum phase plant $G(s) = (1-s)/(s+1)^2$. All three stable loops have unit DC gain. Conservative tuning (blue) converges slowly and reaches 0.8967 at 25 s; this is transient error, not steady-state error. Moderate (green) and aggressive (red) tuning produce deeper inverse dips, with 6.94% and 84.08% overshoot respectively." loading="lazy" />
+<img src="figures/pid_nmp_limitation.png" style="max-width:75%;" alt="First 25 seconds of the PI-controlled non-minimum phase plant G(s) = (1-s)/(s+1)^2. All three stable loops have unit DC gain. Conservative tuning (blue) converges slowly and reaches 0.8967 at 25 s; this is transient error, not steady-state error. Moderate (green) and aggressive (red) tuning produce deeper inverse dips, with 6.94% and 84.08% overshoot respectively." loading="lazy" />
 <figcaption><strong>Figure 8.20:</strong> First 25 seconds of the PI-controlled non-minimum phase plant <span
 class="math inline">\(G(s) = (1-s)/(s+1)^2\)</span>. All three stable
 loops have unit DC gain. Conservative tuning (blue) converges slowly and

@@ -27,7 +27,7 @@
 <p>Consider two water tanks connected by a pipe (Figure <a class="xref" href="#fig:two_tank_ctrl">11.1</a>). Water flows in through <span class="math inline">\(u(t)\)</span> to Tank 1, which feeds Tank 2 through the pipe. By adjusting <span class="math inline">\(u(t)\)</span>, you can control the level in Tank 1 directly, and the level in Tank 2 indirectly (through Tank 1). The input can influence both states, so the system is <em>controllable</em>.</p>
 <p>Now suppose the pipe between the tanks is removed. Tank 2 then drains on its own. No matter how you adjust <span class="math inline">\(u(t)\)</span>, you cannot change the level in Tank 2. The state <span class="math inline">\(x_2\)</span> is <em>uncontrollable</em>.</p>
 <figure class="book-figure" id="fig:two_tank_ctrl">
-<img src="figures/ch11_tikz_01.png" style="max-width:92%;" alt="Two-tank system: the input $u(t)$ flows into Tank 1, which feeds Tank 2 through a pipe." loading="lazy" />
+<img src="figures/ch11_tikz_01.png" style="max-width:92%;" alt="Two-tank system: the input u(t) flows into Tank 1, which feeds Tank 2 through a pipe." loading="lazy" />
 <figcaption><strong>Figure 11.1:</strong> Two-tank system: the input <span class="math inline">\(u(t)\)</span>
 flows into Tank 1, which feeds Tank 2 through a pipe.</figcaption>
 </figure>
@@ -73,7 +73,7 @@ flows into Tank 1, which feeds Tank 2 through a pipe.</figcaption>
 </div>
 <p>The block diagram in Figure <a class="xref" href="#fig:uncontrollable_block">11.3</a> shows this uncontrollable system. The second mode (<span class="math inline">\(x_2\)</span>) is completely disconnected from the input.</p>
 <figure class="book-figure" id="fig:uncontrollable_block">
-<img src="figures/ch11_tikz_03.png" style="max-width:92%;" alt="Block diagram of an uncontrollable system. The mode at $s=-2$ (state $x_2$) has no path from the input $u$." loading="lazy" />
+<img src="figures/ch11_tikz_03.png" style="max-width:92%;" alt="Block diagram of an uncontrollable system. The mode at s=-2 (state x_2) has no path from the input u." loading="lazy" />
 <figcaption><strong>Figure 11.3:</strong> Block diagram of an uncontrollable system. The mode at <span
 class="math inline">\(s=-2\)</span> (state <span
 class="math inline">\(x_2\)</span>) has no path from the input <span
@@ -163,7 +163,7 @@ end</code></pre>
 <p>Consider the diagonal system <span class="math display">\[A = \begin{bmatrix} -1 &amp; 0 \\ 0 &amp; -3 \end{bmatrix}, \qquad C = \begin{bmatrix} 1 &amp; 0 \end{bmatrix}.\]</span> The output is <span class="math inline">\(y = x_1\)</span>. We cannot see <span class="math inline">\(x_2\)</span> at all: <span class="math display">\[\mathcal{O} = \begin{bmatrix} 1 &amp; 0 \\ -1 &amp; 0 \end{bmatrix}.\]</span> <span class="math inline">\(\det(\mathcal{O}) = 0\)</span>, so the system is not observable. The mode <span class="math inline">\(x_2\)</span> is hidden from the output.</p>
 </div>
 <figure class="book-figure" id="fig:unobservable_block">
-<img src="figures/ch11_tikz_04.png" style="max-width:92%;" alt="Block diagram of an unobservable system. Both modes are excited by the input, but only $x_1$ contributes to the output $y$. The mode at $s=-3$ is unobservable." loading="lazy" />
+<img src="figures/ch11_tikz_04.png" style="max-width:92%;" alt="Block diagram of an unobservable system. Both modes are excited by the input, but only x_1 contributes to the output y. The mode at s=-3 is unobservable." loading="lazy" />
 <figcaption><strong>Figure 11.4:</strong> Block diagram of an unobservable system. Both modes are excited by
 the input, but only <span class="math inline">\(x_1\)</span> contributes
 to the output <span class="math inline">\(y\)</span>. The mode at <span
@@ -485,7 +485,7 @@ fprintf('Observ: %d\n', rank(obsv(sys.A, sys.C)) == size(sys.A,1));</code></pre>
 <p><strong>Step 5: Check by simulation.</strong> Figure <a class="xref" href="#fig:ch10_pbh_phase">11.5</a>(a) drives the system from rest with a step, a sine wave and a random input. All three trajectories stay on the dotted line <span class="math inline">\(x_2 = -x_1\)</span>. With the original input matrix <span class="math inline">\(B = \begin{bmatrix} 0 &amp; 1 \end{bmatrix}^\top\)</span> (panel (b)) the same three inputs move the state around the plane. The step response also shows the difference: the steady state is <span class="math inline">\(x = -A^{-1}B\)</span>, which is <span class="math inline">\((1, -1)\)</span> in panel (a), on the line, and <span class="math inline">\((0.5, 0)\)</span> in panel (b). Both are marked with a star.</p>
 </div>
 <figure class="book-figure" id="fig:ch10_pbh_phase">
-<img src="figures/ch10_pbh_phase.png" style="max-width:95%;" alt="State trajectories from rest for a step, a sine wave and a random input. (a) $B = [1 -1]^\top$: the mode at $s=-2$ is uncontrollable and every trajectory stays on the line $x_2 = -x_1$. (b) $B = [0 1]^\top$: controllable, and the trajectories leave the line. The stars mark the steady state of the step response, $(1,-1)$ in (a) and $(0.5, 0)$ in (b)." loading="lazy" />
+<img src="figures/ch10_pbh_phase.png" style="max-width:95%;" alt="State trajectories from rest for a step, a sine wave and a random input. (a) B = [1 -1]^\top: the mode at s=-2 is uncontrollable and every trajectory stays on the line x_2 = -x_1. (b) B = [0 1]^\top: controllable, and the trajectories leave the line. The stars mark the steady state of the step response, (1,-1) in (a) and (0.5, 0) in (b)." loading="lazy" />
 <figcaption><strong>Figure 11.5:</strong> State trajectories from rest for a step, a sine wave and a random
 input. (a) <span class="math inline">\(B = [1\;\; -1]^\top\)</span>: the
 mode at <span class="math inline">\(s=-2\)</span> is uncontrollable and
@@ -517,7 +517,7 @@ end</code></pre>
 <div class="env-label env-label-example">Example 11.15: Two RC Circuits Driven by One Source</div>
 <p>Figure <a class="xref" href="#fig:ch10_rc_pair">11.6</a> shows two RC circuits connected to the same voltage source <span class="math inline">\(u(t)\)</span>. Here <span class="math inline">\(C_1\)</span> and <span class="math inline">\(C_2\)</span> are capacitances, not output matrices. In each branch the capacitor current is <span class="math inline">\(C_i \dot{v}_i = (u - v_i)/R_i\)</span>, so with time constants <span class="math inline">\(\tau_i = R_iC_i\)</span>, <span class="math display">\[\tau_1 \dot{v}_1 = u - v_1, \qquad \tau_2 \dot{v}_2 = u - v_2 .\]</span></p>
 <figure class="book-figure" id="fig:ch10_rc_pair">
-<img src="figures/ch11_tikz_05.png" style="max-width:92%;" alt="Two RC circuits driven by one source. The pair is controllable only if $R_1C_1 \neq R_2C_2$." loading="lazy" />
+<img src="figures/ch11_tikz_05.png" style="max-width:92%;" alt="Two RC circuits driven by one source. The pair is controllable only if R_1C_1 \neq R_2C_2." loading="lazy" />
 <figcaption><strong>Figure 11.6:</strong> Two RC circuits driven by one source. The pair is controllable only
 if <span class="math inline">\(R_1C_1 \neq R_2C_2\)</span>.</figcaption>
 </figure>
@@ -557,7 +557,7 @@ if <span class="math inline">\(R_1C_1 \neq R_2C_2\)</span>.</figcaption>
 <p>A controller zero placed on an unstable plant pole removes the pole from <span class="math inline">\(T(s)\)</span>, not from the loop. The mode remains: it cannot be reached from the reference, but disturbances, noise and initial conditions still excite it. In practice the cancellation is never exact either, because the plant pole is never known exactly. The same rule applies the other way round: never place a controller pole on a right-half-plane zero of the plant.</p>
 </div>
 <figure class="book-figure" id="fig:ch10_hidden_unstable">
-<img src="figures/ch10_hidden_unstable.png" style="max-width:95%;" alt="Hidden modes that do not decay. (a) Cart with a speed sensor and a 1 N step force: the measured speed settles, while the position (unobservable) keeps increasing. (b) Unstable plant pole cancelled by the controller: the output follows $2/(s+2)$ until a disturbance of $0.01$ acts at $t = 1$ s." loading="lazy" />
+<img src="figures/ch10_hidden_unstable.png" style="max-width:95%;" alt="Hidden modes that do not decay. (a) Cart with a speed sensor and a 1 N step force: the measured speed settles, while the position (unobservable) keeps increasing. (b) Unstable plant pole cancelled by the controller: the output follows 2/(s+2) until a disturbance of 0.01 acts at t = 1 s." loading="lazy" />
 <figcaption><strong>Figure 11.7:</strong> Hidden modes that do not decay. (a) Cart with a speed sensor and a
 1 N step force: the measured speed settles, while the position
 (unobservable) keeps increasing. (b) Unstable plant pole cancelled by
@@ -703,9 +703,8 @@ end</code></pre>
 </div>
 <p>Figure <a class="xref" href="#fig:ch10_kalman_paths">11.8</a> shows the signal paths. Only <span class="math inline">\(x_1\)</span> lies on a path from <span class="math inline">\(u\)</span> to <span class="math inline">\(y\)</span>, so <span class="math display">\[G(s) = C(sI-A)^{-1}B = \frac{1}{s+1}.\]</span> The model has four poles; the transfer function has one. The rank tests agree: <span class="math inline">\(\mathrm{rank}(\mathcal{C}) = 2\)</span> (<span class="math inline">\(x_1\)</span> and <span class="math inline">\(x_2\)</span>) and <span class="math inline">\(\mathrm{rank}(\mathcal{O}) = 2\)</span> (<span class="math inline">\(x_1\)</span> and <span class="math inline">\(x_3\)</span>).</p>
 <figure class="book-figure" id="fig:ch10_kalman_paths">
-<img src="figures/ch11_tikz_06.png" style="max-width:92%;" alt="Signal paths of Example <a class="xref" href="#ex:ch10_kalman">11.18</a>. Only $x_1$ is both driven by $u$ and seen in $y$. The state $x_2$ is controllable but unobservable, $x_3$ is observable but uncontrollable, and $x_4$ is neither." loading="lazy" />
-<figcaption><strong>Figure 11.8:</strong> Signal paths of Example &lt;a class="xref"
-href="#ex:ch10_kalman"&gt;11.18&lt;/a&gt;. Only <span
+<img src="figures/ch11_tikz_06.png" style="max-width:92%;" alt="Signal paths of Example 11.18. Only x_1 is both driven by u and seen in y. The state x_2 is controllable but unobservable, x_3 is observable but uncontrollable, and x_4 is neither." loading="lazy" />
+<figcaption><strong>Figure 11.8:</strong> Signal paths of Example <a class="xref" href="#ex:ch10_kalman">11.18</a>. Only <span
 class="math inline">\(x_1\)</span> is both driven by <span
 class="math inline">\(u\)</span> and seen in <span
 class="math inline">\(y\)</span>. The state <span
@@ -906,15 +905,15 @@ voltages from rest, and the semi-axes of the unit-energy ellipse.</div>
 </table>
 <p>Charging both capacitors to the same voltage, <span class="math inline">\((1,1)\)</span>, is cheap in every case, because a single source charges both together. Making the two voltages different is what becomes expensive. As <span class="math inline">\(\tau_2\)</span> approaches <span class="math inline">\(\tau_1\)</span>, the long axis of the ellipse in Figure <a class="xref" href="#fig:ch10_degree_ctrb">11.9</a>(a) lines up with the direction of equal voltages, <span class="math inline">\([1\;\;1]^\top\)</span>, and the short axis shrinks towards zero. At <span class="math inline">\(\tau_2 = \tau_1\)</span> the ellipse collapses to a line, and the system is uncontrollable.</p>
 <figure class="book-figure" id="fig:ch10_degree_ctrb">
-<img src="figures/ch10_degree_ctrb.png" style="max-width:95%;" alt="The RC pair with $\tau_1 = 1$ s and three values of $\tau_2$. (a) States reachable from rest with an input energy of at most 1 V$^2$s: the ellipse becomes thinner as $\tau_2 \to \tau_1$. The legend gives $E_{\min}$ for the target $(1,0)$, as in Table <a class="xref" href="#tab:ch10_degree">11.2</a>. (b) Input $u = -Kx$ that places the poles at $-2$ and $-3$, starting from $x(0) = [1 0]^\top$." loading="lazy" />
+<img src="figures/ch10_degree_ctrb.png" style="max-width:95%;" alt="The RC pair with \tau_1 = 1 s and three values of \tau_2. (a) States reachable from rest with an input energy of at most 1 V^2s: the ellipse becomes thinner as \tau_2 \to \tau_1. The legend gives E_{\min} for the target (1,0), as in Table 11.2. (b) Input u = -Kx that places the poles at -2 and -3, starting from x(0) = [1 0]^\top." loading="lazy" />
 <figcaption><strong>Figure 11.9:</strong> The RC pair with <span class="math inline">\(\tau_1 = 1\)</span> s
 and three values of <span class="math inline">\(\tau_2\)</span>.
 (a) States reachable from rest with an input energy of at most 1 V<span
 class="math inline">\(^2\)</span> s: the ellipse becomes thinner as
 <span class="math inline">\(\tau_2 \to \tau_1\)</span>. The legend gives
 <span class="math inline">\(E_{\min}\)</span> for the target <span
-class="math inline">\((1,0)\)</span>, as in Table &lt;a class="xref"
-href="#tab:ch10_degree"&gt;11.2&lt;/a&gt;. (b) Input <span
+class="math inline">\((1,0)\)</span>, as in
+Table <a class="xref" href="#tab:ch10_degree">11.2</a>. (b) Input <span
 class="math inline">\(u = -Kx\)</span> that places the poles at <span
 class="math inline">\(-2\)</span> and <span
 class="math inline">\(-3\)</span>, starting from <span

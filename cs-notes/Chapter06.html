@@ -231,7 +231,7 @@ t_s \approx 3\tau \quad \text{(5\% settling)}.\]</span></p>
 <h3 id="graphical-interpretation-of-the-response">Graphical interpretation of the response</h3>
 <p>The step response <span class="math display">\[y(t)=KA\left(1-e^{-t/\tau}\right)\]</span> starts at zero, rises rapidly at first, and then gradually approaches the final value <span class="math inline">\(KA\)</span>. The slope is largest at the beginning because the output is still far from its final value. As the output gets closer to <span class="math inline">\(KA\)</span>, the remaining error <span class="math inline">\(KA-y(t)\)</span> becomes smaller, so the curve flattens. Figure <a class="xref" href="#fig:firstordersysresp">6.1</a> marks the most commonly used time-domain measurements: one time constant, the <span class="math inline">\(10\%\)</span> to <span class="math inline">\(90\%\)</span> rise time, and the <span class="math inline">\(2\%\)</span> settling time.</p>
 <figure class="book-figure" id="fig:firstordersysresp">
-<img src="figures/first_order_step_times.png" style="max-width:92%;" alt="Step response of a first-order system ($\tau=3$s, $K=1$) showing the time constant, $10%$ to $90%$ rise time, and $2%$ settling time." loading="lazy" />
+<img src="figures/first_order_step_times.png" style="max-width:92%;" alt="Step response of a first-order system (\tau=3s, K=1) showing the time constant, 10% to 90% rise time, and 2% settling time." loading="lazy" />
 <figcaption><strong>Figure 6.1:</strong> Step response of a first-order system (<span
 class="math inline">\(\tau=3\)</span> s, <span
 class="math inline">\(K=1\)</span>) showing the time constant, <span
@@ -262,7 +262,7 @@ s=-1,\qquad
 s=-2.\]</span></p>
 <p>These poles all lie on the negative real axis, but the one corresponding to <span class="math inline">\(\tau=0.5\)</span> is furthest to the left. Hence that system is the fastest among them.</p>
 <figure class="book-figure" id="fig:first_order_poles">
-<img src="figures/ch06_tikz_02.png" style="max-width:92%;" alt="Pole locations of first-order systems for different time constants on the \(s\)-plane" loading="lazy" />
+<img src="figures/ch06_tikz_02.png" style="max-width:92%;" alt="Pole locations of first-order systems for different time constants on the s-plane" loading="lazy" />
 <figcaption><strong>Figure 6.2:</strong> Pole locations of first-order systems for different time constants on
 the <span class="math inline">\(s\)</span>-plane</figcaption>
 </figure>
@@ -380,7 +380,7 @@ the <span class="math inline">\(s\)</span>-plane</figcaption>
 <h4 class="unnumbered" id="undamped-system-zeta0">Undamped system <span class="math inline">\((\zeta=0)\)</span></h4>
 <p>If <span class="math inline">\(\zeta=0\)</span>, then <span class="math display">\[G(s)=\frac{K\omega_n^2}{s^2+\omega_n^2},\]</span> and the poles are <span class="math display">\[s=\pm j\omega_n.\]</span> The poles lie on the imaginary axis and the system oscillates indefinitely. An undamped second-order system does not settle to its final value in the usual transient-response sense. Instead, it exhibits sustained oscillation. Figure <a class="xref" href="#fig:undamped_step_response">6.3</a> shows the step response of the undamped second-order system, which continuously oscillates about the final value of the step response.</p>
 <figure class="book-figure" id="fig:undamped_step_response">
-<img src="figures/ch06_tikz_03.png" style="max-width:92%;" alt="Undamped second-order system: the step response oscillates indefinitely and does not settle, while the poles lie on the imaginary axis at \(s=\pm j\omega_n\)." loading="lazy" />
+<img src="figures/ch06_tikz_03.png" style="max-width:92%;" alt="Undamped second-order system: the step response oscillates indefinitely and does not settle, while the poles lie on the imaginary axis at s=\pm j\omega_n." loading="lazy" />
 <figcaption><strong>Figure 6.3:</strong> Undamped second-order system: the step response oscillates
 indefinitely and does not settle, while the poles lie on the imaginary
 axis at <span class="math inline">\(s=\pm j\omega_n\)</span>.</figcaption>
@@ -396,7 +396,7 @@ and complex-conjugate poles in the left-half plane</figcaption>
 <h4 class="unnumbered" id="critically-damped-system-zeta1">Critically damped system <span class="math inline">\((\zeta=1)\)</span></h4>
 <p>If <span class="math inline">\(\zeta=1\)</span>, then the characteristic equation has a repeated real root at <span class="math display">\[s=-\omega_n.\]</span> Thus, both poles coincide on the negative real axis. The response is non-oscillatory and, among the standard second-order cases, gives the fastest approach to the steady-state value without overshoot. Figure <a class="xref" href="#fig:critical_response_and_poles">6.5</a> illustrates the corresponding unit-step response and pole locations.</p>
 <figure class="book-figure" id="fig:critical_response_and_poles">
-<img src="figures/ch06_tikz_05.png" style="max-width:92%;" alt="Critically damped second-order system: non-oscillatory step response and repeated real pole at \(s=-\omega_n\)" loading="lazy" />
+<img src="figures/ch06_tikz_05.png" style="max-width:92%;" alt="Critically damped second-order system: non-oscillatory step response and repeated real pole at s=-\omega_n" loading="lazy" />
 <figcaption><strong>Figure 6.5:</strong> Critically damped second-order system: non-oscillatory step response
 and repeated real pole at <span
 class="math inline">\(s=-\omega_n\)</span></figcaption>
@@ -546,7 +546,7 @@ t_p=\frac{\pi}{\omega_d},\qquad
 t_s \approx \frac{4}{\zeta\omega_n}\quad \text{(2\% criterion)}.\]</span></p>
 <p>Figure <a class="xref" href="#fig:underdamped_transient_specs">6.8</a> illustrates the main transient-response characteristics of an underdamped second-order system. In particular, it shows the rise time <span class="math inline">\(t_r\)</span>, the peak time <span class="math inline">\(t_p\)</span>, the percentage overshoot, and the settling time <span class="math inline">\(t_s\)</span> based on the <span class="math inline">\(2\%\)</span> criterion.</p>
 <figure class="book-figure" id="fig:underdamped_transient_specs">
-<img src="figures/ch06_tikz_07.png" style="max-width:92%;" alt="Transient-response characteristics of an underdamped second-order step response, showing the rise time \(t_r=t_{90}-t_{10}\), peak time \(t_p\), settling time \(t_s\), and percentage overshoot \(%\!OS\). The \(2%\) settling band is visually enlarged for clarity." loading="lazy" />
+<img src="figures/ch06_tikz_07.png" style="max-width:92%;" alt="Transient-response characteristics of an underdamped second-order step response, showing the rise time t_r=t_{90}-t_{10}, peak time t_p, settling time t_s, and percentage overshoot %\!OS. The 2% settling band is visually enlarged for clarity." loading="lazy" />
 <figcaption><strong>Figure 6.8:</strong> Transient-response characteristics of an underdamped second-order
 step response, showing the rise time <span
 class="math inline">\(t_r=t_{90}-t_{10}\)</span>, peak time <span
@@ -709,7 +709,7 @@ legend('Measured response', 'Retained positive peaks', 'Equilibrium');</code></p
 </div>
 <p>For standard underdamped systems, poles are located at <span class="math display">\[s=-\zeta\omega_n \pm j\omega_n\sqrt{1-\zeta^2}.\]</span></p>
 <figure class="book-figure" id="fig:second_order_splane_geometry">
-<img src="figures/ch06_tikz_08.png" style="max-width:92%;" alt="Geometric interpretation of the dominant poles of an underdamped second-order system on the \(s\)-plane" loading="lazy" />
+<img src="figures/ch06_tikz_08.png" style="max-width:92%;" alt="Geometric interpretation of the dominant poles of an underdamped second-order system on the s-plane" loading="lazy" />
 <figcaption><strong>Figure 6.10:</strong> Geometric interpretation of the dominant poles of an underdamped
 second-order system on the <span
 class="math inline">\(s\)</span>-plane</figcaption>
@@ -1016,7 +1016,7 @@ print("Predicted overshoot = %.2f %%" % OS)</code></pre>
     =2~\text{s},\]</span> which confirms that the specifications are satisfied.</p>
 </div>
 <figure class="book-figure" id="fig:torsional_system_design">
-<img src="figures/ch06_tikz_11.png" style="max-width:92%;" alt="Rotational spring-inertia-damper system driven by the input torque \(T(t)\)" loading="lazy" />
+<img src="figures/ch06_tikz_11.png" style="max-width:92%;" alt="Rotational spring-inertia-damper system driven by the input torque T(t)" loading="lazy" />
 <figcaption><strong>Figure 6.12:</strong> Rotational spring-inertia-damper system driven by the input torque
 <span class="math inline">\(T(t)\)</span></figcaption>
 </figure>
@@ -1037,7 +1037,7 @@ print("Predicted overshoot = %.2f %%" % OS)</code></pre>
 </div>
 <p>If <span class="math inline">\(e_{ss}=0\)</span>, the system tracks the input exactly in steady state. If <span class="math inline">\(e_{ss}\neq 0\)</span>, the system settles with a residual offset. If the limit does not exist, then a constant steady-state error cannot be defined.</p>
 <figure class="book-figure" id="fig:steady_state_error_illustration">
-<img src="figures/ch06_tikz_12.png" style="max-width:92%;" alt="Illustration of the tracking error and steady-state error. The reference \(r(t)\) is the desired signal, the output \(y(t)\) is the actual system response, and the vertical gap between their final values is the steady-state error \(e_{ss}\)." loading="lazy" />
+<img src="figures/ch06_tikz_12.png" style="max-width:92%;" alt="Illustration of the tracking error and steady-state error. The reference r(t) is the desired signal, the output y(t) is the actual system response, and the vertical gap between their final values is the steady-state error e_{ss}." loading="lazy" />
 <figcaption><strong>Figure 6.13:</strong> Illustration of the tracking error and steady-state error. The
 reference <span class="math inline">\(r(t)\)</span> is the desired
 signal, the output <span class="math inline">\(y(t)\)</span> is the
@@ -1052,7 +1052,7 @@ class="math inline">\(e_{ss}\)</span>.</figcaption>
 <h3 id="error-transfer-function-for-a-feedback-system">Error transfer function for a feedback system</h3>
 <p>Consider the standard feedback system shown in Figure <a class="xref" href="#fig:error_transfer_feedback">6.14</a>, with forward transfer function <span class="math inline">\(G(s)\)</span> and feedback transfer function <span class="math inline">\(H(s)\)</span>. Here <span class="math inline">\(E(s)\)</span> denotes the error at the summing junction, namely the difference between the reference and the measured feedback signal <span class="math inline">\(B(s)\)</span>.</p>
 <figure class="book-figure" id="fig:error_transfer_feedback">
-<img src="figures/ch06_tikz_13.png" style="max-width:92%;" alt="Standard feedback system showing the reference \(R(s)\), error \(E(s)\), output \(Y(s)\), and feedback signal \(B(s)\). Note that when $H(s)=1$, the feedback connection is called unity-feedback system." loading="lazy" />
+<img src="figures/ch06_tikz_13.png" style="max-width:92%;" alt="Standard feedback system showing the reference R(s), error E(s), output Y(s), and feedback signal B(s). Note that when H(s)=1, the feedback connection is called unity-feedback system." loading="lazy" />
 <figcaption><strong>Figure 6.14:</strong> Standard feedback system showing the reference <span
 class="math inline">\(R(s)\)</span>, error <span
 class="math inline">\(E(s)\)</span>, output <span
@@ -1282,7 +1282,7 @@ unity-feedback systems by system type and input class</div>
 <div class="box-badge box-badge-example">Example 6.7: Rate feedback design with steady-state error analysis</div>
 <p>Consider the rate feedback system shown in Figure <a class="xref" href="#fig:rate-feedback-example">6.15</a>. The plant transfer function is <span class="math inline">\(\dfrac{K}{s(s+5)}\)</span> and the inner (rate) feedback gain is <span class="math inline">\(K_t\,s\)</span>.</p>
 <figure class="book-figure" id="fig:rate-feedback-example">
-<img src="figures/ch06_tikz_14.png" style="max-width:92%;" alt="Rate feedback system with plant $K/[s(s+5)]$ and derivative feedback $K_ts$." loading="lazy" />
+<img src="figures/ch06_tikz_14.png" style="max-width:92%;" alt="Rate feedback system with plant K/[s(s+5)] and derivative feedback K_ts." loading="lazy" />
 <figcaption><strong>Figure 6.15:</strong> Rate feedback system with plant <span
 class="math inline">\(K/[s(s+5)]\)</span> and derivative feedback <span
 class="math inline">\(K_t\,s\)</span>.</figcaption>
@@ -1436,7 +1436,7 @@ title('Pole-zero map');</code></pre>
 <p>Figure <a class="xref" href="#fig:rate-feedback-verification">6.16</a> shows the results. The step response confirms <span class="math inline">\(\%OS = 9.5\%\)</span> and <span class="math inline">\(T_s \approx 1.2\,\)</span>s, consistent with <span class="math inline">\(\zeta = 0.6\)</span>. The ramp error settles to <span class="math inline">\(e_{ss} = 6/25 = 0.24\)</span>, matching the analytical prediction.</p>
 </div>
 <figure class="book-figure" id="fig:rate-feedback-verification">
-<img src="figures/rate_feedback_verification.png" alt="MATLAB verification of the rate feedback design: (a) unit step response with $9.5%$ overshoot, (b) unit ramp tracking showing the steady-state lag, (c) ramp error converging to $e_{ss} = 0.24$, (d) closed-loop poles at $s = -3 \pm j4$." loading="lazy" />
+<img src="figures/rate_feedback_verification.png" alt="MATLAB verification of the rate feedback design: (a) unit step response with 9.5% overshoot, (b) unit ramp tracking showing the steady-state lag, (c) ramp error converging to e_{ss} = 0.24, (d) closed-loop poles at s = -3 \pm j4." loading="lazy" />
 <figcaption><strong>Figure 6.16:</strong> MATLAB verification of the rate feedback design: (a) unit step
 response with <span class="math inline">\(9.5\%\)</span> overshoot,
 (b) unit ramp tracking showing the steady-state lag, (c) ramp error

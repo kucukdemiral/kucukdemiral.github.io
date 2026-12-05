@@ -28,7 +28,7 @@
 </div>
 <p>Substituting into the state equation: <span class="math display">\[\dot{x} = Ax + B(-Kx + r) = (A - BK)x + Br.\]</span> The closed-loop system matrix is <span class="math inline">\(A_{cl} = A - BK\)</span>. The closed-loop poles are the eigenvalues of <span class="math inline">\(A - BK\)</span>.</p>
 <figure class="book-figure" id="fig:state_feedback_block">
-<img src="figures/ch12_tikz_01.png" style="max-width:92%;" alt="State feedback control: the full state vector $x(t)$ is fed back through gain $K$." loading="lazy" />
+<img src="figures/ch12_tikz_01.png" style="max-width:92%;" alt="State feedback control: the full state vector x(t) is fed back through gain K." loading="lazy" />
 <figcaption><strong>Figure 12.1:</strong> State feedback control: the full state vector <span
 class="math inline">\(x(t)\)</span> is fed back through gain <span
 class="math inline">\(K\)</span>.</figcaption>
@@ -265,12 +265,11 @@ fprintf('State-feedback final value: %.4f\n', dcgain(sys_cl));</code></pre>
 
 <p>Figure <a class="xref" href="#fig:sf_tracking_problem">12.2</a> shows the responses. The pole-placement design gives a faster transient, but the tracking error does not go to zero. This motivates the integral action introduced later in this chapter.</p>
 <figure class="book-figure" id="fig:sf_tracking_problem">
-<img src="figures/state_feedback_tracking_problem.png" style="max-width:88%;" alt="Unit-step response of the open-loop plant and the pole-placed state-feedback system from Listing <a class="xref" href="#lst:sf_full_design">12.2</a>. State feedback improves the transient response, but the output still settles far below the reference because there is no integral action." loading="lazy" />
+<img src="figures/state_feedback_tracking_problem.png" style="max-width:88%;" alt="Unit-step response of the open-loop plant and the pole-placed state-feedback system from Listing 12.2. State feedback improves the transient response, but the output still settles far below the reference because there is no integral action." loading="lazy" />
 <figcaption><strong>Figure 12.2:</strong> Unit-step response of the open-loop plant and the pole-placed
-state-feedback system from Listing &lt;a class="xref"
-href="#lst:sf_full_design"&gt;12.2&lt;/a&gt;. State feedback improves
-the transient response, but the output still settles far below the
-reference because there is no integral action.</figcaption>
+state-feedback system from Listing <a class="xref" href="#lst:sf_full_design">12.2</a>. State
+feedback improves the transient response, but the output still settles
+far below the reference because there is no integral action.</figcaption>
 </figure>
 <h2 id="sec:sf_tracking">The Tracking Problem</h2>
 <p>State feedback gives us the desired transient behaviour, but if we apply a step reference <span class="math inline">\(r(t) = 1\)</span>, the output generally does <em>not</em> settle at <span class="math inline">\(y = 1\)</span>.</p>
@@ -310,7 +309,7 @@ reference because there is no integral action.</figcaption>
 <p>The control law <span class="math inline">\(u = -Kx + K_I x_I\)</span> can be written as: <span class="math display">\[u = -\underbrace{\begin{bmatrix} K &amp; -K_I \end{bmatrix}}_{\bar{K}} \bar{x}.\]</span></p>
 <p>This is standard state feedback on the augmented system. The closed-loop matrix is <span class="math inline">\(\bar{A} - \bar{B}\bar{K}\)</span>, and we can place its <span class="math inline">\(n+1\)</span> eigenvalues at any desired locations, provided <span class="math inline">\((\bar{A}, \bar{B})\)</span> is controllable.</p>
 <figure class="book-figure" id="fig:sf_integral_block">
-<img src="figures/ch12_tikz_02.png" style="max-width:92%;" alt="State feedback with integral action. The integrator accumulates the tracking error $e = r - y$ and drives it to zero at steady state." loading="lazy" />
+<img src="figures/ch12_tikz_02.png" style="max-width:92%;" alt="State feedback with integral action. The integrator accumulates the tracking error e = r - y and drives it to zero at steady state." loading="lazy" />
 <figcaption><strong>Figure 12.3:</strong> State feedback with integral action. The integrator accumulates the
 tracking error <span class="math inline">\(e = r - y\)</span> and drives
 it to zero at steady state.</figcaption>
@@ -505,7 +504,7 @@ unit-step reference and drives the tracking error to zero.</figcaption>
 </figure>
 <h2 id="sec:integral_intuition">Why Integral Action Works: An Intuitive View</h2>
 <figure class="book-figure" id="fig:integral_comparison">
-<img src="figures/ch12_tikz_03.png" style="max-width:92%;" alt="Comparison of state feedback with and without integral action. Without $K_I$, the output settles below the reference. With $K_I$, the integrator drives the error to zero." loading="lazy" />
+<img src="figures/ch12_tikz_03.png" style="max-width:92%;" alt="Comparison of state feedback with and without integral action. Without K_I, the output settles below the reference. With K_I, the integrator drives the error to zero." loading="lazy" />
 <figcaption><strong>Figure 12.5:</strong> Comparison of state feedback with and without integral action.
 Without <span class="math inline">\(K_I\)</span>, the output settles
 below the reference. With <span class="math inline">\(K_I\)</span>, the
@@ -518,18 +517,15 @@ integrator drives the error to zero.</figcaption>
 <h2 id="sec:sf_rotary_pendulum">A Complete Design Example: Rotary Inverted Pendulum Tracking</h2>
 <p>This example uses the linearised Quanser rotary inverted pendulum model and the balance-design specifications given in the Quanser Controls Board lab manual <cite class="bib-cite" title="[62] Quanser Inc. \em Lab Manual: Control Systems Design and Analysis Using the Quanser Controls Board for NI ELVIS III. Markham, Ontario, Canada, 2018. Lab manual.">[62]</cite>. We assume all four states are measurable, so no observer is needed at this stage.</p>
 <figure class="book-figure" id="fig:quanser_rotary_pendulum_model">
-<img src="figures/ch12_tikz_04.png" style="max-width:92%;" alt="Rotary inverted pendulum geometry and model parameters (adapted from <cite class="bib-cite" title="[62] Quanser Inc. \em Lab Manual: Control Systems Design and Analysis Using the Quanser Controls Board for NI ELVIS III. Markham, Ontario, Canada, 2018. Lab manual.">[62]</cite>): (a) three-dimensional schematic of the servo base, horizontal rotary arm, and upright pendulum; (b) pendulum swing-plane view inward along the rotary arm showing the physical angle $\alpha$ (measured counter-clockwise from the hanging-down position $\alpha = 0$) and the small upright deviation $\tilde{\alpha} = \alpha - \pi$." loading="lazy" />
+<img src="figures/ch12_tikz_04.png" style="max-width:92%;" alt="Rotary inverted pendulum geometry and model parameters (adapted from [62]): (a) three-dimensional schematic of the servo base, horizontal rotary arm, and upright pendulum; (b) pendulum swing-plane view inward along the rotary arm showing the physical angle \alpha (measured counter-clockwise from the hanging-down position \alpha = 0) and the small upright deviation \tilde{\alpha} = \alpha - \pi." loading="lazy" />
 <figcaption><strong>Figure 12.6:</strong> Rotary inverted pendulum geometry and model parameters (adapted from
-&lt;cite class="bib-cite" title="[62] Quanser Inc. <em>Lab Manual:
-Control Systems Design and Analysis Using the Quanser Controls Board for
-NI ELVIS III. Markham, Ontario, Canada, 2018. Lab
-manual."&gt;[62]&lt;/cite&gt;): (a) three-dimensional schematic of the
+<cite class="bib-cite" title="[62] Quanser Inc. \em Lab Manual: Control Systems Design and Analysis Using the Quanser Controls Board for NI ELVIS III. Markham, Ontario, Canada, 2018. Lab manual.">[62]</cite>): (a) three-dimensional schematic of the
 servo base, horizontal rotary arm, and upright pendulum; (b) pendulum
 swing-plane view inward along the rotary arm showing the physical angle
 <span class="math inline">\(\alpha\)</span> (measured counter-clockwise
 from the hanging-down position <span class="math inline">\(\alpha =
 0\)</span>) and the small upright deviation <span
-class="math inline">\(\tilde{\alpha} = \alpha - \pi\)</span>.</em></figcaption>
+class="math inline">\(\tilde{\alpha} = \alpha - \pi\)</span>.</figcaption>
 </figure>
 <div class="example" id="ex:rip_integral">
 <div class="env-label env-label-example">Example 12.7: Rotary inverted pendulum tracking with integral action</div>
@@ -829,7 +825,7 @@ xlabel('Time (s)'); ylabel('u (V)'); grid on;</code></pre>
 <p>For the rotary inverted pendulum, ordinary state feedback is excellent for <em>balancing</em>, but integral action is what makes the design a reliable <em>tracking controller</em> in the presence of constant disturbances and modelling errors.</p>
 </div>
 <figure class="book-figure" id="fig:rip_integral_tracking">
-<img src="figures/state_feedback_rotary_pendulum_tracking.png" style="max-width:95%;" alt="Rotary inverted pendulum tracking with a constant actuator bias of $0.30$ V. Integral action removes the arm-angle offset while keeping the pendulum deviation from upright small." loading="lazy" />
+<img src="figures/state_feedback_rotary_pendulum_tracking.png" style="max-width:95%;" alt="Rotary inverted pendulum tracking with a constant actuator bias of 0.30 V. Integral action removes the arm-angle offset while keeping the pendulum deviation from upright small." loading="lazy" />
 <figcaption><strong>Figure 12.7:</strong> Rotary inverted pendulum tracking with a constant actuator bias of
 <span class="math inline">\(0.30\)</span> V. Integral action removes the
 arm-angle offset while keeping the pendulum deviation from upright
@@ -874,13 +870,13 @@ small.</figcaption>
 </ul>
 <p>Setting <span class="math inline">\(K_{aw} = 0\)</span> recovers the unprotected design of Section <a class="xref" href="#sec:integral_action">12.7</a>. This is convenient in practice: one simulation, run twice with different <span class="math inline">\(K_{aw}\)</span>, produces both the protected and the unprotected response. Figure <a class="xref" href="#fig:sf_antiwindup_block">12.8</a> shows the resulting structure.</p>
 <figure class="book-figure" id="fig:sf_antiwindup_block">
-<img src="figures/ch12_tikz_05.png" style="max-width:92%;" alt="State feedback with integral action and back-calculation anti-windup. The lower loop measures how much demand the actuator could not deliver, $u_{\mathrm{sat}} - u$, and feeds it back into the integrator input. When the actuator is not saturated this signal is zero and the diagram reduces exactly to Figure <a class="xref" href="#fig:sf_integral_block">12.3</a>." loading="lazy" />
+<img src="figures/ch12_tikz_05.png" style="max-width:92%;" alt="State feedback with integral action and back-calculation anti-windup. The lower loop measures how much demand the actuator could not deliver, u_{\mathrm{sat}} - u, and feeds it back into the integrator input. When the actuator is not saturated this signal is zero and the diagram reduces exactly to Figure 12.3." loading="lazy" />
 <figcaption><strong>Figure 12.8:</strong> State feedback with integral action and back-calculation anti-windup.
 The lower loop measures how much demand the actuator could not deliver,
 <span class="math inline">\(u_{\mathrm{sat}} - u\)</span>, and feeds it
 back into the integrator input. When the actuator is not saturated this
-signal is zero and the diagram reduces exactly to Figure &lt;a
-class="xref" href="#fig:sf_integral_block"&gt;12.3&lt;/a&gt;.</figcaption>
+signal is zero and the diagram reduces exactly to
+Figure <a class="xref" href="#fig:sf_integral_block">12.3</a>.</figcaption>
 </figure>
 <h3 id="choosing-the-back-calculation-gain">Choosing the back-calculation gain</h3>
 <p>While the actuator sits on a limit, <span class="math inline">\(u_{\mathrm{sat}}\)</span> is constant and substituting <span class="math inline">\(u = -Kx + K_I x_I\)</span> into Equation <a class="xref" href="#eq:sf_antiwindup">(12.4)</a> gives <span class="math display">\[\begin{equation*}
@@ -902,7 +898,7 @@ class="xref" href="#fig:sf_integral_block"&gt;12.3&lt;/a&gt;.</figcaption>
 <div class="env-label env-label-example">Example 12.8: Anti-Windup for a DC Motor Position Servo</div>
 <p><strong>The system.</strong> A permanent-magnet DC motor drives a solid disc of mass <span class="math inline">\(m = 0.1\)</span> kg and radius <span class="math inline">\(r_d = 0.05\)</span> m, giving a rotor inertia <span class="math inline">\(J = \tfrac{1}{2}m r_d^2 = 1.25\times 10^{-4}\)</span> kg m<span class="math inline">\(^2\)</span>. The remaining parameters are viscous friction <span class="math inline">\(b = 9.5\times 10^{-6}\)</span> N m s, torque constant <span class="math inline">\(k_t = 0.0187\)</span> N m/A, back-EMF constant <span class="math inline">\(k_e = 0.0191\)</span> V s/rad, armature resistance <span class="math inline">\(R = 0.6~\Omega\)</span> and armature inductance <span class="math inline">\(L = 0.35\)</span> mH <cite class="bib-cite" title="[12] Simone Bertoni. DC motor state feedback control –- offset free. https://github.com/simorxb/DC-Motor-State-Feedback-Control-Offset-Free, 2024. Open-source MATLAB/Simulink example.">[12]</cite>. The motor is driven from a bridge whose output is limited to <span class="math inline">\(\pm 3.5\)</span> V. Figure <a class="xref" href="#fig:sf_dc_motor_schematic">12.9</a> shows the arrangement.</p>
 <figure class="book-figure" id="fig:sf_dc_motor_schematic">
-<img src="figures/ch12_tikz_06.png" style="max-width:92%;" alt="The DC motor position servo. The bridge applies $V_a$ across the armature, driving a current $i_a$ through the resistance $R$ and inductance $L$. The machine converts that current into shaft torque $\tau = k_t i_a$ and, turning at speed $\omega$, generates a back-EMF $e_a = k_e \omega$ that opposes the applied voltage. The load is a solid disc of inertia $J = \tfrac{1}{2} m r_d^2$. The $\pm 3.5$ V limit on $V_a$ is the saturation that makes anti-windup necessary." loading="lazy" />
+<img src="figures/ch12_tikz_06.png" style="max-width:92%;" alt="The DC motor position servo. The bridge applies V_a across the armature, driving a current i_a through the resistance R and inductance L. The machine converts that current into shaft torque \tau = k_t i_a and, turning at speed \omega, generates a back-EMF e_a = k_e \omega that opposes the applied voltage. The load is a solid disc of inertia J = \tfrac{1}{2} m r_d^2. The \pm 3.5 V limit on V_a is the saturation that makes anti-windup necessary." loading="lazy" />
 <figcaption><strong>Figure 12.9:</strong> The DC motor position servo. The bridge applies <span
 class="math inline">\(V_a\)</span> across the armature, driving a
 current <span class="math inline">\(i_a\)</span> through the resistance
@@ -1051,7 +1047,7 @@ end</code></pre>
 <p><strong>Step 6: The disturbance.</strong> From <span class="math inline">\(t = 2.5\)</span> s the load torque must be held by motor torque alone, requiring a steady current of <span class="math inline">\(\tau_d / k_t = 5.35\)</span> A and a steady terminal voltage of <span class="math inline">\(R \, i = 3.21\)</span> V, about <span class="math inline">\(92\%\)</span> of the available <span class="math inline">\(3.5\)</span> V. The initial excursion is <span class="math inline">\(7.81\%\)</span> of the commanded angle <em>for both designs</em>, and necessarily so: the actuator saturates immediately, and while it is on the limit no control law can do better than full voltage. Anti-windup cannot improve the part of the response that the hardware alone determines.</p>
 <p>The recovery is where the two differ. Without anti-windup the integrator winds up a second time during this saturated interval, so the angle then undershoots to <span class="math inline">\(-6.0\%\)</span> and takes <span class="math inline">\(1.162\)</span> s to return to the <span class="math inline">\(2\%\)</span> band. With anti-windup the undershoot is only <span class="math inline">\(-0.3\%\)</span> and recovery takes <span class="math inline">\(0.632\)</span> s. In both cases the final angle error is numerically zero (<span class="math inline">\(3.3\times 10^{-8}\)</span> and <span class="math inline">\(1.7\times 10^{-10}\)</span> rad respectively), confirming that anti-windup does not compromise the offset-free property that integral action was added to provide.</p>
 <figure class="book-figure" id="fig:sf_dc_motor_aw">
-<img src="figures/state_feedback_dc_motor_antiwindup.png" style="max-width:92%;" alt="DC motor position control with integral state feedback against a $\pm 3.5$ V actuator limit. Top: shaft angle. Middle: applied voltage, showing the extended period spent on the limit. Bottom: armature current. The unprotected design (red) overshoots by $20.2%$; back-calculation anti-windup (green) reduces this to $0.6%$ and also lowers the peak current during the step from $9.20$ A to $5.53$ A." loading="lazy" />
+<img src="figures/state_feedback_dc_motor_antiwindup.png" style="max-width:92%;" alt="DC motor position control with integral state feedback against a \pm 3.5 V actuator limit. Top: shaft angle. Middle: applied voltage, showing the extended period spent on the limit. Bottom: armature current. The unprotected design (red) overshoots by 20.2%; back-calculation anti-windup (green) reduces this to 0.6% and also lowers the peak current during the step from 9.20 A to 5.53 A." loading="lazy" />
 <figcaption><strong>Figure 12.10:</strong> DC motor position control with integral state feedback against a
 <span class="math inline">\(\pm 3.5\)</span> V actuator limit. Top:
 shaft angle. Middle: applied voltage, showing the extended period spent
@@ -1064,7 +1060,7 @@ during the step from <span class="math inline">\(9.20\)</span> A to
 </figure>
 <p><strong>Step 7: Confirm the mechanism.</strong> Figure <a class="xref" href="#fig:sf_dc_motor_windup">12.11</a> shows the two internal signals that explain the difference. The upper plot tracks the integral state: without anti-windup <span class="math inline">\(x_I\)</span> climbs to <span class="math inline">\(13.76\)</span> before the output ever reaches the reference, well past the steady value of <span class="math inline">\(10.76\)</span> that the design actually needs, and that excess has to be discharged by overshooting. With anti-windup <span class="math inline">\(x_I\)</span> peaks at <span class="math inline">\(11.54\)</span> and approaches its steady value directly. The lower plot shows the commanded voltage <span class="math inline">\(u\)</span>: without anti-windup it reaches <span class="math inline">\(4.09\)</span> V, well above a limit the hardware cannot exceed, so that demand does nothing but accumulate error inside the integrator.</p>
 <figure class="book-figure" id="fig:sf_dc_motor_windup">
-<img src="figures/state_feedback_dc_motor_windup_mechanism.png" style="max-width:92%;" alt="The windup mechanism. Top: the integral state $x_I$, which overshoots its required steady value of $10.76$ when the actuator limit is ignored. Bottom: the commanded voltage $u$, which exceeds the $\pm 3.5$ V limit that the hardware can actually deliver. The excess demand is precisely the signal $u_{\mathrm{sat}} - u$ that back-calculation feeds back." loading="lazy" />
+<img src="figures/state_feedback_dc_motor_windup_mechanism.png" style="max-width:92%;" alt="The windup mechanism. Top: the integral state x_I, which overshoots its required steady value of 10.76 when the actuator limit is ignored. Bottom: the commanded voltage u, which exceeds the \pm 3.5 V limit that the hardware can actually deliver. The excess demand is precisely the signal u_{\mathrm{sat}} - u that back-calculation feeds back." loading="lazy" />
 <figcaption><strong>Figure 12.11:</strong> The windup mechanism. Top: the integral state <span
 class="math inline">\(x_I\)</span>, which overshoots its required steady
 value of <span class="math inline">\(10.76\)</span> when the actuator
@@ -1161,7 +1157,7 @@ back-calculation feeds back.</figcaption>
 <li><p><span class="math inline">\(K_2\)</span> leaves the coupling intact (<span class="math inline">\(\kappa(V_2) = 2.41\)</span>), so <span class="math inline">\(x_2\)</span> leaks into channel 1 as <span class="math inline">\(x_1(t) = e^{-3t} - e^{-4t}\)</span>, peaking at <span class="math inline">\(27/256 \approx 0.105\)</span>. In return, it starts with <span class="math inline">\(u_1(0) = 0\)</span> and uses smaller overall gains (<span class="math inline">\(\|K_2\|_F = 2\sqrt{2} \approx 2.83\)</span>).</p></li>
 </ul>
 <figure class="book-figure" id="fig:sf_mimo_nonuniqueness">
-<img src="figures/state_feedback_mimo_nonuniqueness.png" style="max-width:95%;" alt="Initial-condition response from $x(0) = [0, 1]^\top$ for two $2 \times 2$ state-feedback gains $K_1$ and $K_2$ that yield the exact same closed-loop poles $\{-3, -4\}$. (a) $K_1$ eliminates cross-coupling into $x_1(t)$, whereas $K_2$ allows a transient excursion peaking at $0.105$. (b) Decoupling requires higher initial effort on actuator $u_1$." loading="lazy" />
+<img src="figures/state_feedback_mimo_nonuniqueness.png" style="max-width:95%;" alt="Initial-condition response from x(0) = [0, 1]^\top for two 2 \times 2 state-feedback gains K_1 and K_2 that yield the exact same closed-loop poles \{-3, -4\}. (a) K_1 eliminates cross-coupling into x_1(t), whereas K_2 allows a transient excursion peaking at 0.105. (b) Decoupling requires higher initial effort on actuator u_1." loading="lazy" />
 <figcaption><strong>Figure 12.12:</strong> Initial-condition response from <span class="math inline">\(x(0) =
 [0,\; 1]^\top\)</span> for two <span class="math inline">\(2 \times
 2\)</span> state-feedback gains <span class="math inline">\(K_1\)</span>
@@ -1306,7 +1302,7 @@ max_eig_diff = max(abs(sort(eig(Abar-Bbar*Kbar_place)) ...
 <li><p>At <span class="math inline">\(t = 6\,\mathrm{s}\)</span>, the <span class="math inline">\(-0.5\,\mathrm{N}\)</span> downdraft causes only a <span class="math inline">\(1.6\,\mathrm{cm}\)</span> dip before integral action raises steady <span class="math inline">\(u_1\)</span> to <span class="math inline">\(+0.50\,\mathrm{N}\)</span> and restores exact zero steady-state error.</p></li>
 </ul>
 <figure class="book-figure" id="fig:sf_mimo_duorotor">
-<img src="figures/state_feedback_mimo_duorotor.png" style="max-width:98%;" alt="Simultaneous horizontal ($r_x = 1.0\mathrm{m}$) and altitude ($r_z = 0.5\mathrm{m}$) tracking for the planar duorotor with a $-0.5\mathrm{N}$ vertical downdraft at $t = 6\mathrm{s}$. Blind place() (red dashed) and decoupled placement (blue solid) share the exact same eight closed-loop poles, yet blind place() injects cross-coupling that causes $70%$ altitude overshoot and nearly four times higher thrust demand. Testing the decoupled gain on the full nonlinear duorotor (green dash-dot) confirms close agreement ($|\theta| \le 5.1^\circ$)." loading="lazy" />
+<img src="figures/state_feedback_mimo_duorotor.png" style="max-width:98%;" alt="Simultaneous horizontal (r_x = 1.0\mathrm{m}) and altitude (r_z = 0.5\mathrm{m}) tracking for the planar duorotor with a -0.5\mathrm{N} vertical downdraft at t = 6\mathrm{s}. Blind place() (red dashed) and decoupled placement (blue solid) share the exact same eight closed-loop poles, yet blind place() injects cross-coupling that causes 70% altitude overshoot and nearly four times higher thrust demand. Testing the decoupled gain on the full nonlinear duorotor (green dash-dot) confirms close agreement (|\theta| \le 5.1^\circ)." loading="lazy" />
 <figcaption><strong>Figure 12.13:</strong> Simultaneous horizontal (<span class="math inline">\(r_x =
 1.0\,\mathrm{m}\)</span>) and altitude (<span class="math inline">\(r_z
 = 0.5\,\mathrm{m}\)</span>) tracking for the planar duorotor with a

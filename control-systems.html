@@ -241,7 +241,7 @@
 
     var currentIndex = 0;
     var cache = {};
-    var chapterAssetVersion = '2026-12-05-v1';
+    var chapterAssetVersion = '2026-12-05-v2';
 
     function filterGlossary(query) {
         var q = (query || '').trim().toLowerCase();
@@ -253,7 +253,7 @@
 
     function normalizeChapterHtml(html) {
         return html
-            .replace(/src="figures\//g, 'src="cs-notes/figures/')
+            .replace(/src="figures\/([^"]+)"/g, 'src="cs-notes/figures/$1?v=' + chapterAssetVersion + '"')
             .replace(/\\begin\{bsmallmatrix\}/g, '\\left[\\begin{smallmatrix}')
             .replace(/\\end\{bsmallmatrix\}/g, '\\end{smallmatrix}\\right]');
     }

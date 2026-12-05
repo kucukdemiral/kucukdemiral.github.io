@@ -54,7 +54,7 @@
 <li><p><span class="math inline">\(L(y - C\hat{x})\)</span>: the correction term, which pushes <span class="math inline">\(\hat{x}\)</span> towards <span class="math inline">\(x\)</span> whenever the output prediction is wrong.</p></li>
 </ul>
 <figure class="book-figure" id="fig:observer_block">
-<img src="figures/ch13_tikz_01.png" style="max-width:92%;" alt="Observer-based state feedback controller. The observer estimates $\hat{x}(t)$ from $u(t)$ and $y(t)$. The feedback gain $K$ uses $\hat{x}$ instead of $x$." loading="lazy" />
+<img src="figures/ch13_tikz_01.png" style="max-width:92%;" alt="Observer-based state feedback controller. The observer estimates \hat{x}(t) from u(t) and y(t). The feedback gain K uses \hat{x} instead of x." loading="lazy" />
 <figcaption><strong>Figure 13.1:</strong> Observer-based state feedback controller. The observer estimates
 <span class="math inline">\(\hat{x}(t)\)</span> from <span
 class="math inline">\(u(t)\)</span> and <span
@@ -265,7 +265,7 @@ title('Observer-based state feedback');</code></pre>
  \tag{13.7.1}
 \end{equation*}\]</span> where <span class="math inline">\(\hat{x}\)</span> comes from the observer and <span class="math inline">\(x_I\)</span> is computed directly from the measured output (no estimation is needed, because <span class="math inline">\(y\)</span> is measured).</p>
 <figure class="book-figure" id="fig:obs_integral_block">
-<img src="figures/ch13_tikz_02.png" style="max-width:92%;" alt="Observer-based state feedback with integral action. The integrator accumulates the tracking error $r - y$, the observer estimates $\hat{x}$, and both signals are combined to form the control input $u$." loading="lazy" />
+<img src="figures/ch13_tikz_02.png" style="max-width:92%;" alt="Observer-based state feedback with integral action. The integrator accumulates the tracking error r - y, the observer estimates \hat{x}, and both signals are combined to form the control input u." loading="lazy" />
 <figcaption><strong>Figure 13.2:</strong> Observer-based state feedback with integral action. The integrator
 accumulates the tracking error <span class="math inline">\(r -
 y\)</span>, the observer estimates <span
@@ -477,7 +477,7 @@ title('True vs estimated states');</code></pre>
 </ol>
 <p>To plot the true state <span class="math inline">\(x(t)\)</span> next to its estimate <span class="math inline">\(\hat{x}(t)\)</span> in Figures <a class="xref" href="#fig:simulink_obs_response">13.4</a> and <a class="xref" href="#fig:simulink_obs_states">13.5</a>, the simulated model also contains a second copy of the plant with <span class="math inline">\(C = I\)</span> and <span class="math inline">\(D = 0\)</span>, driven by the same <span class="math inline">\(u\)</span>, and a few <code>To Workspace</code> blocks that record <span class="math inline">\(u\)</span>, <span class="math inline">\(y\)</span>, <span class="math inline">\(\hat{x}\)</span> and the time. These blocks only record signals and take no part in the feedback loop, so they are not drawn in Figure <a class="xref" href="#fig:simulink_obs_block">13.3</a>.</p>
 <figure class="book-figure" id="fig:simulink_obs_block">
-<img src="figures/simulink_obs_integral_diagram.png" alt="Simulink block diagram of the observer-based controller with integral action. The reference r enters the first summing junction against the fed-back output $y$; the error $e$ is integrated to give $x_I$, scaled by KI and combined at the second summing junction with $-K\hat{x}$ to form the control signal $u$ that drives the Plant. A Mux stacks $u$ and $y$ for the Observer block, whose output $\hat{x}$ passes through gain -K back to the second summing junction. The icon -K*u on the gain block is Simulink's notation for the matrix product of $-K$ with the block's input, here $\hat{x}$." loading="lazy" />
+<img src="figures/simulink_obs_integral_diagram.png" alt="Simulink block diagram of the observer-based controller with integral action. The reference r enters the first summing junction against the fed-back output y; the error e is integrated to give x_I, scaled by KI and combined at the second summing junction with -K\hat{x} to form the control signal u that drives the Plant. A Mux stacks u and y for the Observer block, whose output \hat{x} passes through gain -K back to the second summing junction. The icon -K*u on the gain block is Simulink's notation for the matrix product of -K with the block's input, here \hat{x}." loading="lazy" />
 <figcaption><strong>Figure 13.3:</strong> Simulink block diagram of the observer-based controller with integral
 action. The reference <code>r</code> enters the first summing junction
 against the fed-back output <span class="math inline">\(y\)</span>; the
@@ -650,7 +650,7 @@ T = minreal(tf(ss(Acl, [B; H], [C 0], 0)))   % 1/(s^2 + 6s + 18)</code></pre>
 
 </div>
 <figure class="book-figure" id="fig:ch12_reduced_observer">
-<img src="figures/ch12_reduced_observer.png" alt="Velocity estimates of the full-order observer (poles $-12$, $-13$) and the reduced-order observer (pole $-12$) for the mass-spring-damper. (a) The mass starts at $x_1 = 0$ with velocity $1$m/s, no input and no sensor noise; both observers start from zero. (b) Unit step input from rest, with white noise of standard deviation $0.002$m on the position measurement, sampled every millisecond." loading="lazy" />
+<img src="figures/ch12_reduced_observer.png" alt="Velocity estimates of the full-order observer (poles -12, -13) and the reduced-order observer (pole -12) for the mass-spring-damper. (a) The mass starts at x_1 = 0 with velocity 1m/s, no input and no sensor noise; both observers start from zero. (b) Unit step input from rest, with white noise of standard deviation 0.002m on the position measurement, sampled every millisecond." loading="lazy" />
 <figcaption><strong>Figure 13.6:</strong> Velocity estimates of the full-order observer (poles <span
 class="math inline">\(-12\)</span>, <span
 class="math inline">\(-13\)</span>) and the reduced-order observer (pole
