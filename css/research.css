@@ -503,6 +503,209 @@ body.research-body sub {
     color: var(--text-secondary);
 }
 
+/* === Cooperative Aerial Acrobatics & Control Architecture Case Study === */
+.res-arch-band {
+    padding: 4.1rem 0 4.35rem;
+    background: #F2F6FC;
+    border-top: 1px solid var(--border);
+}
+
+.res-arch-media-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.92fr);
+    gap: 1.35rem;
+    align-items: stretch;
+    margin-bottom: 1.35rem;
+}
+
+.res-arch-card {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    overflow: hidden;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 6px 18px rgba(15, 23, 42, 0.035);
+}
+
+.res-arch-card figcaption {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: 1.1rem 1.3rem 1.25rem;
+}
+
+.res-arch-card h4 {
+    font-family: 'Crimson Text', Georgia, serif;
+    margin: 0 0 0.45rem;
+    font-size: 1.26rem;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--navy);
+}
+
+.res-arch-card figcaption p {
+    margin: 0;
+    font-size: 0.91rem;
+    line-height: 1.6;
+    color: var(--text-secondary);
+}
+
+.res-arch-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.42rem;
+    margin-top: 0.85rem;
+    padding-top: 0.8rem;
+    border-top: 1px dashed var(--border);
+}
+
+.res-arch-stats span {
+    display: inline-block;
+    padding: 0.2rem 0.62rem;
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--navy);
+    background: #F1F5FA;
+    border: 1px solid #DCE5F2;
+    border-radius: 5px;
+    font-variant-numeric: lining-nums;
+}
+
+.res-arch-plot-wrap {
+    position: relative;
+    background: #0B1120;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.res-arch-plot-wrap img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+/* Blueprint Multi-Rate Block Diagram Banner */
+.res-arch-schematic {
+    margin-bottom: 1.35rem;
+    padding: 1.15rem 1.35rem 1rem;
+    background-color: var(--bg-card);
+    background-image:
+        linear-gradient(rgba(46, 80, 144, 0.038) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(46, 80, 144, 0.038) 1px, transparent 1px);
+    background-size: 22px 22px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+
+.res-arch-schematic-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.4rem 1.5rem;
+    margin-bottom: 0.65rem;
+}
+
+.res-arch-schematic-title {
+    font-size: 0.73rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+}
+
+.res-arch-schematic-sub {
+    font-size: 0.82rem;
+    color: var(--text-light);
+}
+
+.res-arch-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+/* 4-Layer Control Architecture Grid */
+.res-arch-layers {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.15rem;
+}
+
+.res-arch-layer {
+    padding: 1.25rem 1.4rem;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+
+.res-arch-layer-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem 0.75rem;
+    margin-bottom: 0.4rem;
+}
+
+.res-arch-layer-num {
+    font-size: 0.71rem;
+    font-weight: 700;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: var(--accent);
+}
+
+.res-arch-layer-rate {
+    display: inline-block;
+    padding: 0.12rem 0.52rem;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--navy);
+    background: #EEF3FA;
+    border-radius: 999px;
+    font-variant-numeric: lining-nums;
+}
+
+.res-arch-layer h4 {
+    font-family: 'Crimson Text', Georgia, serif;
+    margin: 0 0 0.45rem;
+    font-size: 1.2rem;
+    font-weight: 600;
+    line-height: 1.26;
+    color: var(--navy);
+}
+
+.res-arch-layer p {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.62;
+    color: var(--text-secondary);
+}
+
+.res-arch-eq {
+    display: block;
+    margin: 0.6rem 0 0.55rem;
+    padding: 0.48rem 0.75rem;
+    background: #F6F8FC;
+    border: 1px solid #E3EAF4;
+    border-radius: 6px;
+    font-family: 'Crimson Text', Georgia, serif;
+    font-size: 0.98rem;
+    color: var(--navy);
+    overflow-x: auto;
+}
+
 /* === Research Group & Collaboration Band === */
 .res-group-band {
     padding: 3.5rem 0;
@@ -728,7 +931,12 @@ body.research-body sub {
     border-radius: 8px;
 }
 
-.modal-demo:nth-child(-n+2) {
+.modal-demo-wide {
+    grid-column: 1 / -1;
+}
+
+.modal-demo:not(.modal-demo-wide):nth-child(2),
+.modal-demo:not(.modal-demo-wide):nth-child(3) {
     grid-column: span 3;
 }
 
@@ -1058,7 +1266,9 @@ body.research-body sub {
     }
 
     .res-section-head,
-    .res-group-grid {
+    .res-group-grid,
+    .res-arch-media-grid,
+    .res-arch-layers {
         grid-template-columns: minmax(0, 1fr);
         gap: 1rem;
     }

@@ -238,7 +238,8 @@
         html += '<p class="modal-demos-note">Switched Koopman&ndash;conformal control under random network delays and nonlinear data-driven predictive control, shown in simulation. Manuscripts in preparation.</p>';
         html += '<div class="modal-demos-row">';
         D.clips.forEach(function (clip) {
-            html += '<figure class="modal-demo">' + D.html(clip) +
+            var cls = 'modal-demo' + (clip.wide ? ' modal-demo-wide' : '');
+            html += '<figure class="' + cls + '">' + D.html(clip) +
                 '<figcaption>' + clip.label + '</figcaption></figure>';
         });
         html += '</div>';

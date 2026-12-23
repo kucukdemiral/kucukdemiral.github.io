@@ -8,6 +8,12 @@
 
     var CLIPS = [
         {
+            id: 'dual-drone-juggling',
+            label: 'Cooperative 3D pole bounce-toss & vertical catch across two Crazyflie quadrotors (125 Hz stereo vision)',
+            alt: '3D 1 kHz MuJoCo multi-body contact simulation of two 31-gram Crazyflie 2.1 brushless quadrotors inside a closed flight lab performing four continuous back-and-forth vertical pole bounce-tosses, DShot-3D in-place recoil stops, and compliant telescopic spring-cup vertical catches using only 125 Hz delayed noisy stereo camera measurements.',
+            wide: true
+        },
+        {
             id: 'crazyflie-kcd',
             label: 'Nano-quadrotor gate slalom under random radio delays',
             alt: '3D physics simulation of a 29-gram Bitcraze Crazyflie 2.1+ nano-quadrotor flying a figure-eight slalom through four narrow gates under switching radio delays and wind gusts. The blue quadrotor inside an adaptive 3D conformal wireframe safety cage clears every gate, while a red constrained nominal MPC baseline clips the gates.',
@@ -131,10 +137,11 @@
     // Markup for one clip, for pages that build their content in JavaScript
     function html(clip) {
         var base = 'media/' + clip.id;
-        var mediaClass = 'demo-media' + (clip.light ? ' demo-media-light' : '');
+        var mediaClass = 'demo-media' + (clip.light ? ' demo-media-light' : '') + (clip.wide ? ' demo-media-wide' : '');
+        var dims = clip.wide ? ' width="1280" height="720"' : ' width="800" height="600"';
         return '<div class="' + mediaClass + '">' +
             '<video class="demo-video" muted loop playsinline controls preload="none"' +
-            ' width="800" height="600" poster="' + base + '.jpg"' +
+            dims + ' poster="' + base + '.jpg"' +
             ' data-label="' + clip.label + '" aria-label="' + clip.alt + '">' +
             '<source src="' + base + '.mp4" type="video/mp4">' +
             '</video>' +

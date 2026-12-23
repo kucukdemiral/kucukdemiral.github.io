@@ -8,9 +8,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Source+Sans+3:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/styles.css?v=20261125a">
-    <link rel="stylesheet" href="css/demos.css?v=20261125a">
-    <link rel="stylesheet" href="css/research.css?v=20261125a">
+    <link rel="stylesheet" href="css/styles.css?v=20261223a">
+    <link rel="stylesheet" href="css/demos.css?v=20261223a">
+    <link rel="stylesheet" href="css/research.css?v=20261223a">
 </head>
 <body class="research-body">
     <header>
@@ -28,6 +28,13 @@
                     <ul>
                         <li><a href="control-systems.html">Control Systems</a></li>
                         <li><a href="model-predictive-control.html">Model Predictive Control</a></li>
+                    </ul>
+                </li>
+                <li>
+                    <a href="index.html#open-source">Code</a>
+                    <ul>
+                        <li><a href="https://github.com/kucukdemiral" target="_blank" rel="noopener noreferrer">GitHub Profile &nearr;</a></li>
+                        <li><a href="https://github.com/kucukdemiral?tab=repositories" target="_blank" rel="noopener noreferrer">All Repositories &nearr;</a></li>
                     </ul>
                 </li>
                 <li><a href="contact.html">Contact</a></li>
@@ -546,6 +553,150 @@
             </div>
         </section>
 
+        <!-- ============ Cooperative Aerial Acrobatics & Control Architecture Case Study ============ -->
+        <section class="res-arch-band" id="cooperative-juggling" aria-labelledby="res-arch-title">
+            <div class="res-inner">
+                <div class="res-section-head">
+                    <div>
+                        <p class="res-section-eyebrow">Multiphysics Simulation &amp; Control Architecture</p>
+                        <h3 id="res-arch-title">Cooperative 3D pole bounce-juggling across two nano-quadrotors</h3>
+                    </div>
+                    <p class="res-section-hint">A 1&nbsp;kHz MuJoCo&nbsp;3.10 multi-body contact study inside an enclosed flight laboratory: two 31&nbsp;g Crazyflie&nbsp;2.1 brushless quadrotors stabilise an untethered 60&nbsp;cm (3.8&nbsp;g) 6-DoF carbon-fiber pole from a rough 10.9&deg; drop, execute an in-place downward&ndash;upward bounce toss into a 2.24&nbsp;m solo parabolic arc, arrest in place via DShot-3D reverse thrust, and cushion the vertical catch across four continuous passes&mdash;driven exclusively by 125&nbsp;Hz delayed, noisy stereo camera measurements.</p>
+                </div>
+
+                <div class="res-arch-media-grid">
+                    <figure class="res-arch-card">
+                        <div class="demo-media demo-media-wide">
+                            <video class="demo-video" muted loop playsinline controls preload="none" width="1280" height="720" poster="media/dual-drone-juggling.jpg" data-label="Cooperative 3D pole bounce-toss and vertical catch across two Crazyflie nano-quadrotors" aria-label="3D 1 kHz MuJoCo multi-body contact simulation of two 31-gram Crazyflie 2.1 brushless quadrotors inside a closed flight lab performing four continuous back-and-forth vertical pole bounce-tosses, DShot-3D in-place recoil stops, and compliant telescopic spring-cup vertical catches using only 125 Hz delayed noisy stereo camera measurements.">
+                                <source src="media/dual-drone-juggling.mp4" type="video/mp4">
+                            </video>
+                            <span class="demo-tag">1 kHz Multiphysics</span>
+                        </div>
+                        <figcaption>
+                            <p class="res-demo-kicker">Dual Crazyflie 2.1 &middot; Free-Joint 6-DoF Pole &middot; 125 Hz Stereo Vision</p>
+                            <h4>In-place hand-bounce toss, DShot-3D recoil stop &amp; compliant vertical catch</h4>
+                            <p>Acting like left and right hands stationed at <i>x</i>&nbsp;=&nbsp;&plusmn;0.60&nbsp;m, the throwing quadrotor squats 24&nbsp;cm and punches upward along the leaned pole axis before firing negative DShot-3D rotor thrust so it remains on its own half of the room while the pole flies solo across a 1.20&nbsp;m span into the partner&rsquo;s telescopic spring-damper Sorbothane saucer cup.</p>
+                            <div class="res-arch-stats" aria-label="Four-trial experimental metrics">
+                                <span>4 / 4 Passes &middot; 0 Drops</span>
+                                <span>2.24 m Solo Arc Apex</span>
+                                <span>15.6&ndash;22.4 mm Catch &Delta;<sub>xy</sub></span>
+                                <span>0.09&deg;&ndash;0.32&deg; Settled Tilt</span>
+                            </div>
+                        </figcaption>
+                    </figure>
+
+                    <figure class="res-arch-card">
+                        <div class="res-arch-plot-wrap">
+                            <img src="media/dual-drone-juggling-telemetry.png" width="2156" height="1288" loading="lazy" alt="Four-panel closed-loop telemetry showing separated left and right drone bounce loops with four solo high-arc stick parabolas in the X-Z plane, vertical bounce-toss and compliant hand-catch altitude profiles, 125 Hz camera-EKF versus true pole tilt angle, and per-trial catch offset and settled balance accuracy.">
+                        </div>
+                        <figcaption>
+                            <p class="res-demo-kicker">Closed-Loop Telemetry &middot; 4 Continuous Trials (A&rarr;B, B&rarr;A, A&rarr;B, B&rarr;A)</p>
+                            <h4>Separated station bounce envelopes &amp; 125&nbsp;Hz vision-EKF tracking</h4>
+                            <p>Top-left: left/right quadrotor bounce loops remain cleanly separated on their own stations while the 60&nbsp;cm pole arches solo between them. Top-right &amp; bottom: downward&ndash;upward toss impulses, pre-impact downward hand-catch cushioning, and sub-0.35&deg; vertical stabilisation without ground-truth state access.</p>
+                        </figcaption>
+                    </figure>
+                </div>
+
+                <!-- Multi-Rate Cascaded Control Architecture SVG Schematic -->
+                <div class="res-arch-schematic" role="region" aria-label="Multi-rate hierarchical estimation and control architecture">
+                    <div class="res-arch-schematic-head">
+                        <span class="res-arch-schematic-title">Multi-Rate Hierarchical Estimation &amp; Control Architecture</span>
+                        <span class="res-arch-schematic-sub">Zero ground-truth stick state leakage &middot; 125&nbsp;Hz vision &rarr; 500&nbsp;Hz hybrid LQR / SO(3) &rarr; 1000&nbsp;Hz actuator &amp; spring-contact physics</span>
+                    </div>
+                    <svg class="res-arch-svg" viewBox="0 0 1040 132" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <!-- Block 1: 125 Hz Stereo Vision -->
+                        <rect x="10" y="18" width="176" height="68" rx="6" fill="#fff" stroke="#2E5090" stroke-width="1.5"/>
+                        <text x="98" y="37" text-anchor="middle" fill="#2E5090" font-family="'Source Sans 3',sans-serif" font-size="10" font-weight="700">125 Hz STEREO CAMERAS</text>
+                        <text x="98" y="54" text-anchor="middle" fill="#1B2A4A" font-family="'Crimson Text',Georgia,serif" font-size="13" font-weight="600">Dual-Marker Triangulation</text>
+                        <text x="98" y="71" text-anchor="middle" fill="#4A5568" font-family="'Source Sans 3',sans-serif" font-size="10">8 ms delay &middot; 1.5 mm &sigma; noise</text>
+
+                        <line x1="186" y1="52" x2="214" y2="52" stroke="#1B2A4A" stroke-width="1.6"/>
+                        <polygon points="210,48.8 216,52 210,55.2" fill="#1B2A4A"/>
+
+                        <!-- Block 2: 500 Hz Hybrid EKF & Predictor -->
+                        <rect x="216" y="18" width="188" height="68" rx="6" fill="#fff" stroke="#2E5090" stroke-width="1.5"/>
+                        <text x="310" y="37" text-anchor="middle" fill="#2E5090" font-family="'Source Sans 3',sans-serif" font-size="10" font-weight="700">500 Hz HYBRID OBSERVER</text>
+                        <text x="310" y="54" text-anchor="middle" fill="#1B2A4A" font-family="'Crimson Text',Georgia,serif" font-size="13" font-weight="600">Physics EKF &amp; Intercept</text>
+                        <text x="310" y="71" text-anchor="middle" fill="#4A5568" font-family="'Source Sans 3',sans-serif" font-size="10">Contact pendulum / drag ballistics</text>
+
+                        <line x1="404" y1="52" x2="432" y2="52" stroke="#1B2A4A" stroke-width="1.6"/>
+                        <polygon points="428,48.8 434,52 428,55.2" fill="#1B2A4A"/>
+
+                        <!-- Block 3: 500 Hz Outer Loop & Hybrid Coordinator -->
+                        <rect x="434" y="18" width="202" height="68" rx="6" fill="#1B2A4A"/>
+                        <text x="535" y="37" text-anchor="middle" fill="#E9B44C" font-family="'Source Sans 3',sans-serif" font-size="10" font-weight="700">500 Hz OUTER LOOP &amp; FSM</text>
+                        <text x="535" y="54" text-anchor="middle" fill="#fff" font-family="'Crimson Text',Georgia,serif" font-size="13" font-weight="600">5-State Lag LQR &amp; Catch Scoop</text>
+                        <text x="535" y="71" text-anchor="middle" fill="rgba(255,255,255,0.78)" font-family="'Source Sans 3',sans-serif" font-size="10">CARE K<tspan dy="2" font-size="7.5">cap/bal</tspan><tspan dy="-2"> &middot; Bounce &amp; eigenmanifold</tspan></text>
+
+                        <line x1="636" y1="52" x2="664" y2="52" stroke="#1B2A4A" stroke-width="1.6"/>
+                        <polygon points="660,48.8 666,52 660,55.2" fill="#1B2A4A"/>
+
+                        <!-- Block 4: 500 Hz Inner Geometric SO(3) -->
+                        <rect x="666" y="18" width="178" height="68" rx="6" fill="#fff" stroke="#1B2A4A" stroke-width="1.6"/>
+                        <text x="755" y="37" text-anchor="middle" fill="#2E5090" font-family="'Source Sans 3',sans-serif" font-size="10" font-weight="700">500 Hz INNER ATTITUDE</text>
+                        <text x="755" y="54" text-anchor="middle" fill="#1B2A4A" font-family="'Crimson Text',Georgia,serif" font-size="13" font-weight="600">Lee SO(3) &amp; Torque FF</text>
+                        <text x="755" y="71" text-anchor="middle" fill="#4A5568" font-family="'Source Sans 3',sans-serif" font-size="10">&minus;r<tspan dy="2" font-size="7.5">tip</tspan><tspan dy="-2">&times;F</tspan><tspan dy="2" font-size="7.5">load</tspan><tspan dy="-2"> &middot; DShot-3D recoil</tspan></text>
+
+                        <line x1="844" y1="52" x2="872" y2="52" stroke="#1B2A4A" stroke-width="1.6"/>
+                        <polygon points="868,48.8 874,52 868,55.2" fill="#1B2A4A"/>
+
+                        <!-- Block 5: 1000 Hz Firmware & MuJoCo Spring-Contact Plant -->
+                        <rect x="874" y="18" width="156" height="68" rx="6" fill="rgba(233,180,76,0.16)" stroke="#C98A18" stroke-width="1.5"/>
+                        <text x="952" y="37" text-anchor="middle" fill="#9C680C" font-family="'Source Sans 3',sans-serif" font-size="10" font-weight="700">1000 Hz MULTIPHYSICS</text>
+                        <text x="952" y="54" text-anchor="middle" fill="#1B2A4A" font-family="'Crimson Text',Georgia,serif" font-size="13" font-weight="600">Firmware &amp; Spring Cup</text>
+                        <text x="952" y="71" text-anchor="middle" fill="#4A5568" font-family="'Source Sans 3',sans-serif" font-size="10">14 ms ESC &middot; Sorbothane cup</text>
+
+                        <!-- Closed-loop physical feedback return line -->
+                        <path d="M952,86 V112 H98 V88" stroke="#2E5090" stroke-width="1.3" stroke-dasharray="4 3"/>
+                        <polygon points="94.8,92 98,86 101.2,92" fill="#2E5090"/>
+                        <text x="525" y="125" text-anchor="middle" fill="#4A5568" font-family="'Source Sans 3',sans-serif" font-size="10" font-weight="600">3D optical marker kinematics &amp; 1 kHz frictional spring-cup contact dynamics (6-DoF &lt;freejoint/&gt; pole)</text>
+                    </svg>
+                </div>
+
+                <!-- 4-Card Mathematical Control Architecture Breakdown -->
+                <div class="res-arch-layers">
+                    <article class="res-arch-layer">
+                        <div class="res-arch-layer-top">
+                            <span class="res-arch-layer-num">Layer 01 &middot; Perception &amp; Prediction</span>
+                            <span class="res-arch-layer-rate">125 Hz &rarr; 500 Hz</span>
+                        </div>
+                        <h4>Delayed stereo vision observer &amp; drag-ballistic predictor</h4>
+                        <p>Controllers receive zero ground-truth pole state. Base and tip retroreflective markers on the untethered pole are triangulated at 125&nbsp;Hz with an 8&nbsp;ms frame delay and 1.5&nbsp;mm Gaussian noise. Between camera frames, a 500&nbsp;Hz hybrid observer propagates cup-accelerated spherical-pendulum kinematics during contact and anisotropic-drag rigid-body ballistics in free flight, continuously solving for the 3D landing coordinates, time-to-go <i>&tau;</i><sub>go</sub>, and arrival tilt <i>s</i><sub>imp</sub> at the catching drone&rsquo;s cup plane.</p>
+                    </article>
+
+                    <article class="res-arch-layer">
+                        <div class="res-arch-layer-top">
+                            <span class="res-arch-layer-num">Layer 02 &middot; Lag-Compensated Stabilisation</span>
+                            <span class="res-arch-layer-rate">500 Hz CARE LQR</span>
+                        </div>
+                        <h4>5-state lag-aware inverted-pendulum LQR</h4>
+                        <p>Because an underactuated quadrotor produces horizontal cup acceleration only by rotating its thrust vector through inner attitude and rotor dynamics (<i>&tau;</i><sub>inner</sub>&nbsp;&approx;&nbsp;64&nbsp;ms), classical 4-state pole LQR destabilises under phase lag. Each horizontal axis augments the pendulum model with realised cup acceleration <i>a</i><sub>act</sub>:</p>
+                        <code class="res-arch-eq"><i>x</i><sub>5</sub> = [ <i>p</i><sub>cup</sub> &minus; <i>p</i><sub>ref</sub> , <i>v</i> , <i>s</i> &minus; <i>s</i><sub>ref</sub> , <i>&#7777;</i> &minus; <i>&#7777;</i><sub>ref</sub> , <i>a</i><sub>act</sub> &minus; <i>a</i><sub>ref</sub> ]<sup>T</sup>, &nbsp; <i>l</i><sub>eff</sub> = <i>l</i> + <i>I</i> / (<i>m l</i>) = 0.4184 m</code>
+                        <p>Solving the continuous-time algebraic Riccati equation yields dual gains: high-angle-weight <i>K</i><sub>cap</sub> for impact capture and tight-station <i>K</i><sub>bal</sub> for sub-0.35&deg; vertical hover.</p>
+                    </article>
+
+                    <article class="res-arch-layer">
+                        <div class="res-arch-layer-top">
+                            <span class="res-arch-layer-num">Layer 03 &middot; Hybrid Bounce &amp; Catch Manifold</span>
+                            <span class="res-arch-layer-rate">500 Hz Coordinator</span>
+                        </div>
+                        <h4>Unsaturated axial bounce-toss, DShot-3D recoil &amp; momentum scoop</h4>
+                        <p>A 5-phase state machine executes continuous rallies without resets: a 24&nbsp;cm squat leans the pole to ~14&deg; (<code>BOUNCE_DIP</code>); an unsaturated +15.2&nbsp;m/s<sup>2</sup> axial punch launches it while keeping collective thrust &le;&nbsp;0.90&nbsp;N (&lt;&nbsp;1.12&nbsp;N max) to preserve 20% 3-axis roll/pitch torque headroom (<code>BOUNCE_TOSS</code>); and &minus;23&nbsp;m/s<sup>2</sup> reverse thrust arrests the thrower in place (<code>BOUNCE_RECOIL</code>). During the final 115&nbsp;ms before catch, the partner cradles downward at &minus;0.90&nbsp;m/s and matches horizontal cup velocity to the 3D angular-momentum capture scoop:</p>
+                        <code class="res-arch-eq"><i>v</i><sub>scoop,xy</sub> = <i>v</i><sub>b,xy</sub><sup>&minus;</sup> + <i>l</i><sub>eff</sub> <i>&#7777;</i><sub>xy</sub><sup>&minus;</sup> + (<i>J</i><sub>z,catch</sub> + 2.4 <i>l</i><sub>eff</sub>) <i>s</i><sub>imp,xy</sub> &nbsp;&rArr;&nbsp; <i>&#7777;</i><sup>+</sup> = &minus;2.4 <i>s</i><sub>imp</sub></code>
+                    </article>
+
+                    <article class="res-arch-layer">
+                        <div class="res-arch-layer-top">
+                            <span class="res-arch-layer-num">Layer 04 &middot; Attitude &amp; Hardware Multiphysics</span>
+                            <span class="res-arch-layer-rate">500 Hz &rarr; 1000 Hz</span>
+                        </div>
+                        <h4>Geometric SO(3) attitude, payload torque FF &amp; telescopic spring cup</h4>
+                        <p>Outer acceleration commands map through a singularity-free Lee geometric SO(3) loop (<i>e<sub>R</sub></i>&nbsp;=&nbsp;&frac12;(<i>R</i><sub>des</sub><sup>T</sup><i>R</i>&nbsp;&minus;&nbsp;<i>R</i><sup>T</sup><i>R</i><sub>des</sub>)<sup>&or;</sup>) with camera-estimated off-center contact lever-arm cancellation (&minus;<i>r</i><sub>tip,<i>b</i></sub>&nbsp;&times;&nbsp;<i>F</i><sub>react,<i>b</i></sub>) and upright negative-thrust duality (<i>z</i><sub>des</sub>&nbsp;=&nbsp;&minus;<i>F<sub>d</sub></i>/&Vert;<i>F<sub>d</sub></i>&Vert;, up to &minus;160&nbsp;mN/rotor). At 1&nbsp;kHz, commands traverse the Bitcraze X-mixer, Cardano cubic voltage compensation with 1S LiPo sag, 14&nbsp;ms brushless ESC lag, and a 12-petal telescopic spring-damper Sorbothane cup (20&nbsp;N/m, 1.05&nbsp;N&middot;s/m, <i>&mu;</i>&nbsp;=&nbsp;2.2).</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
         <!-- ============ Research Group & Collaboration Band ============ -->
         <section class="res-group-band" aria-labelledby="group-title">
             <div class="res-inner res-group-grid">
@@ -583,8 +734,8 @@
     </footer>
 
     <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
-    <script src="js/demos.js?v=20261125a"></script>
-    <script src="js/bib-parser.js?v=20261125a"></script>
-    <script src="js/research.js?v=20261125a"></script>
+    <script src="js/demos.js?v=20261223a"></script>
+    <script src="js/bib-parser.js?v=20261223a"></script>
+    <script src="js/research.js?v=20261223a"></script>
 </body>
 </html>
